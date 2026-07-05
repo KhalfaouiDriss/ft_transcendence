@@ -1,9 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './landingpage.css';
 
 export default function QuizLanding() {
+  const navigate = useNavigate();
+
   const handleStartGame = () => {
-    console.log("Quiz initializing...");
+    navigate('/auth');
   };
 
   return (
