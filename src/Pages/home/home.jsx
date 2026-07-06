@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './Home.css';
+import CreateRoomModal from './CreateRoomModal.jsx';
 
 // --- Sub-Components ---
 
@@ -215,6 +216,7 @@ const PublicRoomRow = ({ icon, name, players, maxPlayers, timeLeft, isFull }) =>
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [privateCode, setPrivateCode] = useState('');
+  const [isCreateRoomModalOpen, setIsCreateRoomModalOpen] = useState(false);
 
   // Sample Mock Data matching the new UI layout
   const rooms = [
@@ -276,7 +278,13 @@ const Home = () => {
                 <p>Start a standard game</p>
               </div>
             </div>
-            <button className="action-trigger-btn primary-action">Create Now</button>
+            <button
+              className="action-trigger-btn primary-action"
+              type="button"
+              onClick={() => setIsCreateRoomModalOpen(true)}
+            >
+              Create Now
+            </button>
           </div>
 
           {/* Action 2: AI Upload */}
@@ -311,6 +319,11 @@ const Home = () => {
           </div>
         </section>
       </div>
+
+      <CreateRoomModal
+        isOpen={isCreateRoomModalOpen}
+        onClose={() => setIsCreateRoomModalOpen(false)}
+      />
     </div>
   );
 };
