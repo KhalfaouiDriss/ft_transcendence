@@ -1,15 +1,17 @@
 /* Core Layout */
 .quiz-container {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   background-color: #ffffff;
   font-family: 'Georgia', serif;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 /* Infinite Grid Background Overlay */
@@ -162,8 +164,9 @@
 }
 
 .imgquiz {
+  max-width: 100%;
   width: 350px;
-  height: 150px;
+  height: auto;
   /* position: fixed; */
   margin: 0;
   padding: 0;

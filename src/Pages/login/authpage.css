@@ -1,13 +1,17 @@
 /* Core Structural Blueprint Wrapper */
 .auth-container {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: system-ui, -apple-system, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 /* Infinite Grid Overlay matching landing page rules */
