@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import './Home.css';
 import CreateRoomModal from './CreateRoomModal.jsx';
+import UploadPdfModal from './UploadPdfModal.jsx';
 
 // --- Sub-Components ---
 
@@ -217,6 +218,7 @@ const Home = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [privateCode, setPrivateCode] = useState('');
   const [isCreateRoomModalOpen, setIsCreateRoomModalOpen] = useState(false);
+  const [isUploadPdfModalOpen, setIsUploadPdfModalOpen] = useState(false);
 
   // Sample Mock Data matching the new UI layout
   const rooms = [
@@ -296,7 +298,13 @@ const Home = () => {
                 <p>Quiz from document</p>
               </div>
             </div>
-            <button className="action-trigger-btn accent-action">Upload PDF</button>
+            <button
+              className="action-trigger-btn accent-action"
+              type="button"
+              onClick={() => setIsUploadPdfModalOpen(true)}
+            >
+              Upload PDF
+            </button>
           </div>
 
           {/* Action 3: Join Private */}
@@ -323,6 +331,11 @@ const Home = () => {
       <CreateRoomModal
         isOpen={isCreateRoomModalOpen}
         onClose={() => setIsCreateRoomModalOpen(false)}
+      />
+
+      <UploadPdfModal
+        isOpen={isUploadPdfModalOpen}
+        onClose={() => setIsUploadPdfModalOpen(false)}
       />
     </div>
   );
