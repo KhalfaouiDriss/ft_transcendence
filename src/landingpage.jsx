@@ -1,13 +1,13 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+// import { useNavigate } from 'react-router-dom';
 import './landingpage.css';
 
 export default function QuizLanding() {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
-  const handleStartGame = () => {
-    navigate('/auth');
-  };
+  // const handleStartGame = () => {
+  //   navigate('/auth');
+  // };
 
   return (
     <div className="quiz-container">
@@ -32,7 +32,8 @@ export default function QuizLanding() {
           Explore unlimited quizzes across multiple categories. Our AI generates unique questions in real time based on categories or a PDF you upload, making every game a new challenge.
         </p>
         
-        <button className="btn-start" onClick={handleStartGame}>
+        {/* <button className="btn-start" onClick={handleStartGame}> */}
+        <button className="btn-start" type="button"> 
           Start
         </button>
       </div>
