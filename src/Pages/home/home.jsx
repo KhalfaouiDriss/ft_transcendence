@@ -145,11 +145,11 @@ const Navbar = ({ username, rank, isPro }) => {
       <div className="nav-logo">QuizMaster <span className="logo-accent">AI</span></div>
       <div className="nav-profile-zone">
         <div className="stat-badge rank-badge">
-          <span className="badge-icon"><TrophyIcon /></span>
-          <div className="badge-text">
-            <span className="badge-label">RANK</span>
-            <span className="badge-value">#{rank}</span>
-          </div>
+          {/* <span className="badge-icon"><TrophyIcon /></span> */}
+          {/* <div className="badge-text"> */}
+            {/* <span className="badge-label">RANK</span> */}
+            {/* <span className="badge-value">#{rank}</span> */}
+          {/* </div> */}
         </div>
         <div className="user-profile-wrapper">
           <button
