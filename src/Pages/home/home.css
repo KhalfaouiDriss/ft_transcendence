@@ -31,9 +31,19 @@ body {
     radial-gradient(circle at top left, rgba(37, 99, 235, 0.06), transparent 28%),
     radial-gradient(circle at top right, rgba(79, 70, 229, 0.05), transparent 24%);
   background-attachment: fixed;
+  overflow-x:hidden ;
+}
+
+.home-wrapper {
+  position: relative;
+  min-height: 100vh;
+  /* overflow-x: hidden; */
+  /* overflow-y: scroll; */
 }
 
 .dashboard-app {
+  position: relative;
+  z-index: 10;
   max-width: 1280px;
   margin: 0 auto;
   padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 3rem;
@@ -638,4 +648,51 @@ body {
   .action-box-header p {
     font-size: 0.8rem;
   }
+}
+
+/* Infinite Grid Background Overlay */
+.grid-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px; 
+  z-index: 0;
+}
+
+/* Floating Decorative Background Blobs */
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: 1;
+  opacity: 0.12;
+  animation: floatAround 20s infinite ease-in-out alternate;
+}
+
+.blob-1 {
+  width: 45vw; /* Scales down automatically with screen width */
+  height: 45vw;
+  background-color: #4312ff;
+  top: -10%;
+  left: -10%;
+}
+
+.blob-2 {
+  width: 50vw;
+  height: 50vw;
+  background-color: #6366f1;
+  bottom: -15%;
+  right: -10%;
+  animation-delay: -5s;
+}
+
+@keyframes floatAround {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, 30px) scale(1.05); }
+  100% { transform: translate(-10px, -15px) scale(0.95); }
 }

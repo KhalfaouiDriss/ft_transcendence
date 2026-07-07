@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import './Home.css';
+import './home.css';
 import CreateRoomModal from './CreateRoomModal.jsx';
 import UploadPdfModal from './UploadPdfModal.jsx';
+import WaitingRoomModal from './WaitingRoomModal.jsx';
 
 // --- Sub-Components ---
 
@@ -192,7 +193,7 @@ const Navbar = ({ username, rank, isPro }) => {
   );
 };
 
-const PublicRoomRow = ({ icon, name, players, maxPlayers, timeLeft, isFull }) => {
+const PublicRoomRow = ({ icon, name, players, maxPlayers, timeLeft, isFull, onJoin }) => {
   return (
     <div className={`room-row ${isFull ? 'room-full' : ''}`}>
       <div className="room-meta-left">
@@ -205,7 +206,11 @@ const PublicRoomRow = ({ icon, name, players, maxPlayers, timeLeft, isFull }) =>
           </div>
         </div>
       </div>
-      <button className={`room-action-btn ${isFull ? 'btn-full' : 'btn-join'}`} disabled={isFull}>
+      <button 
+        className={`room-action-btn ${isFull ? 'btn-full' : 'btn-join'}`} 
+        disabled={isFull}
+        onClick={onJoin}
+      >
         {isFull ? 'Full' : 'Join'}
       </button>
     </div>
@@ -219,6 +224,8 @@ const Home = () => {
   const [privateCode, setPrivateCode] = useState('');
   const [isCreateRoomModalOpen, setIsCreateRoomModalOpen] = useState(false);
   const [isUploadPdfModalOpen, setIsUploadPdfModalOpen] = useState(false);
+  const [isWaitingRoomModalOpen, setIsWaitingRoomModalOpen] = useState(false);
+  const [isUserHost, setIsUserHost] = useState(true);
 
   // Sample Mock Data matching the new UI layout
   const rooms = [
@@ -233,8 +240,16 @@ const Home = () => {
   );
 
   return (
-    <div className="dashboard-app">
-      <Navbar username="Alex Rivera" rank="1,402" isPro={true} />
+    <div className="home-wrapper">
+      {/* 1. Grid Background Structure */}
+      <div className="grid-bg"></div>
+
+      {/* 2. Soft Colored Ambient Blobs */}
+      <div className="bg-blob blob-1"></div>
+      <div className="bg-blob blob-2"></div>
+
+      <div className="dashboard-app">
+        <Navbar username="Alex Rivera" rank="1,402" isPro={true} />
       
       <div className="dashboard-welcome">
         <h1>Welcome back, Alex</h1>
@@ -264,7 +279,14 @@ const Home = () => {
 
           <div className="rooms-stack">
             {filteredRooms.map(room => (
-              <PublicRoomRow key={room.id} {...room} />
+              <PublicRoomRow 
+                key={room.id} 
+                {...room} 
+                onJoin={() => {
+                  setIsUserHost(false);
+                  setIsWaitingRoomModalOpen(true);
+                }}
+              />
             ))}
           </div>
         </section>
@@ -331,12 +353,24 @@ const Home = () => {
       <CreateRoomModal
         isOpen={isCreateRoomModalOpen}
         onClose={() => setIsCreateRoomModalOpen(false)}
+        onCreateRoom={() => {
+          setIsCreateRoomModalOpen(false);
+          setIsUserHost(true);
+          setIsWaitingRoomModalOpen(true);
+        }}
+      />
+
+      <WaitingRoomModal
+        isOpen={isWaitingRoomModalOpen}
+        onClose={() => setIsWaitingRoomModalOpen(false)}
+        isHost={isUserHost}
       />
 
       <UploadPdfModal
         isOpen={isUploadPdfModalOpen}
         onClose={() => setIsUploadPdfModalOpen(false)}
       />
+      </div>
     </div>
   );
 };

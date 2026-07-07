@@ -79,7 +79,7 @@ const categories = [
 
 const initialPlayers = 4;
 
-export default function CreateRoomModal({ isOpen, onClose }) {
+export default function CreateRoomModal({ isOpen, onClose, onCreateRoom }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState(categories[0].id);
   const [selectedSubcategory, setSelectedSubcategory] = useState(categories[0].subcategories[0]);
   const [players, setPlayers] = useState(initialPlayers);
@@ -102,7 +102,11 @@ export default function CreateRoomModal({ isOpen, onClose }) {
       players,
       visibility: isPublic ? 'public' : 'private',
     });
-    onClose();
+    if (onCreateRoom) {
+      onCreateRoom();
+    } else {
+      onClose();
+    }
   };
 
   if (!isOpen) {
@@ -173,7 +177,7 @@ export default function CreateRoomModal({ isOpen, onClose }) {
             <div className="detail-block">
               <div className="section-label">Minimum Players</div>
               <div className="player-stepper">
-                <button
+                <button 
                   type="button"
                   className="stepper-btn"
                   onClick={() => setPlayers((value) => Math.max(2, value - 1))}
@@ -185,7 +189,7 @@ export default function CreateRoomModal({ isOpen, onClose }) {
                 <button
                   type="button"
                   className="stepper-btn"
-                  onClick={() => setPlayers((value) => Math.min(20, value + 1))}
+                  onClick={() => setPlayers((value) => Math.min(8, value + 1))}
                   aria-label="Increase players"
                 >
                   +
