@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 // import './AuthPage.css';
 
 export default function AuthPage() {
+  const navigate = useNavigate();
   const [isSignIn, setIsSignIn] = useState(true);
   const [formData, setFormData] = useState({
     firstName: '',
@@ -19,6 +21,10 @@ export default function AuthPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log(isSignIn ? "Logging in with:" : "Registering with:", formData);
+
+    if (isSignIn) {
+      navigate('/home');
+    }
   };
 
   return (
