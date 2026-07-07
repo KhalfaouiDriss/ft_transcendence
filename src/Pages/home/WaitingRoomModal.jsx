@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './WaitingRoomModal.css';
 
 const BackIcon = () => (
@@ -8,6 +9,7 @@ const BackIcon = () => (
 );
 
 export default function WaitingRoomModal({ isOpen, onClose, isHost = true }) {
+  const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(60); // 1:00 timer
 
   // Mock players data (up to 8 players)
@@ -76,7 +78,14 @@ export default function WaitingRoomModal({ isOpen, onClose, isHost = true }) {
         {/* Footer: Action Buttons */}
         <div className="waiting-room-footer">
           {isHost ? (
-            <button className="primary-btn start-game-btn" type="button">
+            <button 
+              className="primary-btn start-game-btn" 
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate('/game');
+              }}
+            >
               Start game
             </button>
           ) : (
