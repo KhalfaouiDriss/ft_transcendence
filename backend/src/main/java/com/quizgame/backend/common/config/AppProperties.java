@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class AppProperties {
 
     private Jwt jwt = new Jwt();
+    private Mail mail = new Mail();
     private Minio minio = new Minio();
     private Ai ai = new Ai();
     private Game game = new Game();
@@ -26,6 +27,13 @@ public class AppProperties {
         private String secret;
         private long accessTokenExpirationMs;
         private long refreshTokenExpirationMs;
+    }
+
+    @Getter
+    @Setter
+    public static class Mail {
+        private String fromAddress;
+        private int verificationCodeExpirationMinutes = 15;
     }
 
     @Getter
