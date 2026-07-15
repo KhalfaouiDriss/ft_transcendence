@@ -102,3 +102,13 @@ logging:
     root: INFO
     com.quizgame: DEBUG
     org.springframework.security: INFO
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+    disable-swagger-default-url: true
+  show-actuator: false
