@@ -5,7 +5,9 @@ import com.quizgame.backend.auth.dto.RegisterRequest;
 import com.quizgame.backend.auth.dto.TokenResponse;
 import com.quizgame.backend.auth.entity.EmailVerificationToken;
 import com.quizgame.backend.auth.entity.RefreshToken;
+import com.quizgame.backend.auth.entity.PasswordResetToken;
 import com.quizgame.backend.auth.repository.EmailVerificationTokenRepository;
+import com.quizgame.backend.auth.repository.PasswordResetTokenRepository;
 import com.quizgame.backend.auth.repository.RefreshTokenRepository;
 import com.quizgame.backend.auth.security.JwtUtils;
 import com.quizgame.backend.common.config.AppProperties;
@@ -38,6 +40,7 @@ public class AuthService {
 	private final UserRepository userRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final EmailVerificationTokenRepository verificationTokenRepository;
+	private final PasswordResetTokenRepository passwordResetTokenRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtUtils jwtUtils;
 	private final AppProperties appProperties;
@@ -46,6 +49,7 @@ public class AuthService {
 	public AuthService(UserRepository userRepository,
 			RefreshTokenRepository refreshTokenRepository,
 			EmailVerificationTokenRepository verificationTokenRepository,
+			PasswordResetTokenRepository passwordResetTokenRepository,
 			PasswordEncoder passwordEncoder,
 			JwtUtils jwtUtils,
 			AppProperties appProperties,
@@ -53,6 +57,7 @@ public class AuthService {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
+		this.passwordResetTokenRepository = passwordResetTokenRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtUtils = jwtUtils;
 		this.appProperties = appProperties;
@@ -126,6 +131,40 @@ public class AuthService {
 					"Please verify your email before logging in. Check your inbox for a verification code.");
 
 		return generateTokens(user);
+	}
+
+	@Transactional
+	public void forgotPassword(String email) {
+		userRepository.findByEmail(email).ifPresent(user -> {
+			String code = generateCode();
+			int expirationMinutes = appProperties.getMail().getVerificationCodeExpirationMinutes();
+
+			PasswordResetToken token = PasswordResetToken.builder()
+					.user(user)
+					.code(code)
+					.expiresAt(LocalDateTime.now().plusMinutes(expirationMinutes))
+					.build();
+			passwordResetTokenRepository.save(token);
+			emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), code);
+			log.info("Password reset code sent to {}", user.getEmail());
+		});
+	}
+
+	@Transactional
+	public void resetPassword(String email, String code, String newPassword) {
+		User user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new BadCredentialsException("Invalid email or reset code"));
+
+		PasswordResetToken token = passwordResetTokenRepository
+				.findByUserIdAndCodeAndUsedFalse(user.getId(), code)
+				.orElseThrow(() -> new BadCredentialsException("Invalid email or reset code"));
+		if (token.getExpiresAt().isBefore(LocalDateTime.now()))
+			throw new BadCredentialsException("Reset code has expired. Request a new one.");
+		token.setUsed(true);
+		passwordResetTokenRepository.save(token);
+		user.setPasswordHash(passwordEncoder.encode(newPassword));
+		userRepository.save(user);
+		log.info("Password reset successfully for user {}", user.getEmail());
 	}
 
 	private void sendVerificationCode(User user) {

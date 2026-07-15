@@ -87,4 +87,31 @@ public class AuthController {
 		TokenResponse tokens = authService.login(request);
 		return ResponseEntity.ok(ApiResponse.success(tokens));
 	}
+
+	@Operation(summary = "Request password reset", description = "Sends a 6-digit reset code to the registered email. Always returns 200 to prevent email enumeration.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "If the email exists, a reset code was sent")
+	})
+	@SecurityRequirements
+	@PostMapping("/forgot-password")
+	public ResponseEntity<ApiResponse<String>> forgotPassword(
+			@Valid @RequestBody ForgotPasswordRequest request) {
+
+		authService.forgotPassword(request.getEmail());
+		return ResponseEntity.ok(ApiResponse.success("If an account with that email exists, a reset code has been sent."));
+	}
+
+	@Operation(summary = "Reset password with code", description = "Validates the 6-digit code and sets a new password.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Password reset successful"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid or expired reset code", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@SecurityRequirements
+	@PostMapping("/reset-password")
+	public ResponseEntity<ApiResponse<String>> resetPassword(
+			@Valid @RequestBody ResetPasswordRequest request) {
+
+		authService.resetPassword(request.getEmail(), request.getCode(), request.getNewPassword());
+		return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully. You can now log in with your new password."));
+	}
 }
