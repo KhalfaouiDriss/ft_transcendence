@@ -20,6 +20,7 @@ public class AppProperties {
     private Minio minio = new Minio();
     private Ai ai = new Ai();
     private Game game = new Game();
+    private OAuth oauth = new OAuth();
 
     @Getter
     @Setter
@@ -58,5 +59,11 @@ public class AppProperties {
         private int questionsPerGame;
         private int pointsPerCorrectAnswer;
         private int answerTimeLimitSeconds;
+    }
+
+    @Getter
+    @Setter
+    public static class OAuth {
+        private String frontendRedirectUrl = "http://localhost:3000/oauth/callback";
     }
 }

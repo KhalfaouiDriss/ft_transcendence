@@ -1,5 +1,6 @@
 package com.quizgame.backend.auth.security;
 
+import com.quizgame.backend.auth.oauth.FortyTwoOAuthHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,9 +32,12 @@ import java.util.List;
 public class SecurityConfig {
 
 	private final JwtAuthFilter jwtAuthFilter;
+	private final FortyTwoOAuthHandler fortyTwoOAuthHandler;
 
-	public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+	public SecurityConfig(JwtAuthFilter jwtAuthFilter,
+			FortyTwoOAuthHandler fortyTwoOAuthHandler) {
 		this.jwtAuthFilter = jwtAuthFilter;
+		this.fortyTwoOAuthHandler = fortyTwoOAuthHandler;
 	}
 
 	@Bean
@@ -41,19 +45,32 @@ public class SecurityConfig {
 		http
 				.cors(cors -> cors.configurationSource(corsConfigurationSource()))
 				.csrf(csrf -> csrf.disable())
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(
-								"/api/v1/auth/**",
+								"/api/v1/auth/register",
+								"/api/v1/auth/login",
+								"/api/v1/auth/verify-email",
+								"/api/v1/auth/resend-verification",
+								"/api/v1/auth/forgot-password",
+								"/api/v1/auth/reset-password",
+								"/api/v1/auth/oauth/**",
 								"/actuator/**",
 								"/swagger-ui/**",
 								"/swagger-ui.html",
-								"/v3/api-docs/**")
+								"/v3/api-docs/**",
+								"/oauth2/**",
+								"/login/oauth2/**")
 						.permitAll().anyRequest().authenticated())
+				.oauth2Login(oauth2 -> oauth2
+						.authorizationEndpoint(auth -> auth
+								.baseUri("/api/v1/auth/oauth"))
+						.redirectionEndpoint(redirect -> redirect
+								.baseUri("/api/v1/auth/oauth/*/callback"))
+						.successHandler(fortyTwoOAuthHandler))
 				.formLogin(form -> form.disable())
 				.httpBasic(basic -> basic.disable())
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
 		return http.build();
 	}
 

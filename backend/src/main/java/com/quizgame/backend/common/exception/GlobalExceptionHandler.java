@@ -57,6 +57,12 @@ public class GlobalExceptionHandler {
 				.body(ApiResponse.error("EMAIL_NOT_VERIFIED", ex.getMessage()));
 	}
 
+	@ExceptionHandler(IllegalStateException.class)
+	public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT)
+				.body(ApiResponse.error("INVALID_STATE", ex.getMessage()));
+	}
+
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
 		String message = "Method " + ex.getMethod() + " not supported. Use: " +

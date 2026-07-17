@@ -1,0 +1,73 @@
+package com.quizgame.backend.user.controller;
+
+import com.quizgame.backend.common.dto.ApiResponse;
+import com.quizgame.backend.user.dto.UpdateProfileRequest;
+import com.quizgame.backend.user.dto.UserProfileDto;
+import com.quizgame.backend.user.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1/users")
+@Tag(name = "Users", description = "User profile management — requires JWT")
+public class UserController {
+
+	private final UserService userService;
+
+	public UserController(UserService userService) {
+		this.userService = userService;
+	}
+
+	@Operation(summary = "Get current user profile", description = "Returns the authenticated user's profile.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Profile returned"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@GetMapping("/me")
+	public ResponseEntity<ApiResponse<UserProfileDto>> getMe(
+			@AuthenticationPrincipal UserDetails userDetails) {
+
+		UUID userId = UUID.fromString(userDetails.getUsername());
+		UserProfileDto profile = userService.getProfile(userId);
+		return ResponseEntity.ok(ApiResponse.success(profile));
+	}
+
+	@Operation(summary = "Update current user profile", description = "Updates nickname and/or email. Changing email resets verification status.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Profile updated"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Nickname or email already taken", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@PutMapping("/me")
+	public ResponseEntity<ApiResponse<UserProfileDto>> updateMe(
+			@AuthenticationPrincipal UserDetails userDetails,
+			@Valid @RequestBody UpdateProfileRequest request) {
+
+		UUID userId = UUID.fromString(userDetails.getUsername());
+		UserProfileDto profile = userService.updateProfile(userId, request);
+		return ResponseEntity.ok(ApiResponse.success(profile));
+	}
+
+	@Operation(summary = "Delete current user account", description = "Soft-deletes the account. The user row is never removed from the database.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account deleted"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@DeleteMapping("/me")
+	public ResponseEntity<ApiResponse<String>> deleteMe(
+			@AuthenticationPrincipal UserDetails userDetails) {
+
+		UUID userId = UUID.fromString(userDetails.getUsername());
+		userService.softDelete(userId);
+		return ResponseEntity.ok(ApiResponse.success("Account has been deleted."));
+	}
+}
