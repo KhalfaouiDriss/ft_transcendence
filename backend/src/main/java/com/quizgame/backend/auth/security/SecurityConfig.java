@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -31,13 +32,18 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
-	private final JwtAuthFilter jwtAuthFilter;
 	private final FortyTwoOAuthHandler fortyTwoOAuthHandler;
+	private final JwtAuthenticationProvider jwtAuthenticationProvider;
 
-	public SecurityConfig(JwtAuthFilter jwtAuthFilter,
-			FortyTwoOAuthHandler fortyTwoOAuthHandler) {
-		this.jwtAuthFilter = jwtAuthFilter;
+	public SecurityConfig(FortyTwoOAuthHandler fortyTwoOAuthHandler,
+			JwtAuthenticationProvider jwtAuthenticationProvider) {
 		this.fortyTwoOAuthHandler = fortyTwoOAuthHandler;
+		this.jwtAuthenticationProvider = jwtAuthenticationProvider;
+	}
+
+	@Bean
+	public AuthenticationManager authenticationManager() {
+		return new org.springframework.security.authentication.ProviderManager(jwtAuthenticationProvider);
 	}
 
 	@Bean
@@ -70,7 +76,7 @@ public class SecurityConfig {
 						.successHandler(fortyTwoOAuthHandler))
 				.formLogin(form -> form.disable())
 				.httpBasic(basic -> basic.disable())
-				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+				.addFilterBefore(new JwtAuthFilter(authenticationManager()), UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
 

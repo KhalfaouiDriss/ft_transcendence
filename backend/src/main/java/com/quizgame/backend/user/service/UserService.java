@@ -35,16 +35,13 @@ public class UserService {
 		User user = findUser(userId);
 
 		if (request.getNickname() != null && !request.getNickname().equals(user.getNickname())) {
-			if (userRepository.existsByNickname(request.getNickname())) {
+			if (userRepository.existsByNickname(request.getNickname()))
 				throw new DuplicateResourceException("Nickname is already taken");
-			}
 			user.setNickname(request.getNickname());
 		}
-
 		if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
-			if (userRepository.existsByEmail(request.getEmail())) {
+			if (userRepository.existsByEmail(request.getEmail()))
 				throw new DuplicateResourceException("Email is already in use");
-			}
 			user.setEmail(request.getEmail());
 			user.setEmailVerified(false);
 		}

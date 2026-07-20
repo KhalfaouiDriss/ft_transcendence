@@ -7,62 +7,59 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.UUID;
 
 /**
  * JWT authentication filter — reads the "Authorization: Bearer ..." header,
  * validates the token, and sets the SecurityContext.
  */
-@Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
+	private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
 
-    private final JwtUtils jwtUtils;
-    private final CustomUserDetailsService userDetailsService;
+	private final AuthenticationManager authenticationManager;
 
-    public JwtAuthFilter(JwtUtils jwtUtils, CustomUserDetailsService userDetailsService) {
-        this.jwtUtils = jwtUtils;
-        this.userDetailsService = userDetailsService;
-    }
+	public JwtAuthFilter(AuthenticationManager authenticationManager) {
+		this.authenticationManager = authenticationManager;
+	}
 
-    @Override
-    protected void doFilterInternal(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+	@Override
+	protected void doFilterInternal(
+			@NonNull HttpServletRequest request,
+			@NonNull HttpServletResponse response,
+			@NonNull FilterChain filterChain) throws ServletException, IOException {
 
-        String token = extractToken(request);
+		String token = extractToken(request);
+		if (token != null) {
+			try {
+				JwtAuthenticationToken authRequest = new JwtAuthenticationToken(token);
+				authRequest.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-        if (token != null && jwtUtils.validateToken(token)) {
-            UUID userId = jwtUtils.getUserIdFromToken(token);
-            UserDetails userDetails = userDetailsService.loadUserById(userId);
+				Authentication authResult = authenticationManager.authenticate(authRequest);
 
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-            auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+				SecurityContextHolder.getContext().setAuthentication(authResult);
+			} catch (AuthenticationException e) {
+				log.warn("JWT Authentication failed: {}", e.getMessage());
+				SecurityContextHolder.clearContext();
+			}
+		}
 
-            SecurityContextHolder.getContext().setAuthentication(auth);
-        }
+		filterChain.doFilter(request, response);
+	}
 
-        filterChain.doFilter(request, response);
-    }
-
-    private String extractToken(HttpServletRequest request) {
-        String header = request.getHeader("Authorization");
-        if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
-            return header.substring(7);
-        }
-        return null;
-    }
+	private String extractToken(HttpServletRequest request) {
+		String header = request.getHeader("Authorization");
+		if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
+			return header.substring(7);
+		}
+		return null;
+	}
 }

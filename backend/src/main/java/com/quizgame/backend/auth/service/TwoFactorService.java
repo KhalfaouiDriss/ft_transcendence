@@ -31,10 +31,8 @@ public class TwoFactorService {
 	@Transactional
 	public TwoFactorSetupResponse setup(UUID userId) {
 		User user = findUser(userId);
-
-		if (user.getIs2faEnabled()) {
+		if (user.getIs2faEnabled())
 			throw new IllegalStateException("2FA is already enabled. Disable it first to reconfigure.");
-		}
 
 		GoogleAuthenticatorKey credentials = googleAuthenticator.createCredentials();
 		String secret = credentials.getKey();
@@ -52,15 +50,10 @@ public class TwoFactorService {
 	@Transactional
 	public void verify(UUID userId, int code) {
 		User user = findUser(userId);
-
-		if (user.getTwoFactorSecret() == null) {
+		if (user.getTwoFactorSecret() == null)
 			throw new IllegalStateException("2FA setup has not been initiated. Call /2fa/setup first.");
-		}
-
-		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code)) {
+		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code))
 			throw new BadCredentialsException("Invalid 2FA code");
-		}
-
 		user.setIs2faEnabled(true);
 		userRepository.save(user);
 		log.info("2FA enabled for user {}", user.getEmail());
@@ -69,15 +62,10 @@ public class TwoFactorService {
 	@Transactional
 	public void disable(UUID userId, int code) {
 		User user = findUser(userId);
-
-		if (!user.getIs2faEnabled()) {
+		if (!user.getIs2faEnabled())
 			throw new IllegalStateException("2FA is not enabled.");
-		}
-
-		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code)) {
+		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code))
 			throw new BadCredentialsException("Invalid 2FA code. Cannot disable.");
-		}
-
 		user.setIs2faEnabled(false);
 		user.setTwoFactorSecret(null);
 		userRepository.save(user);
@@ -86,9 +74,8 @@ public class TwoFactorService {
 
 	public boolean validateCode(UUID userId, int code) {
 		User user = findUser(userId);
-		if (!user.getIs2faEnabled() || user.getTwoFactorSecret() == null) {
+		if (!user.getIs2faEnabled() || user.getTwoFactorSecret() == null)
 			return true;
-		}
 		return googleAuthenticator.authorize(user.getTwoFactorSecret(), code);
 	}
 
