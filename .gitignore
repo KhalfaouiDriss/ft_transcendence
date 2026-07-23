@@ -45,3 +45,6 @@ Thumbs.db
 .temp/
 tmp/
 *.tmp
+
+# Custom Agent Files
+git_commit_strategy.md
