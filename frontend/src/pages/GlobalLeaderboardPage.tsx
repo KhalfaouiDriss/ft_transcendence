@@ -318,7 +318,6 @@ export const GlobalLeaderboardPage: React.FC = () => {
         {/* YOUR POSITION */}
         <div className="your-position">
           <div className="your-position-left">
-            <div className="your-position-icon">🏆</div>
             <div>
               <div className="your-position-title">Your Current Position</div>
               <div className="your-position-description">
