@@ -1,5 +1,6 @@
 import React from 'react';
 import './BackgroundDecoration.css';
+import bgImage from '../../assets/background.png';
 
 interface BackgroundDecorationProps {
   showWordTrains?: boolean;
@@ -118,86 +119,21 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
         </div>
       )}
 
-      {/* VERTICAL WORD TRAINS ON BOTH SIDES (HOME PAGE & LOBBY ROOMS) */}
+      {/* BACKGROUND IMAGE FOR HOME, LEADERBOARD, PROFILE */}
       {showVerticalWordTrains && (
         <div
-          className="vertical-word-trains-container"
-          style={verticalOpacity !== undefined ? { opacity: verticalOpacity } : undefined}
-        >
-          {/* LEFT SIDE */}
-          <div className="vertical-side side-left">
-            <div className="vertical-column col-fast">
-              <div className="vertical-track track-up">
-                {[...STREAM_LINE_1, ...STREAM_LINE_1].map((word, idx) => (
-                  <span key={`l1a-${idx}`} className="word-pill pill-yellow">
-                    {word}
-                  </span>
-                ))}
-              </div>
-              <div className="vertical-track track-up" aria-hidden="true">
-                {[...STREAM_LINE_1, ...STREAM_LINE_1].map((word, idx) => (
-                  <span key={`l1b-${idx}`} className="word-pill pill-yellow">
-                    {word}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="vertical-column col-slow">
-              <div className="vertical-track track-down">
-                {[...STREAM_LINE_2, ...STREAM_LINE_2].map((word, idx) => (
-                  <span key={`l2a-${idx}`} className="word-pill pill-purple">
-                    {word}
-                  </span>
-                ))}
-              </div>
-              <div className="vertical-track track-down" aria-hidden="true">
-                {[...STREAM_LINE_2, ...STREAM_LINE_2].map((word, idx) => (
-                  <span key={`l2b-${idx}`} className="word-pill pill-purple">
-                    {word}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE */}
-          <div className="vertical-side side-right">
-            <div className="vertical-column col-slow">
-              <div className="vertical-track track-down">
-                {[...STREAM_LINE_3, ...STREAM_LINE_3].map((word, idx) => (
-                  <span key={`r1a-${idx}`} className="word-pill pill-white">
-                    {word}
-                  </span>
-                ))}
-              </div>
-              <div className="vertical-track track-down" aria-hidden="true">
-                {[...STREAM_LINE_3, ...STREAM_LINE_3].map((word, idx) => (
-                  <span key={`r1b-${idx}`} className="word-pill pill-white">
-                    {word}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="vertical-column col-fast">
-              <div className="vertical-track track-up">
-                {[...STREAM_LINE_4, ...STREAM_LINE_4].map((word, idx) => (
-                  <span key={`r2a-${idx}`} className="word-pill pill-gold">
-                    {word}
-                  </span>
-                ))}
-              </div>
-              <div className="vertical-track track-up" aria-hidden="true">
-                {[...STREAM_LINE_4, ...STREAM_LINE_4].map((word, idx) => (
-                  <span key={`r2b-${idx}`} className="word-pill pill-gold">
-                    {word}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+          className="page-background-image"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundImage: `url(${bgImage})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            opacity: verticalOpacity !== undefined ? verticalOpacity : 1,
+            zIndex: -1
+          }}
+        />
       )}
     </div>
   );
