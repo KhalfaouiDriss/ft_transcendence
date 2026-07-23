@@ -3,16 +3,13 @@ package com.quizgame.backend.room.service;
 import com.quizgame.backend.category.entity.Category;
 import com.quizgame.backend.category.repository.CategoryRepository;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
-import com.quizgame.backend.document.entity.Document;
-import com.quizgame.backend.document.entity.DocumentStatus;
-import com.quizgame.backend.document.repository.DocumentRepository;
+
 import com.quizgame.backend.room.dto.CreateRoomRequest;
 import com.quizgame.backend.room.dto.RoomDto;
 import com.quizgame.backend.room.dto.RoomParticipantDto;
 import com.quizgame.backend.room.entity.Room;
 import com.quizgame.backend.room.entity.RoomParticipant;
 import com.quizgame.backend.room.entity.RoomStatus;
-import com.quizgame.backend.room.entity.RoomType;
 import com.quizgame.backend.room.repository.RoomRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
@@ -22,7 +19,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -36,73 +32,30 @@ public class RoomService {
 	private final RoomRepository roomRepository;
 	private final UserRepository userRepository;
 	private final CategoryRepository categoryRepository;
-	private final DocumentRepository documentRepository;
 	private final RoomCodeGenerator roomCodeGenerator;
 
 	public RoomService(RoomRepository roomRepository,
 			UserRepository userRepository,
 			CategoryRepository categoryRepository,
-			DocumentRepository documentRepository,
 			RoomCodeGenerator roomCodeGenerator) {
 		this.roomRepository = roomRepository;
 		this.userRepository = userRepository;
 		this.categoryRepository = categoryRepository;
-		this.documentRepository = documentRepository;
 		this.roomCodeGenerator = roomCodeGenerator;
 	}
 
 	@Transactional
-	public RoomDto createStandardRoom(UUID hostId, CreateRoomRequest request) {
+	public RoomDto createRoom(UUID hostId, CreateRoomRequest request) {
 		User host = findUser(hostId);
 		if (roomRepository.isUserInActiveRoom(hostId, RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
 			throw new IllegalStateException("You are already in an active room or game");
-		if (request.getCategoryId() == null)
-			throw new IllegalArgumentException("Category ID is required for standard rooms");
-
-		Category category = categoryRepository.findById(request.getCategoryId())
-				.orElseThrow(() -> new ResourceNotFoundException("Category not found"));
-
 		int minPlayers = request.getMinPlayers() != null ? request.getMinPlayers() : 3;
 		if (minPlayers < 3)
-			throw new IllegalArgumentException("Standard rooms require min_players >= 3");
+			throw new IllegalArgumentException("Rooms require min_players >= 3");
 
 		Room room = Room.builder()
 				.code(roomCodeGenerator.generateUniqueCode(roomRepository))
 				.host(host)
-				.type(RoomType.STANDARD)
-				.status(RoomStatus.WAITING)
-				.isPublic(request.getIsPublic() != null ? request.getIsPublic() : true)
-				.minPlayers(minPlayers)
-				.category(category)
-				.participants(new ArrayList<>())
-				.build();
-		RoomParticipant participant = RoomParticipant.builder()
-				.room(room)
-				.user(host)
-				.isReady(true)
-				.build();
-		room.getParticipants().add(participant);
-		room = roomRepository.save(room);
-		log.info("Created standard room {} with code {} by host {}", room.getId(), room.getCode(), hostId);
-		return toDto(room);
-	}
-
-	@Transactional
-	public RoomDto createDocumentRoom(UUID hostId, CreateRoomRequest request, MultipartFile file) {
-		User host = findUser(hostId);
-
-		if (roomRepository.isUserInActiveRoom(hostId, RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
-			throw new IllegalStateException("You are already in an active room or game");
-		if (file == null || file.isEmpty())
-			throw new IllegalArgumentException("PDF document file is required for document rooms");
-		int minPlayers = request.getMinPlayers() != null ? request.getMinPlayers() : 1;
-		if (minPlayers < 1)
-			throw new IllegalArgumentException("Document rooms require min_players >= 1");
-
-		Room room = Room.builder()
-				.code(roomCodeGenerator.generateUniqueCode(roomRepository))
-				.host(host)
-				.type(RoomType.DOCUMENT)
 				.status(RoomStatus.WAITING)
 				.isPublic(request.getIsPublic() != null ? request.getIsPublic() : true)
 				.minPlayers(minPlayers)
@@ -116,17 +69,8 @@ public class RoomService {
 				.build();
 		room.getParticipants().add(participant);
 		room = roomRepository.save(room);
-
-		// Save mock Document record (MinIO storage)
-		Document doc = Document.builder()
-				.room(room)
-				.uploadedBy(host)
-				.originalFilename(file.getOriginalFilename())
-				.storagePath("mock/storage/" + room.getId() + "_" + file.getOriginalFilename())
-				.processingStatus(DocumentStatus.READY) // Instantly READY for next parts to be tested
-				.build();
-		documentRepository.save(doc);
-		log.info("Created document room {} with code {} by host {}", room.getId(), room.getCode(), hostId);
+		log.info("Created room {} with code {} for topic '{}' by host {}", room.getId(), room.getCode(),
+				request.getTopic(), hostId);
 		return toDto(room);
 	}
 
@@ -258,7 +202,6 @@ public class RoomService {
 				.code(room.getCode())
 				.hostId(room.getHost().getId())
 				.hostNickname(room.getHost().getNickname())
-				.type(room.getType().name())
 				.status(room.getStatus().name())
 				.isPublic(room.getIsPublic())
 				.minPlayers(room.getMinPlayers())

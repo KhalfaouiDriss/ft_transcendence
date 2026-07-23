@@ -16,7 +16,6 @@ public class RoomDto {
     private String code;
     private UUID hostId;
     private String hostNickname;
-    private String type;
     private String status;
     private boolean isPublic;
     private int minPlayers;

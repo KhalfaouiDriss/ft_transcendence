@@ -1,6 +1,7 @@
 package com.quizgame.backend.room.dto;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Getter
@@ -10,7 +11,8 @@ import lombok.*;
 @Builder
 public class CreateRoomRequest {
 
-	private Long categoryId;
+	@NotBlank(message = "Topic is required for rooms")
+	private String topic;
 
 	@Min(value = 1, message = "Minimum players must be at least 1")
 	@Builder.Default

@@ -34,10 +34,6 @@ public class Room {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
-	private RoomType type;
-
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false, length = 20)
 	private RoomStatus status;
 
 	@Column(name = "is_public", nullable = false)

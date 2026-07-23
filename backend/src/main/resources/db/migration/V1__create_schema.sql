@@ -57,14 +57,12 @@ CREATE TABLE rooms (
     id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     code        VARCHAR(10) NOT NULL,
     host_id     UUID        NOT NULL REFERENCES users(id),
-    type        VARCHAR(20) NOT NULL,
     status      VARCHAR(20) NOT NULL DEFAULT 'WAITING',
     is_public   BOOLEAN     NOT NULL DEFAULT TRUE,
     min_players INT         NOT NULL DEFAULT 3,
-    category_id BIGINT      REFERENCES categories(id),   -- NULL for DOCUMENT rooms
+    category_id BIGINT      REFERENCES categories(id),   -- NULL for AI rooms
     created_at  TIMESTAMP   NOT NULL DEFAULT now(),
     CONSTRAINT uq_rooms_code    UNIQUE (code),
-    CONSTRAINT chk_room_type    CHECK (type   IN ('STANDARD', 'DOCUMENT')),
     CONSTRAINT chk_room_status  CHECK (status IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'DISBANDED')),
     CONSTRAINT chk_min_players  CHECK (min_players >= 1)
 );
@@ -78,18 +76,7 @@ CREATE TABLE room_participants (
     CONSTRAINT uq_room_participant UNIQUE (room_id, user_id)
 );
 
-CREATE TABLE documents (
-    id                UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
-    room_id           UUID         NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-    uploaded_by       UUID         NOT NULL REFERENCES users(id),
-    original_filename VARCHAR(255) NOT NULL,
-    storage_path      VARCHAR(500) NOT NULL,
-    processing_status VARCHAR(20)  NOT NULL DEFAULT 'UPLOADED',
-    created_at        TIMESTAMP    NOT NULL DEFAULT now(),
-    CONSTRAINT chk_document_status CHECK (
-        processing_status IN ('UPLOADED', 'PROCESSING', 'READY', 'FAILED')
-    )
-);
+
 
 CREATE TABLE games (
     id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),

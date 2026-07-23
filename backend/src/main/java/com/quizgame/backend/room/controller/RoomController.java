@@ -41,33 +41,18 @@ public class RoomController {
         return ResponseEntity.ok(ApiResponse.success(rooms));
     }
 
-    @Operation(summary = "Create standard room", description = "Creates a new standard room in WAITING state.")
+    @Operation(summary = "Create room", description = "Creates a new AI-generated room in WAITING state.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Room created successfully"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid request details"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid parameters"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "User is already in an active room", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
     })
-    @PostMapping("/standard")
-    public ResponseEntity<ApiResponse<RoomDto>> createStandardRoom(
+    @PostMapping
+    public ResponseEntity<ApiResponse<RoomDto>> createRoom(
             @AuthenticationPrincipal UserDetails userDetails,
             @Valid @RequestBody CreateRoomRequest request) {
         UUID userId = UUID.fromString(userDetails.getUsername());
-        RoomDto room = roomService.createStandardRoom(userId, request);
-        return ResponseEntity.ok(ApiResponse.success(room));
-    }
-
-    @Operation(summary = "Create document room", description = "Creates a new document room using an uploaded PDF.")
-    @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Document room created successfully"),
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid file or parameters")
-    })
-    @PostMapping(value = "/document", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<RoomDto>> createDocumentRoom(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestPart("file") MultipartFile file,
-            @RequestPart("config") @Valid CreateRoomRequest request) {
-        UUID userId = UUID.fromString(userDetails.getUsername());
-        RoomDto room = roomService.createDocumentRoom(userId, request, file);
+        RoomDto room = roomService.createRoom(userId, request);
         return ResponseEntity.ok(ApiResponse.success(room));
     }
 

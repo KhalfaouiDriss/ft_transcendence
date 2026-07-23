@@ -17,7 +17,7 @@ public class AppProperties {
 
     private Jwt jwt = new Jwt();
     private Mail mail = new Mail();
-    private Minio minio = new Minio();
+
     private Ai ai = new Ai();
     private Game game = new Game();
     private OAuth oauth = new OAuth();
@@ -35,15 +35,6 @@ public class AppProperties {
     public static class Mail {
         private String fromAddress;
         private int verificationCodeExpirationMinutes = 15;
-    }
-
-    @Getter
-    @Setter
-    public static class Minio {
-        private String endpoint;
-        private String accessKey;
-        private String secretKey;
-        private String bucketName;
     }
 
     @Getter
