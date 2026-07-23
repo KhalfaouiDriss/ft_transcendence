@@ -1,0 +1,195 @@
+.home-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: auto;
+  padding: 25px 35px 80px;
+}
+
+/* WELCOME BANNER */
+.welcome-section {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 35px;
+}
+
+.welcome-text h1 {
+  font-size: clamp(2.3rem, 5vw, 4.3rem);
+  letter-spacing: -0.07em;
+  line-height: 1;
+  font-weight: 900;
+  margin-top: 10px;
+}
+
+.welcome-text h1 span {
+  color: var(--yellow);
+}
+
+.welcome-text p {
+  color: var(--muted);
+  margin-top: 15px;
+  line-height: 1.6;
+  font-size: 1.05rem;
+}
+
+/* RANK CARD */
+.rank-card {
+  min-width: 280px;
+}
+
+.rank-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.rank-header span:first-child {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.rank-number {
+  font-size: 2.3rem;
+  font-weight: 900;
+  color: var(--yellow);
+}
+
+.rank-label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-bottom: 12px;
+}
+
+/* ACTION GRID */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.action-icon {
+  font-size: 1.8rem;
+  margin-bottom: 16px;
+}
+
+.action-card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 8px;
+  color: white;
+}
+
+.action-card p {
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  font-size: 0.88rem;
+}
+
+.action-card {
+  min-height: 250px;
+}
+
+/* CARD BACKGROUND OVERRIDES */
+.create-game-card,
+.join-room-card,
+.quick-play-card,
+.discover-rooms-card {
+  padding: 0 !important;
+  background: none;
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.create-game-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.create-game-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.40;
+}
+
+.create-game-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    rgba(25, 23, 35, 1) 25%,
+    rgba(25, 23, 35, 0.75) 55%,
+    rgba(250, 204, 21, 0.15) 100%
+  );
+  z-index: 2;
+}
+
+.action-card-content {
+  position: relative;
+  z-index: 3;
+  padding: 40px 32px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* ROOMS SECTION */
+.rooms-section .section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.rooms-section h2 {
+  font-size: 2rem;
+  letter-spacing: -0.05em;
+  margin-top: 8px;
+  color: white;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 20px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 950px) {
+  .welcome-section {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rank-card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container {
+    padding: 20px 18px 60px;
+  }
+}

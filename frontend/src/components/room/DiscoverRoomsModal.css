@@ -1,0 +1,95 @@
+.discover-rooms-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 72vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* TOOLBAR */
+.discover-rooms-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.discover-search-wrap {
+  flex: 1;
+  min-width: 260px;
+}
+
+.discover-search-wrap input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+/* CATEGORY CHIPS */
+.category-chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 5px;
+}
+
+.category-chips .chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.category-chips .chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+}
+
+.category-chips .chip.active {
+  background: var(--yellow);
+  color: var(--card-bg);
+  border-color: var(--yellow);
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.3);
+}
+
+.discover-header-meta {
+  display: flex;
+  align-items: center;
+}
+
+/* ROOMS GRID IN MODAL */
+.discover-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* EMPTY STATE */
+.discover-empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+@media (max-width: 650px) {
+  .discover-rooms-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
