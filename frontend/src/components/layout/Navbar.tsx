@@ -40,19 +40,19 @@ export const Navbar: React.FC = () => {
           to="/home"
           className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
         >
-          🔥 Home
+          Home
         </NavLink>
         <NavLink
           to="/leaderboard"
           className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
         >
-          🏆 Leaderboard
+          Leaderboard
         </NavLink>
         <NavLink
           to={user ? `/profile/${user.nickname}` : '/login'}
           className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
         >
-          👤 Profile
+          Profile
         </NavLink>
       </nav>
 
