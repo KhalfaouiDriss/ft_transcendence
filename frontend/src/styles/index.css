@@ -1,0 +1,45 @@
+@import './tokens.css';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.08), transparent 25%),
+    radial-gradient(circle at 80% 60%, rgba(168, 85, 247, 0.08), transparent 25%),
+    var(--dark);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* Background Glow Effects */
+.background-glow {
+  position: fixed;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  filter: blur(130px);
+  pointer-events: none;
+  z-index: -2;
+}
+
+.glow-one {
+  top: -200px;
+  left: -200px;
+  background: rgba(250, 204, 21, 0.06);
+}
+
+.glow-two {
+  right: -200px;
+  bottom: 0;
+  background: rgba(139, 92, 246, 0.08);
+}

@@ -1,0 +1,84 @@
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  nickname: string;
+  email: string;
+  avatarUrl?: string;
+  globalRank: number;
+  score: number;
+  isTwoFactorEnabled?: boolean;
+}
+
+export interface AuthState {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+}
+
+export interface Player {
+  id: string;
+  nickname: string;
+  avatarUrl: string;
+  score: number;
+  isReady: boolean;
+  isHost: boolean;
+  selectedAnswerIndex?: number | null;
+  hasAnswered?: boolean;
+}
+
+export interface QuizRoom {
+  id: string;
+  code?: string;
+  name: string;
+  category: string;
+  subcategories: string[];
+  isPrivate: boolean;
+  maxPlayers: number;
+  currentPlayersCount: number;
+  questionCount: number;
+  hostId: string;
+  players: Player[];
+  status: 'waiting' | 'in_game' | 'finished';
+}
+
+export interface QuestionOption {
+  id: string;
+  text: string;
+}
+
+export interface Question {
+  id: string;
+  number: number;
+  totalQuestions: number;
+  category: string;
+  text: string;
+  options: QuestionOption[];
+  timeLimitSeconds: number;
+  correctOptionId?: string; // Server authoritative
+  hint?: string;
+}
+
+export interface GameState {
+  gameId: string;
+  roomId: string;
+  currentQuestion: Question | null;
+  phase: 'question' | 'reveal' | 'finished';
+  timerSecondsRemaining: number;
+  players: Player[];
+  selectedOptionId: string | null;
+}
+
+export interface PersonalStats {
+  score: number;
+  correctAnswers: number;
+  incorrectAnswers: number;
+  accuracy: number; // percentage
+  avgSpeedSeconds: number;
+  bestStreak: number;
+  categoryPerformance: Record<string, number>;
+  previousRank: number;
+  newRank: number;
+  rankGained?: number;
+  pointsGained: number;
+}
