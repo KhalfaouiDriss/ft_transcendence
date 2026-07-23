@@ -164,11 +164,6 @@ export const GlobalLeaderboardPage: React.FC = () => {
     );
   }, [user]);
 
-  const handleViewProfile = (username: string) => {
-    const cleanUsername = username.replace('@', '');
-    navigate(`/profile/${cleanUsername}`);
-  };
-
   return (
     <div className="leaderboard-page-wrapper">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
@@ -271,8 +266,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
             <div>Player</div>
             <div>Score</div>
             <div>Accuracy</div>
-            <div>Games</div>
-            <div style={{ textAlign: 'right' }}>Profile</div>
+            <div style={{ textAlign: 'right' }}>Games</div>
           </div>
 
           <div className="leaderboard-rows">
@@ -312,18 +306,9 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   <div className="stat-label">accuracy</div>
                 </div>
 
-                <div>
+                <div style={{ textAlign: 'right' }}>
                   <div className="stat-value">{player.gamesPlayed}</div>
                   <div className="stat-label">games</div>
-                </div>
-
-                <div style={{ textAlign: 'right' }}>
-                  <button
-                    className="view-profile"
-                    onClick={() => handleViewProfile(player.username)}
-                  >
-                    View
-                  </button>
                 </div>
               </div>
             ))}

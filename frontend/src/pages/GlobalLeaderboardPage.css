@@ -259,7 +259,7 @@
 
 .leaderboard-header {
   display: grid;
-  grid-template-columns: 80px 2fr 1fr 1fr 1fr 100px;
+  grid-template-columns: 80px 3fr 1fr 1fr 1fr;
   align-items: center;
   gap: 15px;
   padding: 18px 25px;
@@ -273,7 +273,7 @@
 
 .leaderboard-row {
   display: grid;
-  grid-template-columns: 80px 2fr 1fr 1fr 1fr 100px;
+  grid-template-columns: 80px 3fr 1fr 1fr 1fr;
   align-items: center;
   gap: 15px;
   min-height: 82px;
@@ -477,7 +477,7 @@
 @media (max-width: 900px) {
   .leaderboard-header,
   .leaderboard-row {
-    grid-template-columns: 65px 2fr 1fr 1fr 90px;
+    grid-template-columns: 65px 3fr 1fr 1fr;
   }
 
   .leaderboard-header > :nth-child(4),
