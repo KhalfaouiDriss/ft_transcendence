@@ -1,0 +1,189 @@
+.lobby-wrapper {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.lobby-header-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.08),
+    rgba(255, 255, 255, 0.025)
+  );
+  backdrop-filter: blur(20px);
+  margin-bottom: 35px;
+}
+
+.lobby-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.room-code-tag {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--yellow);
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px dashed rgba(250, 204, 21, 0.3);
+}
+
+.lobby-info h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.lobby-info p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.lobby-info p strong {
+  color: var(--text);
+}
+
+.capacity-badge {
+  text-align: center;
+  padding: 16px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.capacity-badge span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.capacity-badge strong {
+  font-size: 1.8rem;
+  color: var(--yellow);
+}
+
+/* LOBBY GRID */
+.lobby-grid-section h2 {
+  font-size: 1.4rem;
+  color: white;
+  margin-bottom: 20px;
+}
+
+.players-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 40px;
+}
+
+.player-slot-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.player-slot-card.self-card {
+  border-color: rgba(250, 204, 21, 0.5);
+  background: linear-gradient(
+    135deg,
+    rgba(250, 204, 21, 0.1),
+    rgba(255, 255, 255, 0.03)
+  );
+}
+
+.slot-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.slot-user-info strong {
+  display: block;
+  font-size: 1.05rem;
+  color: white;
+}
+
+.slot-user-info span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.empty-slot {
+  border: 1px dashed var(--border);
+  background: rgba(255, 255, 255, 0.015);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  gap: 12px;
+}
+
+.empty-avatar-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+/* CONTROLS */
+.lobby-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.main-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+@media (max-width: 700px) {
+  .lobby-header-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .capacity-badge {
+    width: 100%;
+  }
+
+  .lobby-controls {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .main-controls {
+    flex-direction: column;
+  }
+}
