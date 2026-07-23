@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { GlobalLeaderboardProgressModal } from '@/components/leaderboard/GlobalLeaderboardProgressModal';
 import { PersonalStats } from '@/types';
 import './ResultsPage.css';
 
@@ -66,27 +65,6 @@ export const ResultsPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [countdownSeconds, setCountdownSeconds] = useState(10);
-  const [hasAutoOpened, setHasAutoOpened] = useState(false);
-
-  // 10-second timer to auto-open rank progress modal
-  useEffect(() => {
-    if (hasAutoOpened || isModalOpen) return;
-
-    if (countdownSeconds <= 0) {
-      setIsModalOpen(true);
-      setHasAutoOpened(true);
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      setCountdownSeconds((prev) => prev - 1);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [countdownSeconds, isModalOpen, hasAutoOpened]);
-
   return (
     <div className="results-wrapper">
       <BackgroundDecoration />
@@ -112,28 +90,13 @@ export const ResultsPage: React.FC = () => {
             Congratulations! You finished in <strong>1st Place</strong> with a total score of{' '}
             <strong>3,400 PTS</strong>.
           </p>
-
-          {!hasAutoOpened && (
-            <div className="auto-modal-banner">
-              <span>Opening Global Rank Progress in <strong>{countdownSeconds}s</strong>...</span>
-              <button
-                className="skip-btn"
-                onClick={() => {
-                  setIsModalOpen(true);
-                  setHasAutoOpened(true);
-                }}
-              >
-                View Now ➔
-              </button>
-            </div>
-          )}
         </div>
 
         {/* 3D PODIUM SECTION */}
         <div className="podium">
           {/* SECOND PLACE */}
           <Card variant="podium" hoverable={false} className="podium-player second">
-            <div className="podium-crown">🥈</div>
+            <div className="podium-crown"></div>
             <Avatar src={MOCK_PODIUM[1].avatarUrl} name={MOCK_PODIUM[1].nickname} size="lg" />
             <strong className="player-nick">{MOCK_PODIUM[1].nickname}</strong>
             <span className="player-pts">{MOCK_PODIUM[1].score.toLocaleString()} PTS</span>
@@ -142,7 +105,7 @@ export const ResultsPage: React.FC = () => {
 
           {/* FIRST PLACE */}
           <Card variant="podium" hoverable={false} className="podium-player first">
-            <div className="podium-crown gold-crown">👑 🥇</div>
+            <div className="podium-crown gold-crown"></div>
             <Avatar src={MOCK_PODIUM[0].avatarUrl} name={MOCK_PODIUM[0].nickname} size="xl" />
             <strong className="player-nick gold-nick">{MOCK_PODIUM[0].nickname}</strong>
             <span className="player-pts gold-pts">{MOCK_PODIUM[0].score.toLocaleString()} PTS</span>
@@ -151,7 +114,7 @@ export const ResultsPage: React.FC = () => {
 
           {/* THIRD PLACE */}
           <Card variant="podium" hoverable={false} className="podium-player third">
-            <div className="podium-crown">🥉</div>
+            <div className="podium-crown"></div>
             <Avatar src={MOCK_PODIUM[2].avatarUrl} name={MOCK_PODIUM[2].nickname} size="lg" />
             <strong className="player-nick">{MOCK_PODIUM[2].nickname}</strong>
             <span className="player-pts">{MOCK_PODIUM[2].score.toLocaleString()} PTS</span>
@@ -165,28 +128,28 @@ export const ResultsPage: React.FC = () => {
 
           <div className="stats-cards-grid">
             <Card variant="default" className="stat-card">
-              <div className="stat-icon">🎯</div>
+              <div className="stat-icon"></div>
               <span className="stat-title">Accuracy</span>
               <strong className="stat-val">{MOCK_PERSONAL_STATS.accuracy}%</strong>
               <span className="stat-sub">4 / 4 Correct</span>
             </Card>
 
             <Card variant="default" className="stat-card">
-              <div className="stat-icon">⚡</div>
+              <div className="stat-icon"></div>
               <span className="stat-title">Avg Speed</span>
               <strong className="stat-val">{MOCK_PERSONAL_STATS.avgSpeedSeconds}s</strong>
               <span className="stat-sub">Per Question</span>
             </Card>
 
             <Card variant="default" className="stat-card">
-              <div className="stat-icon">🔥</div>
+              <div className="stat-icon"></div>
               <span className="stat-title">Best Streak</span>
               <strong className="stat-val">{MOCK_PERSONAL_STATS.bestStreak}</strong>
               <span className="stat-sub">Consecutive Correct</span>
             </Card>
 
             <Card variant="default" className="stat-card">
-              <div className="stat-icon">💎</div>
+              <div className="stat-icon"></div>
               <span className="stat-title">Points Earned</span>
               <strong className="stat-val">+{MOCK_PERSONAL_STATS.pointsGained}</strong>
               <span className="stat-sub">Added to Profile</span>
@@ -203,12 +166,9 @@ export const ResultsPage: React.FC = () => {
           <Button
             variant="outline"
             size="lg"
-            onClick={() => {
-              setIsModalOpen(true);
-              setHasAutoOpened(true);
-            }}
+            onClick={() => navigate('/leaderboard')}
           >
-            🏆 View Rank Elevation
+            Go to global leaderboard
           </Button>
 
           <Button variant="primary" size="lg" onClick={() => navigate(`/profile/${user?.nickname || 'quizmaster99'}`)}>
@@ -216,14 +176,6 @@ export const ResultsPage: React.FC = () => {
           </Button>
         </div>
       </div>
-
-      {/* GLOBAL LEADERBOARD PROGRESS MODAL */}
-      <GlobalLeaderboardProgressModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        stats={MOCK_PERSONAL_STATS}
-        onNavigateHome={() => navigate('/home')}
-      />
     </div>
   );
 };
