@@ -131,6 +131,8 @@
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.035);
   backdrop-filter: blur(15px);
+  display: flex;
+  flex-direction: column;
 }
 
 .card-title {
@@ -200,6 +202,8 @@
   display: flex;
   flex-direction: column;
   gap: 15px;
+  flex: 1;
+  justify-content: space-evenly;
 }
 
 .rank-row {
@@ -286,6 +290,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1;
+  justify-content: space-evenly;
 }
 
 .category-header {
@@ -324,6 +330,8 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex: 1;
+  justify-content: space-evenly;
 }
 
 .game-row {

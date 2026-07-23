@@ -211,7 +211,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               <div className="dashboard-card">
                 <div className="card-title">
                   <h2>Rank History</h2>
-                  <span>Better is lower</span>
                 </div>
 
                 <div className="rank-history">
@@ -343,7 +342,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               <div className="dashboard-card">
                 <div className="card-title">
                   <h2>Recent Games</h2>
-                  <span style={{ cursor: 'pointer' }}>View all</span>
                 </div>
 
                 <div className="recent-games">
