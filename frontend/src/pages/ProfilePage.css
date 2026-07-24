@@ -35,13 +35,51 @@
   gap: 22px;
 }
 
-.large-avatar {
+.profile-avatar-wrapper {
+  position: relative;
   width: 105px;
   height: 105px;
+  cursor: pointer;
   border-radius: 50%;
-  object-fit: cover;
+  overflow: hidden;
   border: 3px solid var(--yellow);
   box-shadow: 0 0 35px rgba(250, 204, 21, 0.2);
+}
+
+.large-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.avatar-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.avatar-overlay span {
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.profile-avatar-wrapper:hover .avatar-overlay {
+  opacity: 1;
+}
+
+.profile-avatar-wrapper:hover .large-avatar {
+  transform: scale(1.1);
 }
 
 .profile-name {
@@ -376,6 +414,107 @@
   color: var(--yellow);
   font-size: 0.85rem;
   font-weight: 900;
+}
+
+/* RECENT GAME MODAL RESULTS */
+.game-opponents-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.opponents-match-date {
+  font-size: 0.75rem;
+  color: var(--yellow);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.opponents-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-opponent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all 0.2s ease;
+}
+
+.modal-opponent-row:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.modal-opponent-row.is-current-user {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.12), rgba(139, 92, 246, 0.1));
+  border-color: rgba(250, 204, 21, 0.35);
+  box-shadow: 0 4px 15px rgba(250, 204, 21, 0.08);
+}
+
+.modal-opponent-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-opponent-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+.modal-opponent-row.is-current-user .modal-opponent-avatar {
+  border-color: var(--yellow);
+}
+
+.modal-opponent-name-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-opponent-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: white;
+}
+
+.modal-opponent-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-opponent-rank {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: var(--yellow);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(250, 204, 21, 0.15);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-opponent-pts {
+  font-size: 0.9rem;
+  font-weight: 850;
+  color: white;
 }
 
 /* SETTINGS SECTION */

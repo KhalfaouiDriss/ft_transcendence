@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { Achievement } from '@/types';
 import { Navbar } from '@/components/layout/Navbar';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import { useToast } from '@/components/ui/Toast';
+import firstBloodImg from '@/assets/first_blod.png';
+import winnerBgImg from '@/assets/winner_bg.png';
+import secondBgImg from '@/assets/second_bg.png';
+import thirdBgImg from '@/assets/third_bg.png';
+import accuracyImg from '@/assets/accuracy.png';
+import speedImg from '@/assets/speed.png';
+import { Modal } from '@/components/ui/Modal';
 import './ProfilePage.css';
 
 interface ProfilePageProps {
@@ -13,8 +21,9 @@ interface ProfilePageProps {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytics' }) => {
   const { username } = useParams<{ username: string }>();
-  const { user } = useAuth();
+  const { user, addNotification, updateUser } = useAuth();
   const { showToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [activeTab, setActiveTab] = useState<'analytics' | 'settings'>(initialTab);
 
@@ -24,8 +33,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.isTwoFactorEnabled || false);
   const [isLoginNotifyActive, setIsLoginNotifyActive] = useState(true);
+
+  // Mock Achievements
+  const [achievements, setAchievements] = useState<Achievement[]>([
+    { id: '1', name: 'First Blood', description: 'Win your first game', icon: '', bgImage: firstBloodImg, unlockedAt: '2026-07-15' },
+    { id: '3', name: 'Sharpshooter', description: 'Achieve 90%+ accuracy in 3 games', icon: '', bgImage: accuracyImg, unlockedAt: undefined },
+    { id: '4', name: 'Speed Demon', description: 'Answer 5 questions under 3 seconds', icon: '', bgImage: speedImg, unlockedAt: undefined },
+    { id: '5', name: 'Bronze Contender', description: 'Reach 3rd place in Global Leaderboard', icon: '', bgImage: thirdBgImg, unlockedAt: undefined },
+    { id: '6', name: 'Silver Prodigy', description: 'Reach 2nd place in Global Leaderboard', icon: '', bgImage: secondBgImg, unlockedAt: undefined },
+    { id: '7', name: 'Global Champion', description: 'Reach 1st place in Global Leaderboard', icon: '', bgImage: winnerBgImg, unlockedAt: undefined },
+  ]);
+
+  const handleSimulateUnlock = () => {
+    const lockedAch = achievements.find(a => !a.unlockedAt);
+    if (lockedAch) {
+      setAchievements(prev => prev.map(a => a.id === lockedAch.id ? { ...a, unlockedAt: new Date().toISOString() } : a));
+      showToast(`Achievement Unlocked: ${lockedAch.name} ${lockedAch.icon}`, 'success');
+      if (addNotification) {
+        addNotification(`Achievement Unlocked: ${lockedAch.name} ${lockedAch.icon}`);
+      }
+    } else {
+      showToast('All achievements unlocked!', 'info');
+    }
+  };
+
+  const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.isTwoFactorEnabled || false);
+
+  const [selectedGame, setSelectedGame] = useState<any>(null);
 
   const displayUser = {
     name: user?.firstName ? `${user.firstName} ${user.lastName}` : (username || 'Aymane'),
@@ -36,6 +71,44 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     gamesPlayed: 142,
     memberSince: '2025',
   };
+
+  const mockRecentGames = [
+    {
+      id: 'g1',
+      name: 'Code Masters',
+      date: 'Today',
+      userRank: 2,
+      opponents: [
+        { name: 'Alex123', avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=50&auto=format&fit=crop&q=80', rank: 1, score: 3200 },
+        { name: displayUser?.name || 'Aymane', avatar: displayUser?.avatarUrl || '', rank: 2, score: 2850 },
+        { name: 'DevGuru', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=50&auto=format&fit=crop&q=80', rank: 3, score: 2100 },
+        { name: 'ReactFan', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=50&auto=format&fit=crop&q=80', rank: 4, score: 1500 }
+      ]
+    },
+    {
+      id: 'g2',
+      name: 'History Rush',
+      date: 'Yesterday',
+      userRank: 1,
+      opponents: [
+        { name: displayUser?.name || 'Aymane', avatar: displayUser?.avatarUrl || '', rank: 1, score: 4500 },
+        { name: 'TimeTraveler', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&auto=format&fit=crop&q=80', rank: 2, score: 4100 },
+        { name: 'HistNerd', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=50&auto=format&fit=crop&q=80', rank: 3, score: 3800 }
+      ]
+    },
+    {
+      id: 'g3',
+      name: 'Science Arena',
+      date: '3 days ago',
+      userRank: 4,
+      opponents: [
+        { name: 'Einstein2', avatar: 'https://images.unsplash.com/photo-1511367461989-f85a21fda167?w=50&auto=format&fit=crop&q=80', rank: 1, score: 5000 },
+        { name: 'QuantumGuy', avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=50&auto=format&fit=crop&q=80', rank: 2, score: 4800 },
+        { name: 'MarieC', avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=50&auto=format&fit=crop&q=80', rank: 3, score: 4500 },
+        { name: displayUser?.name || 'Aymane', avatar: displayUser?.avatarUrl || '', rank: 4, score: 4200 }
+      ]
+    }
+  ];
 
   const handleSaveAccount = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,6 +150,25 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     }
   };
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file size and type if needed
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result && typeof reader.result === 'string') {
+          updateUser({ avatarUrl: reader.result });
+          showToast('Profile picture updated!', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="profile-page-wrapper">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
@@ -88,10 +180,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         {/* PROFILE HEADER BANNER */}
         <section className="profile-header">
           <div className="profile-main">
-            <img
-              src={displayUser.avatarUrl}
-              alt={displayUser.name}
-              className="large-avatar"
+            <div className="profile-avatar-wrapper" onClick={() => fileInputRef.current?.click()}>
+              <img
+                src={displayUser.avatarUrl}
+                alt={displayUser.name}
+                className="large-avatar clickable-avatar"
+              />
+              <div className="avatar-overlay">
+                <span>Change</span>
+              </div>
+            </div>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              style={{ display: 'none' }} 
+              accept="image/*"
+              onChange={handleAvatarChange} 
             />
             <div>
               <div className="profile-name">{displayUser.name}</div>
@@ -345,36 +449,44 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 </div>
 
                 <div className="recent-games">
-                  <div className="game-row">
-                    <div className="game-info">
-                      <div>
-                        <div className="game-name">Code Masters</div>
-                        <div className="game-date">Today</div>
+                  {mockRecentGames.map(game => (
+                    <div 
+                      key={game.id} 
+                      className="game-row clickable-row"
+                      style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
+                      onClick={() => setSelectedGame(game)}
+                    >
+                      <div className="game-info">
+                        <div>
+                          <div className="game-name">{game.name}</div>
+                          <div className="game-date">{game.date}</div>
+                        </div>
                       </div>
+                      <div className="game-score">#{game.userRank}</div>
                     </div>
-                    <div className="game-score">#2</div>
-                  </div>
-
-                  <div className="game-row">
-                    <div className="game-info">
-                      <div>
-                        <div className="game-name">History Rush</div>
-                        <div className="game-date">Yesterday</div>
-                      </div>
-                    </div>
-                    <div className="game-score">#1</div>
-                  </div>
-
-                  <div className="game-row">
-                    <div className="game-info">
-                      <div>
-                        <div className="game-name">Science Arena</div>
-                        <div className="game-date">3 days ago</div>
-                      </div>
-                    </div>
-                    <div className="game-score">#4</div>
-                  </div>
+                  ))}
                 </div>
+              </div>
+            </div>
+
+            {/* ACHIEVEMENTS SECTION */}
+            <div className="dashboard-card" style={{ marginTop: '20px' }}>
+              <div className="card-title">
+                <h2>Achievements</h2>
+                <button className="simulate-btn" onClick={handleSimulateUnlock} style={{ padding: '6px 12px', fontSize: '12px', background: 'var(--yellow)', color: '#000', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}>
+                  Simulate Unlock
+                </button>
+              </div>
+              <div className="achievements-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '15px', marginTop: '15px' }}>
+                {achievements.map((ach) => (
+                  <div key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: ach.bgImage ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${ach.bgImage})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent', opacity: ach.unlockedAt ? 1 : 0.5 }}>
+                    {ach.icon && <div className="achievement-icon" style={{ fontSize: '2rem', marginBottom: '10px' }}>{ach.icon}</div>}
+                    <div className="achievement-info" style={{ marginTop: ach.icon ? '0' : '30px' }}>
+                      <div className="achievement-name" style={{ fontWeight: 'bold', marginBottom: '5px' }}>{ach.name}</div>
+                      <div className="achievement-desc" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{ach.description}</div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
@@ -539,6 +651,41 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       </main>
 
       <Footer />
+
+      <Modal 
+        isOpen={!!selectedGame} 
+        onClose={() => setSelectedGame(null)} 
+        title={selectedGame ? `Match Results: ${selectedGame.name}` : ''}
+        maxWidth="520px"
+      >
+        {selectedGame && (
+          <div className="game-opponents-modal">
+            <div className="opponents-match-date">Played {selectedGame.date}</div>
+            <div className="opponents-list-container">
+              {selectedGame.opponents.map((opp: any) => {
+                const isUser = opp.name === displayUser?.name;
+                return (
+                  <div 
+                    key={opp.name} 
+                    className={`modal-opponent-row ${isUser ? 'is-current-user' : ''}`}
+                  >
+                    <div className="modal-opponent-info">
+                      <img src={opp.avatar} alt={opp.name} className="modal-opponent-avatar" />
+                      <div className="modal-opponent-name-group">
+                        <span className="modal-opponent-name">{opp.name} {isUser ? '(You)' : ''}</span>
+                      </div>
+                    </div>
+                    <div className="modal-opponent-score">
+                      <span className="modal-opponent-rank">#{opp.rank}</span>
+                      <span className="modal-opponent-pts">{opp.score.toLocaleString()} pts</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 };
