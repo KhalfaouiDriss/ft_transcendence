@@ -14,6 +14,7 @@ interface DiscoverRoomsModalProps {
   onJoinRoom: (room: QuizRoom) => void;
   onHostNewRoom: () => void;
 }
+import searchSvg from '@/assets/search_.svg';
 
 export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
   isOpen,
@@ -51,7 +52,8 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         <div className="discover-rooms-toolbar">
           <div className="discover-search-wrap">
             <Input
-              placeholder="🔍 Search rooms by title, category, or tags..."
+              placeholder="Search rooms by title, category, or tags..."
+              leftIcon={<img src={searchSvg} alt="Search" style={{ width: '18px', opacity: 0.6 }} />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="discover-search-input"
