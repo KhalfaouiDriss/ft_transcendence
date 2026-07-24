@@ -8,6 +8,16 @@ export interface User {
   globalRank: number;
   score: number;
   isTwoFactorEnabled?: boolean;
+  achievements?: Achievement[];
+}
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlockedAt?: string;
+  bgImage?: string;
 }
 
 export interface AuthState {

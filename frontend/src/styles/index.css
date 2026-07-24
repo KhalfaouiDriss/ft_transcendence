@@ -44,3 +44,7 @@ body {
   bottom: 0;
   background: rgba(139, 92, 246, 0.08);
 }
+
+.brand-logo-img {
+  mix-blend-mode: screen;
+}
