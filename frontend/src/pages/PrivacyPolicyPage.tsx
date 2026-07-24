@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import logoImg from '@/assets/logo.png';
 import './LegalPages.css';
 
@@ -19,76 +17,85 @@ export const PrivacyPolicyPage: React.FC = () => {
             <img src={logoImg} alt="Aitquiz Logo" className="brand-logo-img" />
             Aitquiz
           </Link>
-
-          <Link to="/login" style={{ textDecoration: 'none' }}>
-            <Button variant="primary" size="sm">
-              Start Playing →
-            </Button>
-          </Link>
+          <div className="legal-links">
+            <Link to="/terms">Terms of Service</Link>
+          </div>
         </div>
 
-        <Card variant="default" hoverable={false} className="legal-card">
-          <Badge variant="eyebrow">Legal & Compliance</Badge>
-          <h1>Privacy Policy</h1>
-          <span className="last-updated">Last Updated: July 22, 2026</span>
-
-          <div className="legal-content">
-            <section>
-              <h2>1. Introduction</h2>
+        <main className="legal-content">
+          <Card variant="default" className="legal-card">
+            <div className="legal-header">
+              <h1>Privacy Policy</h1>
+              <p className="last-updated">Last Updated: July 24, 2026</p>
+            </div>
+            
+            <div className="legal-body">
               <p>
-                Welcome to Aitquiz. We value your privacy and are committed to protecting your
-                personal data. This Privacy Policy explains how Aitquiz collects, uses, processes,
-                and safeguards your information when you use our AI-powered real-time multiplayer trivia platform.
+                Welcome to Aitquiz! We are committed to protecting your personal information and your right to privacy. 
+                If you have any questions or concerns about our policy, or our practices with regards to your personal 
+                information, please contact us.
               </p>
-            </section>
 
-            <section>
-              <h2>2. Information We Collect</h2>
+              <h2>1. Information We Collect</h2>
+              <p>
+                We collect personal information that you voluntarily provide to us when you register on the Services, 
+                express an interest in obtaining information about us or our products and Services, when you participate 
+                in activities on the Services (such as by posting in our public forums, participating in multiplayer games) 
+                or otherwise when you contact us.
+              </p>
               <ul>
-                <li>
-                  <strong>Account Credentials:</strong> First name, last name, nickname, email address, and encrypted passwords.
-                </li>
-                <li>
-                  <strong>OAuth Data:</strong> Profile metadata obtained via 42 Intra authentication where authorized.
-                </li>
-                <li>
-                  <strong>Gameplay & Analytics Data:</strong> Scores, accuracy, answer response speeds, category performance, match history, and global leaderboard rankings.
-                </li>
-                <li>
-                  <strong>Technical Telemetry:</strong> IP addresses, browser types, device identifiers, and local storage state.
-                </li>
+                <li><strong>Personal Data:</strong> Usernames, email addresses, and passwords.</li>
+                <li><strong>Gameplay Data:</strong> Quiz scores, accuracy, speed metrics, match history, and leaderboards.</li>
+                <li><strong>Device Data:</strong> IP address, browser type, and operating system for analytics and security.</li>
               </ul>
-            </section>
 
-            <section>
-              <h2>3. AI Quiz Content Generation</h2>
+              <h2>2. How We Use Your Information</h2>
               <p>
-                Aitquiz uses AI algorithms to dynamically generate trivia categories, questions, and choice options. No personally identifiable user data is transmitted to AI generation models.
+                We process your information for purposes based on legitimate business interests, the fulfillment of our contract 
+                with you, compliance with our legal obligations, and/or your consent. Specifically, we use your data to:
               </p>
-            </section>
+              <ul>
+                <li>Facilitate account creation and logon process.</li>
+                <li>Manage user accounts and maintain the global leaderboard.</li>
+                <li>Monitor and prevent cheating or disruptive behavior in multiplayer rooms.</li>
+                <li>Improve our quiz algorithms and overall service stability.</li>
+              </ul>
 
-            <section>
-              <h2>4. Leaderboards & Public Profiles</h2>
+              <h2>3. Children's Privacy (COPPA & GDPR-K Compliance)</h2>
               <p>
-                Your chosen nickname, avatar, score, and global rank are publicly visible on match scoreboards and the global leaderboard. You may change your nickname at any time via Settings.
+                Aitquiz is committed to protecting the privacy of children. If you are under 13 (or under 16 in certain EU regions), 
+                you must have your parent or legal guardian's permission to use our platform. We do not knowingly collect personal 
+                identifiable information from children under 13 without verifiable parental consent. If we learn we have collected 
+                such data, we will delete it promptly.
               </p>
-            </section>
 
-            <section>
-              <h2>5. Data Storage & Security</h2>
+              <h2>4. Third-Party Sharing</h2>
               <p>
-                We employ industry-standard encryption, SSL/TLS transport security, and secure token authentication. Passwords are password-hashed and never exposed in plain text.
+                We do not sell your personal data. We only share information with third parties that perform services for us or on our behalf, 
+                such as hosting providers and analytics tools. These third parties are bound by strict confidentiality agreements.
               </p>
-            </section>
 
-            <section>
-              <h2>6. Your Rights & Data Deletion</h2>
+              <h2>5. Data Security and Retention</h2>
               <p>
-                You retain full control over your data. You may request account deletion at any time in your Settings panel. Permanent deletion purges your account info, match history, and leaderboard records from our active servers.
+                We have implemented appropriate technical and organizational security measures (including industry-standard encryption) designed 
+                to protect the security of any personal information we process. We will only keep your personal information for as long as it is 
+                necessary for the purposes set out in this privacy policy, unless a longer retention period is required by law.
               </p>
-            </section>
-          </div>
-        </Card>
+
+              <h2>6. Your Privacy Rights</h2>
+              <p>
+                Depending on your location (e.g., European Economic Area), you have rights that allow you greater access to and control over your 
+                personal information, including the right to request access to your data, request data deletion ("right to be forgotten"), or restrict processing.
+                You can manage or delete your account at any time from your Profile Settings.
+              </p>
+
+              <h2>7. Contact Us</h2>
+              <p>
+                If you have questions or comments about this policy, you may email us at privacy@aitquiz.com.
+              </p>
+            </div>
+          </Card>
+        </main>
       </div>
 
       <Footer />
