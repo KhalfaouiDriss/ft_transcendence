@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
 import './LandingPage.css';
 
@@ -26,7 +27,7 @@ export const LandingPage: React.FC = () => {
         <div className="hero-content">
           <div className="brand">
             <img src={logoImg} alt="Aitquiz Logo" className="brand-logo-img" />
-            Aitquiz
+            <AnimatedBrandText />
           </div>
 
           <h1>
