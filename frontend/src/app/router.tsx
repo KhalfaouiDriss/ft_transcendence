@@ -3,6 +3,7 @@ import { ProtectedRoute, GuestRoute } from '@/layouts/RouteGuards';
 import {
   LandingPage,
   LoginPage,
+  ForgotPasswordPage,
   SignupPage,
   HomePage,
   LobbyPage,
@@ -41,6 +42,10 @@ export const router = createBrowserRouter([
       {
         path: '/signup',
         element: <SignupPage />,
+      },
+      {
+        path: '/forgot-password',
+        element: <ForgotPasswordPage />,
       },
     ],
   },

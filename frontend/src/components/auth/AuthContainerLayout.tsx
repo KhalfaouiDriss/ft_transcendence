@@ -4,7 +4,7 @@ import logoImg from '@/assets/logo.png';
 import './AuthLayout.css';
 
 interface AuthLayoutProps {
-  mode?: 'login' | 'signup';
+  mode?: 'login' | 'signup' | 'forgot-password';
   children: React.ReactNode;
 }
 
@@ -13,12 +13,13 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
   children,
 }) => {
   const isSignup = mode === 'signup';
+  const isForgot = mode === 'forgot-password';
 
   return (
     <main className="auth-page-wrapper">
       <BackgroundDecoration />
 
-      <div className={`auth-container ${isSignup ? 'signup-mode' : 'login-mode'}`}>
+      <div className={`auth-container ${isSignup ? 'signup-mode' : isForgot ? 'forgot-mode' : 'login-mode'}`}>
         {/* INTRO SIDEBAR (SWAPS PLACES ACCORDING TO MODE) */}
         <section className="auth-intro">
           <div className="brand">
@@ -53,6 +54,35 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
                   <div className="stat">
                     <strong>🏆</strong>
                     <span>Rewards</span>
+                  </div>
+                </div>
+              </>
+            ) : isForgot ? (
+              <>
+                <h1>
+                  Reset your<br />
+                  <span>password.</span>
+                </h1>
+
+                <p>
+                  Forgot your password? No problem. Follow the secure steps to recover your access
+                  and get back into the game immediately.
+                </p>
+
+                <div className="intro-stats">
+                  <div className="stat">
+                    <strong>🔒</strong>
+                    <span>Secure</span>
+                  </div>
+
+                  <div className="stat">
+                    <strong>⚡</strong>
+                    <span>Fast</span>
+                  </div>
+
+                  <div className="stat">
+                    <strong>✓</strong>
+                    <span>Easy</span>
                   </div>
                 </div>
               </>
