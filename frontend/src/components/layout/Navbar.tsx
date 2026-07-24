@@ -2,19 +2,26 @@ import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Avatar } from '@/components/ui/Avatar';
+import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
+import notificationImg from '@/assets/notification.png';
 import './Navbar.css';
 
 export const Navbar: React.FC = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, notifications, clearNotifications } = useAuth();
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -31,7 +38,7 @@ export const Navbar: React.FC = () => {
       {/* BRAND / GAME NAME */}
       <Link to="/home" className="brand" style={{ textDecoration: 'none' }}>
         <img src={logoImg} alt="Aitquiz Logo" className="brand-logo-img" />
-        <span>Aitquiz</span>
+        <AnimatedBrandText />
       </Link>
 
       {/* NAVIGATION LINKS: HOME | LEADERBOARD | PROFILE */}
@@ -59,7 +66,45 @@ export const Navbar: React.FC = () => {
       {/* ACTIONS: USER PROFILE PIC & DROPDOWN */}
       <div className="topbar-actions">
         {user && (
-          <div className="profile-container" ref={menuRef}>
+          <>
+            <div className="notif-container" ref={notifRef} style={{ position: 'relative', marginRight: '15px' }}>
+              <button
+                className="notif-button"
+                onClick={() => setIsNotifOpen((prev) => !prev)}
+                style={{ background: 'transparent', border: 'none', color: 'var(--text)', fontSize: '1.2rem', cursor: 'pointer', position: 'relative' }}
+              >
+                <img src={notificationImg} alt="Notifications" style={{ width: '22px', height: '22px', display: 'block' }} />
+                {notifications && notifications.length > 0 && (
+                  <span style={{ position: 'absolute', top: '-5px', right: '-5px', background: 'var(--yellow)', color: '#000', fontSize: '0.6rem', fontWeight: 'bold', borderRadius: '50%', padding: '2px 5px' }}>
+                    {notifications.length}
+                  </span>
+                )}
+              </button>
+              
+              {isNotifOpen && (
+                <div className="notif-menu" style={{ position: 'absolute', top: '120%', right: 0, background: 'var(--dark-card)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', width: '280px', padding: '10px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)', zIndex: 100 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '5px' }}>
+                    <h4 style={{ margin: 0, fontSize: '0.9rem' }}>Notifications</h4>
+                    {notifications && notifications.length > 0 && (
+                      <button onClick={clearNotifications} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', fontSize: '0.8rem', cursor: 'pointer' }}>Clear</button>
+                    )}
+                  </div>
+                  {notifications && notifications.length > 0 ? (
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '200px', overflowY: 'auto' }}>
+                      {notifications.map((notif, idx) => (
+                        <li key={idx} style={{ padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.05)', fontSize: '0.85rem' }}>
+                          {notif}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div style={{ padding: '10px 0', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>No new notifications</div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="profile-container" ref={menuRef}>
             <button
               className="profile-button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -68,7 +113,6 @@ export const Navbar: React.FC = () => {
               <Avatar src={user.avatarUrl} name={user.nickname} size="md" />
               <div className="profile-info">
                 <strong>{user.nickname}</strong>
-                <span>Rank #{user.globalRank}</span>
               </div>
               <span className="profile-arrow">▾</span>
             </button>
@@ -81,6 +125,7 @@ export const Navbar: React.FC = () => {
               </div>
             )}
           </div>
+          </>
         )}
       </div>
     </header>
