@@ -5,6 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import worldSvg from '@/assets/world.svg';
+import searchSvg from '@/assets/search_.svg';
 import './GlobalLeaderboardPage.css';
 
 export interface LeaderboardPlayer {
@@ -134,12 +135,12 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [timeFilter, setTimeFilter] = useState('all-time');
+  const [sortFilter, setSortFilter] = useState('rank');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Filter players
+  // Filter & Sort players
   const filteredPlayers = useMemo(() => {
-    return MOCK_LEADERBOARD_DATA.filter((p) => {
+    let players = MOCK_LEADERBOARD_DATA.filter((p) => {
       const matchesSearch =
         p.nickname.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.username.toLowerCase().includes(searchQuery.toLowerCase());
@@ -147,7 +148,14 @@ export const GlobalLeaderboardPage: React.FC = () => {
         categoryFilter === 'all' || p.category === categoryFilter;
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, categoryFilter]);
+
+    return players.sort((a, b) => {
+      if (sortFilter === 'rank') return a.rank - b.rank;
+      if (sortFilter === 'accuracy') return b.accuracy - a.accuracy;
+      if (sortFilter === 'games') return b.gamesPlayed - a.gamesPlayed;
+      return 0;
+    });
+  }, [searchQuery, categoryFilter, sortFilter]);
 
   const topThree = useMemo(() => {
     return [
@@ -190,7 +198,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
         {/* FILTERS */}
         <section className="filters">
           <div className="search-wrapper">
-            <span className="search-icon">🔍</span>
+            <img src={searchSvg} alt="Search" className="search-icon" style={{ width: '18px', opacity: 0.6 }} />
             <input
               type="text"
               className="search-input"
@@ -216,13 +224,12 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
           <select
             className="filter-select"
-            value={timeFilter}
-            onChange={(e) => setTimeFilter(e.target.value)}
+            value={sortFilter}
+            onChange={(e) => setSortFilter(e.target.value)}
           >
-            <option value="all-time">All Time</option>
-            <option value="monthly">This Month</option>
-            <option value="weekly">This Week</option>
-            <option value="daily">Today</option>
+            <option value="rank">Sort by: Rank</option>
+            <option value="accuracy">Sort by: Accuracy</option>
+            <option value="games">Sort by: Games Played</option>
           </select>
         </section>
 
