@@ -1,5 +1,6 @@
 export { LandingPage } from './LandingPage';
 export { LoginPage } from './LoginPage';
+export { ForgotPasswordPage } from './ForgotPasswordPage';
 export { SignupPage } from './SignupPage';
 export { HomePage } from './HomePage';
 export { LobbyPage } from './LobbyPage';
