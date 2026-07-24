@@ -13,9 +13,9 @@ load_dotenv()
 
 
 class Settings(BaseModel):
-    openrouter_api_key: str
-    openrouter_model: str
-    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    groq_api_key: str
+    groq_model: str
+    groq_base_url: str = "https://api.groq.com/openai/v1"
 
 
 class ConfigError(Exception):
@@ -24,8 +24,8 @@ class ConfigError(Exception):
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-    model = os.getenv("OPENROUTER_MODEL", "").strip()
-    if not api_key or api_key == "your_openrouter_api_key_here" or not model:
-        raise ConfigError("Set OPENROUTER_API_KEY and OPENROUTER_MODEL")
-    return Settings(openrouter_api_key=api_key, openrouter_model=model)
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    model = os.getenv("GROQ_MODEL", "").strip()
+    if not api_key or api_key == "your_groq_api_key_here" or not model:
+        raise ConfigError("Set GROQ_API_KEY and GROQ_MODEL")
+    return Settings(groq_api_key=api_key, groq_model=model)
