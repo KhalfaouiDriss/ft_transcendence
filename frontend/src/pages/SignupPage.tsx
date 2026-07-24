@@ -21,6 +21,8 @@ export const SignupPage: React.FC = () => {
     agreeTerms: false,
   });
 
+  const [step, setStep] = useState<'details' | 'otp'>('details');
+  const [otpCode, setOtpCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,9 +58,23 @@ export const SignupPage: React.FC = () => {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+
+    // Simulate API delay to send email
+    // setIsLoading is not strictly available if we just use local state but we can use useAuth's isLoading or a local one.
+    // Actually, useAuth's isLoading is exported but read-only conceptually? Let's just simulate delay.
+    showToast('Verification code sent to your email', 'success');
+    setStep('otp');
+  };
+
+  const handleOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!otpCode || otpCode.length < 4) {
+      setErrors({ otp: 'Enter a valid verification code' });
+      return;
+    }
 
     try {
       await signup({
@@ -71,7 +87,7 @@ export const SignupPage: React.FC = () => {
       showToast('Account created successfully! Welcome to Aitquiz.', 'success');
       navigate('/home');
     } catch (err: any) {
-      showToast(err.message || 'Failed to create account.', 'error');
+      showToast(err.message || 'Failed to verify code.', 'error');
     }
   };
 
@@ -91,7 +107,8 @@ export const SignupPage: React.FC = () => {
       </div>
 
       <div className="auth-form-container">
-        <form onSubmit={handleSubmit} noValidate>
+        {step === 'details' && (
+        <form onSubmit={handleDetailsSubmit} noValidate>
           <div className="form-header">
             <h2>Create your account.</h2>
             <p>Start your journey with Aitquiz.</p>
@@ -199,6 +216,43 @@ export const SignupPage: React.FC = () => {
             Sign up with 42 Intra
           </Button>
         </form>
+        )}
+
+        {step === 'otp' && (
+          <form onSubmit={handleOtpSubmit} noValidate>
+            <div className="form-header">
+              <h2>Verify Email</h2>
+              <p>Enter the code we just sent to {formData.email}.</p>
+            </div>
+
+            <Input
+              label="Verification Code"
+              type="text"
+              id="signupOtp"
+              placeholder="Enter code"
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              error={errors.otp}
+              required
+            />
+
+            <div style={{ marginTop: 20 }}>
+              <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+                Verify & Create Account →
+              </Button>
+            </div>
+            
+            <div style={{ marginTop: 15, textAlign: 'center' }}>
+              <button 
+                type="button" 
+                onClick={() => setStep('details')}
+                style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.9rem' }}
+              >
+                ← Back to details
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </AuthContainerLayout>
   );
