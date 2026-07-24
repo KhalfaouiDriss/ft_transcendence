@@ -3,7 +3,11 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { useToast } from '@/components/ui/Toast';
 import { QuizRoom } from '@/types';
+import worldSvg from '@/assets/world.svg';
+import lockSvg from '@/assets/lock_.svg';
+import copySvg from '@/assets/copy_.svg';
 import './CreateGameModal.css';
 
 interface CreateGameModalProps {
@@ -27,6 +31,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
   onCreateRoom,
 }) => {
   const [name, setName] = useState('');
+  const { showToast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>('Technology');
   const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>(['AI & ML']);
   const [isPrivate, setIsPrivate] = useState(false);
@@ -44,6 +49,11 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
     setRoomCode(code);
   };
 
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(roomCode);
+    showToast('Room code copied to clipboard!', 'success');
+  };
+
   const handleCategorySelect = (cat: string) => {
     setSelectedCategory(cat);
     // Reset subcategories to first subcategory of newly selected category
@@ -52,13 +62,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
   };
 
   const toggleSubcategory = (sub: string) => {
-    if (selectedSubcategories.includes(sub)) {
-      if (selectedSubcategories.length === 1) return; // Keep at least one
-      setSelectedSubcategories(selectedSubcategories.filter((s) => s !== sub));
-    } else {
-      if (selectedSubcategories.length >= 5) return; // Max 5 subcategories
-      setSelectedSubcategories([...selectedSubcategories, sub]);
-    }
+    setSelectedSubcategories([sub]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -121,7 +125,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         {/* SUBCATEGORY SELECTOR */}
         <div className="form-section">
           <label className="section-label">
-            Subcategories (Max 5 selected: {selectedSubcategories.length})
+            Subcategory (Select 1)
           </label>
           <div className="pills-grid">
             {CATEGORY_MAP[selectedCategory]?.map((sub) => (
@@ -146,7 +150,8 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               className={`toggle-option ${!isPrivate ? 'active' : ''}`}
               onClick={() => setIsPrivate(false)}
             >
-              🌐 Public Room
+              <img src={worldSvg} alt="Public" style={{ width: '16px', marginRight: '6px' }} />
+              Public Room
             </button>
             <button
               type="button"
@@ -156,15 +161,17 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                 generateCode();
               }}
             >
-              🔒 Private Room (Code required)
+              <img src={lockSvg} alt="Private" style={{ width: '16px', marginRight: '6px' }} />
+              Private Room (Code required)
             </button>
           </div>
 
           {isPrivate && (
             <div className="private-code-box">
               <span>Room Code: <strong>{roomCode}</strong></span>
-              <button type="button" className="code-gen-btn" onClick={generateCode}>
-                🔄 Generate New Code
+              <button type="button" className="code-gen-btn" onClick={copyToClipboard}>
+                <img src={copySvg} alt="Copy" style={{ width: '16px' }} />
+                <span>Copy Code</span>
               </button>
             </div>
           )}
