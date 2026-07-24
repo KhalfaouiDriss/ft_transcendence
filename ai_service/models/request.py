@@ -1,6 +1,6 @@
 """Incoming API model."""
 
-from pydantic import AliasChoices, BaseModel, Field
+from pydantic import BaseModel, Field
 
 
 class QuizRequest(BaseModel):
@@ -10,6 +10,4 @@ class QuizRequest(BaseModel):
         default=6,
         ge=4,
         le=10,
-        validation_alias=AliasChoices("number_of_questions", "nbr_of_question"),
-        description="Number of quiz questions to generate (4 to 10).",
     )
