@@ -14,19 +14,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.quizgame.backend.auth.security.CookieUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.BadCredentialsException;
+
 /**
- * Authentication endpoints: register, verify email, login, resend verification.
+ * Authentication endpoints: register, verify email, login, refresh, logout, resend verification.
+ * Authentication tokens are stored in secure HttpOnly cookies.
  * All responses use the ApiResponse envelope.
  */
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication", description = "Register, verify email, and login — no JWT required")
+@Tag(name = "Authentication", description = "Register, verify email, login, refresh, logout — HttpOnly cookie authentication")
 public class AuthController {
 
 	private final AuthService authService;
+	private final CookieUtils cookieUtils;
 
-	public AuthController(AuthService authService) {
+	public AuthController(AuthService authService, CookieUtils cookieUtils) {
 		this.authService = authService;
+		this.cookieUtils = cookieUtils;
 	}
 
 	@Operation(summary = "Register a new user", description = "Creates a new account and sends a 6-digit verification code to the provided email.")
@@ -45,18 +53,20 @@ public class AuthController {
 				.body(ApiResponse.success("Registration successful. Please check your email for a verification code."));
 	}
 
-	@Operation(summary = "Verify email address", description = "Submits the 6-digit code received via email. Returns JWT tokens on success.")
+	@Operation(summary = "Verify email address", description = "Submits the 6-digit code received via email. Sets authentication tokens in HttpOnly cookies.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Email verified, tokens returned"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Email verified, tokens set in HttpOnly cookies"),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid or expired verification code", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
 	@PostMapping("/verify-email")
-	public ResponseEntity<ApiResponse<TokenResponse>> verifyEmail(
-			@Valid @RequestBody VerifyEmailRequest request) {
+	public ResponseEntity<ApiResponse<String>> verifyEmail(
+			@Valid @RequestBody VerifyEmailRequest request,
+			HttpServletResponse response) {
 
 		TokenResponse tokens = authService.verifyEmail(request.getEmail(), request.getCode());
-		return ResponseEntity.ok(ApiResponse.success(tokens));
+		cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
+		return ResponseEntity.ok(ApiResponse.success("Email verified successfully."));
 	}
 
 	@Operation(summary = "Resend verification code", description = "Generates and sends a new 6-digit verification code to the registered email.")
@@ -73,19 +83,57 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("Verification code sent. Please check your email."));
 	}
 
-	@Operation(summary = "Login with email and password", description = "Authenticates a user and returns JWT tokens. Email must be verified first.")
+	@Operation(summary = "Login with email and password", description = "Authenticates a user and sets authentication tokens in HttpOnly cookies.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login successful", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login successful, tokens set in HttpOnly cookies", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid credentials", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Email not verified", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
 	@PostMapping("/login")
-	public ResponseEntity<ApiResponse<TokenResponse>> login(
-			@Valid @RequestBody LoginRequest request) {
+	public ResponseEntity<ApiResponse<String>> login(
+			@Valid @RequestBody LoginRequest request,
+			HttpServletResponse response) {
 
 		TokenResponse tokens = authService.login(request);
-		return ResponseEntity.ok(ApiResponse.success(tokens));
+		cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
+		return ResponseEntity.ok(ApiResponse.success("Login successful."));
+	}
+
+	@Operation(summary = "Refresh authentication tokens", description = "Reads the HttpOnly refresh token cookie and issues new tokens in HttpOnly cookies.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Token refreshed successfully"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid or missing refresh token", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@SecurityRequirements
+	@PostMapping("/refresh")
+	public ResponseEntity<ApiResponse<String>> refresh(
+			HttpServletRequest request,
+			HttpServletResponse response) {
+
+		String refreshToken = CookieUtils.getCookieValue(request, CookieUtils.REFRESH_TOKEN_COOKIE_NAME)
+				.orElseThrow(() -> new BadCredentialsException("Refresh token cookie is missing"));
+
+		TokenResponse tokens = authService.refreshTokens(refreshToken);
+		cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
+		return ResponseEntity.ok(ApiResponse.success("Token refreshed successfully."));
+	}
+
+	@Operation(summary = "Logout user", description = "Revokes the refresh token and clears HttpOnly authentication cookies.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Logout successful")
+	})
+	@SecurityRequirements
+	@PostMapping("/logout")
+	public ResponseEntity<ApiResponse<String>> logout(
+			HttpServletRequest request,
+			HttpServletResponse response) {
+
+		CookieUtils.getCookieValue(request, CookieUtils.REFRESH_TOKEN_COOKIE_NAME)
+				.ifPresent(authService::logout);
+
+		cookieUtils.clearTokenCookies(response);
+		return ResponseEntity.ok(ApiResponse.success("Logout successful."));
 	}
 
 	@Operation(summary = "Request password reset", description = "Sends a 6-digit reset code to the registered email. Always returns 200 to prevent email enumeration.")

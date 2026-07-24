@@ -60,6 +60,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 		if (StringUtils.hasText(header) && header.startsWith("Bearer ")) {
 			return header.substring(7);
 		}
-		return null;
+		return CookieUtils.getCookieValue(request, CookieUtils.ACCESS_TOKEN_COOKIE_NAME).orElse(null);
 	}
 }

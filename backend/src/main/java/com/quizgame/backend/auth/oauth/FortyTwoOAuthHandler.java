@@ -25,6 +25,8 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
 
+import com.quizgame.backend.auth.security.CookieUtils;
+
 @Component
 public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
@@ -34,15 +36,18 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 	private final RefreshTokenRepository refreshTokenRepository;
 	private final JwtUtils jwtUtils;
 	private final AppProperties appProperties;
+	private final CookieUtils cookieUtils;
 
 	public FortyTwoOAuthHandler(UserRepository userRepository,
 			RefreshTokenRepository refreshTokenRepository,
 			JwtUtils jwtUtils,
-			AppProperties appProperties) {
+			AppProperties appProperties,
+			CookieUtils cookieUtils) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.jwtUtils = jwtUtils;
 		this.appProperties = appProperties;
+		this.cookieUtils = cookieUtils;
 	}
 
 	@Override
@@ -105,14 +110,8 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 				.build();
 		refreshTokenRepository.save(refreshToken);
 
-		String redirectUrl = String.format(
-				"%s?accessToken=%s&refreshToken=%s&expiresIn=%d",
-				appProperties.getOauth().getFrontendRedirectUrl(),
-				accessToken,
-				rawRefreshToken,
-				appProperties.getJwt().getAccessTokenExpirationMs() / 1000);
-
-		response.sendRedirect(redirectUrl);
+		cookieUtils.addTokenCookies(response, accessToken, rawRefreshToken);
+		response.sendRedirect(appProperties.getOauth().getFrontendRedirectUrl());
 	}
 
 	private String generateUniqueNickname(String login) {

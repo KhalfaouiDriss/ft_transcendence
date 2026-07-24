@@ -208,6 +208,37 @@ public class AuthService {
 				appProperties.getJwt().getAccessTokenExpirationMs());
 	}
 
+	@Transactional
+	public TokenResponse refreshTokens(String rawRefreshToken) {
+		if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+			throw new BadCredentialsException("Refresh token is required");
+		}
+		String tokenHash = hashToken(rawRefreshToken);
+		RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(tokenHash)
+				.orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
+
+		if (Boolean.TRUE.equals(refreshToken.getIsRevoked())) {
+			throw new BadCredentialsException("Refresh token has been revoked");
+		}
+
+		if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+			refreshTokenRepository.delete(refreshToken);
+			throw new BadCredentialsException("Refresh token has expired");
+		}
+
+		refreshTokenRepository.delete(refreshToken);
+		return generateTokens(refreshToken.getUser());
+	}
+
+	@Transactional
+	public void logout(String rawRefreshToken) {
+		if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
+			String tokenHash = hashToken(rawRefreshToken);
+			refreshTokenRepository.findByTokenHash(tokenHash)
+					.ifPresent(refreshTokenRepository::delete);
+		}
+	}
+
 	private String hashToken(String rawToken) {
 		try {
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");
