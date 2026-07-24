@@ -7,7 +7,11 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;
+  updateUser: (data: Partial<User>) => void;
   logout: () => void;
+  notifications: string[];
+  addNotification: (msg: string) => void;
+  clearNotifications: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -29,6 +33,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : MOCK_USER; // Default mock user for dev preview
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [notifications, setNotifications] = useState<string[]>([]);
+
+  const addNotification = (msg: string) => {
+    setNotifications(prev => [msg, ...prev]);
+  };
+
+  const clearNotifications = () => {
+    setNotifications([]);
+  };
 
   useEffect(() => {
     if (user) {
@@ -69,6 +82,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
+  const updateUser = (data: Partial<User>) => {
+    setUser((prev) => (prev ? { ...prev, ...data } : null));
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -77,7 +94,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         signup,
+        updateUser,
         logout,
+        notifications,
+        addNotification,
+        clearNotifications,
       }}
     >
       {children}

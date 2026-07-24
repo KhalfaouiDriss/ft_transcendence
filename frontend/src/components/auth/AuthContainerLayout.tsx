@@ -1,5 +1,6 @@
 import React from 'react';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
+import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
 import './AuthLayout.css';
 
@@ -24,7 +25,7 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
         <section className="auth-intro">
           <div className="brand">
             <img src={logoImg} alt="Aitquiz Logo" className="brand-logo-img" />
-            Aitquiz
+            <AnimatedBrandText />
           </div>
 
           <div key={mode} className="intro-text-fade">
