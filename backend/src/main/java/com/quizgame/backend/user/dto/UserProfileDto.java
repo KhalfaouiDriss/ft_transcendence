@@ -19,7 +19,9 @@ public class UserProfileDto {
 	private final String email;
 	private final String avatarUrl;
 	private final String oauthProvider;
-	private final boolean is2faEnabled;
-	private final boolean emailVerified;
+	private final Boolean is2faEnabled;
+	private final Boolean emailVerified;
+	private final Long score;
+	private final Long globalRank;
 	private final LocalDateTime createdAt;
 }

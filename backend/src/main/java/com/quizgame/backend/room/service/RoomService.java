@@ -33,15 +33,18 @@ public class RoomService {
 	private final UserRepository userRepository;
 	private final CategoryRepository categoryRepository;
 	private final RoomCodeGenerator roomCodeGenerator;
+	private final com.quizgame.backend.game.service.GameService gameService;
 
 	public RoomService(RoomRepository roomRepository,
 			UserRepository userRepository,
 			CategoryRepository categoryRepository,
-			RoomCodeGenerator roomCodeGenerator) {
+			RoomCodeGenerator roomCodeGenerator,
+			com.quizgame.backend.game.service.GameService gameService) {
 		this.roomRepository = roomRepository;
 		this.userRepository = userRepository;
 		this.categoryRepository = categoryRepository;
 		this.roomCodeGenerator = roomCodeGenerator;
+		this.gameService = gameService;
 	}
 
 	@Transactional
@@ -173,6 +176,7 @@ public class RoomService {
 
 		room.setStatus(RoomStatus.IN_PROGRESS);
 		room = roomRepository.save(room);
+		gameService.createGameForRoom(room);
 		log.info("Room {} started by host {}", room.getCode(), userId);
 		return toDto(room);
 	}

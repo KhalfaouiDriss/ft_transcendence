@@ -4,6 +4,8 @@ import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
 import com.quizgame.backend.user.dto.UpdateProfileRequest;
 import com.quizgame.backend.user.dto.UserProfileDto;
+import com.quizgame.backend.leaderboard.entity.PlayerStats;
+import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import org.slf4j.Logger;
@@ -19,9 +21,11 @@ public class UserService {
 	private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
 	private final UserRepository userRepository;
+	private final PlayerStatsRepository playerStatsRepository;
 
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
 		this.userRepository = userRepository;
+		this.playerStatsRepository = playerStatsRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -65,6 +69,10 @@ public class UserService {
 	}
 
 	private UserProfileDto toDto(User user) {
+		PlayerStats stats = playerStatsRepository.findById(user.getId()).orElse(null);
+		Long score = stats != null ? stats.getTotalScore() : 0L;
+		Long globalRank = playerStatsRepository.countByTotalScoreGreaterThan(score) + 1;
+
 		return UserProfileDto.builder()
 				.id(user.getId())
 				.firstName(user.getFirstName())
@@ -75,6 +83,8 @@ public class UserService {
 				.oauthProvider(user.getOauthProvider())
 				.is2faEnabled(user.getIs2faEnabled())
 				.emailVerified(user.getEmailVerified())
+				.score(score)
+				.globalRank(globalRank)
 				.createdAt(user.getCreatedAt())
 				.build();
 	}
