@@ -1,6 +1,8 @@
 package com.quizgame.backend.user.controller;
 
 import com.quizgame.backend.common.dto.ApiResponse;
+import com.quizgame.backend.leaderboard.dto.PlayerStatsDto;
+import com.quizgame.backend.leaderboard.service.PlayerStatsService;
 import com.quizgame.backend.user.dto.UpdateProfileRequest;
 import com.quizgame.backend.user.dto.UserProfileDto;
 import com.quizgame.backend.user.service.UserService;
@@ -23,9 +25,11 @@ import java.util.UUID;
 public class UserController {
 
 	private final UserService userService;
+	private final PlayerStatsService playerStatsService;
 
-	public UserController(UserService userService) {
+	public UserController(UserService userService, PlayerStatsService playerStatsService) {
 		this.userService = userService;
+		this.playerStatsService = playerStatsService;
 	}
 
 	@Operation(summary = "Get current user profile", description = "Returns the authenticated user's profile.")
@@ -69,5 +73,16 @@ public class UserController {
 		UUID userId = UUID.fromString(userDetails.getUsername());
 		userService.softDelete(userId);
 		return ResponseEntity.ok(ApiResponse.success("Account has been deleted."));
+	}
+
+	@Operation(summary = "Get user statistics", description = "Returns overall and per-category statistics for a user by ID.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Stats returned"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "User not found", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@GetMapping("/{id}/stats")
+	public ResponseEntity<ApiResponse<PlayerStatsDto>> getUserStats(@PathVariable UUID id) {
+		PlayerStatsDto stats = playerStatsService.getPlayerStats(id);
+		return ResponseEntity.ok(ApiResponse.success(stats));
 	}
 }

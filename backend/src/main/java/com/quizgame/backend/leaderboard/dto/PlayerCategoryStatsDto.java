@@ -1,0 +1,18 @@
+package com.quizgame.backend.leaderboard.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PlayerCategoryStatsDto {
+    private Long categoryId;
+    private String categoryName;
+    private String categorySlug;
+    private Long totalScore;
+    private Integer totalGames;
+}
