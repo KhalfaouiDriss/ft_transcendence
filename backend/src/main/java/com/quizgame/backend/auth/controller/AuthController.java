@@ -147,6 +147,7 @@ public class AuthController {
 				}
 			}
 		}
+		org.springframework.security.core.context.SecurityContextHolder.clearContext();
 		cookieUtils.clearTokenCookies(response);
 		return ResponseEntity.ok(ApiResponse.success("Logout successful."));
 	}

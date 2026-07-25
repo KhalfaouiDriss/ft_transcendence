@@ -69,16 +69,8 @@ public class CookieUtils {
 				.maxAge(0)
 				.sameSite("Lax")
 				.build();
-		ResponseCookie refreshCookieRoot = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
-				.httpOnly(true)
-				.secure(secure)
-				.path("/")
-				.maxAge(0)
-				.sameSite("Lax")
-				.build();
 		response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
 		response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
-		response.addHeader(HttpHeaders.SET_COOKIE, refreshCookieRoot.toString());
 	}
 
 	public static Optional<String> getCookieValue(HttpServletRequest request, String name) {

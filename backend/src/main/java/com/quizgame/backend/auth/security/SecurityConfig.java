@@ -1,8 +1,11 @@
 package com.quizgame.backend.auth.security;
 
 import com.quizgame.backend.auth.oauth.FortyTwoOAuthHandler;
+import com.quizgame.backend.auth.oauth.InMemoryOAuth2AuthorizationRequestRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -10,7 +13,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -20,13 +22,8 @@ import java.util.List;
 /**
  * Core security configuration for the application.
  *
- * This configuration sets up a stateless security context using JWT
- * authentication.
- * It defines public versus protected endpoints, disables CSRF for REST API
- * compatibility,
- * injects the custom {@link JwtAuthFilter}, and configures CORS policies to
- * allow
- * communication with local frontend clients.
+ * Configures a stateless security context using JWT authentication in HttpOnly cookies,
+ * custom OAuth2 authorization state in memory (zero session cookies), and CORS policy.
  */
 @Configuration
 @EnableWebSecurity
@@ -34,16 +31,19 @@ public class SecurityConfig {
 
 	private final FortyTwoOAuthHandler fortyTwoOAuthHandler;
 	private final JwtAuthenticationProvider jwtAuthenticationProvider;
+	private final InMemoryOAuth2AuthorizationRequestRepository authorizationRequestRepository;
 
 	public SecurityConfig(FortyTwoOAuthHandler fortyTwoOAuthHandler,
-			JwtAuthenticationProvider jwtAuthenticationProvider) {
+			JwtAuthenticationProvider jwtAuthenticationProvider,
+			InMemoryOAuth2AuthorizationRequestRepository authorizationRequestRepository) {
 		this.fortyTwoOAuthHandler = fortyTwoOAuthHandler;
 		this.jwtAuthenticationProvider = jwtAuthenticationProvider;
+		this.authorizationRequestRepository = authorizationRequestRepository;
 	}
 
 	@Bean
 	public AuthenticationManager authenticationManager() {
-		return new org.springframework.security.authentication.ProviderManager(jwtAuthenticationProvider);
+		return new ProviderManager(jwtAuthenticationProvider);
 	}
 
 	@Bean
@@ -51,7 +51,7 @@ public class SecurityConfig {
 		http
 				.cors(cors -> cors.configurationSource(corsConfigurationSource()))
 				.csrf(csrf -> csrf.disable())
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(
 								"/api/v1/auth/register",
@@ -66,13 +66,12 @@ public class SecurityConfig {
 								"/actuator/**",
 								"/swagger-ui/**",
 								"/swagger-ui.html",
-								"/v3/api-docs/**",
-								"/oauth2/**",
-								"/login/oauth2/**")
+								"/v3/api-docs/**")
 						.permitAll().anyRequest().authenticated())
 				.oauth2Login(oauth2 -> oauth2
 						.authorizationEndpoint(auth -> auth
-								.baseUri("/api/v1/auth/oauth"))
+								.baseUri("/api/v1/auth/oauth")
+								.authorizationRequestRepository(authorizationRequestRepository))
 						.redirectionEndpoint(redirect -> redirect
 								.baseUri("/api/v1/auth/oauth/*/callback"))
 						.successHandler(fortyTwoOAuthHandler))
