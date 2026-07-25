@@ -72,7 +72,7 @@ const MOCK_PUBLIC_ROOMS: QuizRoom[] = [
     players: [],
     status: 'waiting',
   },
-    {
+  {
     id: 'room_5',
     name: 'World Legends',
     category: 'History',
@@ -146,10 +146,10 @@ export const HomePage: React.FC = () => {
           <Card variant="rank" className="rank-card">
             <div className="rank-header">
               <span>GLOBAL RANK</span>
-              <span className="rank-number">#{user?.globalRank || 42}</span>
+              <span className="rank-number">#{user?.globalRank || 0}</span>
             </div>
-            <div className="rank-label">Score: {user?.score.toLocaleString() || '12,850'} PTS</div>
-            <ProgressBar progress={68} color="yellow" height={6} className="rank-bar" />
+            <div className="rank-label">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
+            <ProgressBar progress={user?.score ?? -999} color="yellow" height={6} className="rank-bar" />
           </Card>
         </div>
 

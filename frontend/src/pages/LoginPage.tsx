@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, isLoading } = useAuth();
+  const { login, loginWith42, isLoading } = useAuth();
   const { showToast } = useToast();
 
   const [email, setEmail] = useState('');
@@ -40,8 +40,10 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handle42Login = () => {
-    showToast('42 Intra OAuth connection requested. Redirecting...', 'info');
+  const handle42Login = async () => {
+    await loginWith42();
+    showToast('Welcome back to Aitquiz!', 'success');
+    navigate('/home');
   };
 
   return (

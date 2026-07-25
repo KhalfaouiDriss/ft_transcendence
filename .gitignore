@@ -11,6 +11,7 @@ build/
 out/
 .vite/
 frontend/.vite/
+backend/
 
 # Environment files
 .env

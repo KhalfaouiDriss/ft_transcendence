@@ -120,7 +120,7 @@ export const Navbar: React.FC = () => {
             {isMenuOpen && (
               <div className="profile-menu active">
                 <button className="menu-item logout" onClick={handleLogout}>
-                  🚪 Log Out
+                  Log Out
                 </button>
               </div>
             )}

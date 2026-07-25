@@ -1,38 +1,35 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User } from '@/types';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+
+import { User } from "@/types";
+import { ApiClient } from "../../services/api";
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isInitializing: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;
   updateUser: (data: Partial<User>) => void;
-  logout: () => void;
-  notifications: string[];
-  addNotification: (msg: string) => void;
-  clearNotifications: () => void;
+  verifyOTP: (email: string, otp: string) => Promise<void>;
+  logout: () => Promise<void>;
+  loginWith42: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const MOCK_USER: User = {
-  id: 'usr_1',
-  firstName: 'Aymane',
-  lastName: 'Doe',
-  nickname: 'quizmaster99',
-  email: 'aymane@example.com',
-  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-  globalRank: 42,
-  score: 12850,
-};
-
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem('aitquiz_user');
-    return saved ? JSON.parse(saved) : MOCK_USER; // Default mock user for dev preview
+    return saved ? JSON.parse(saved) : null;
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [notifications, setNotifications] = useState<string[]>([]);
 
   const addNotification = (msg: string) => {
@@ -43,43 +40,111 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setNotifications([]);
   };
 
-  useEffect(() => {
-    if (user) {
-      localStorage.setItem('aitquiz_user', JSON.stringify(user));
-    } else {
-      localStorage.removeItem('aitquiz_user');
-    }
-  }, [user]);
+  const isAuthenticated = !!user;
 
-  const login = async (email: string, _password: string) => {
-    setIsLoading(true);
-    // Simulated auth latency
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    setUser({
-      ...MOCK_USER,
-      email,
-    });
-    setIsLoading(false);
+  /**
+   * Runs once when the app starts.
+   * If the HttpOnly cookie is valid,
+   * the backend returns the logged user.
+   */
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const res = await ApiClient.get<any>("/users/me");
+
+        // Map the backend data and inject temporary mock values for missing fields
+        const userData = res.data;
+        setUser({
+          ...userData,
+          score: userData.score,
+          globalRank: userData.globalRank,
+          isTwoFactorEnabled: userData.is2faEnabled ?? false,
+        });
+      } catch {
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+        setIsInitializing(false);
+      }
+    };
+
+    loadUser();
+  }, []);
+
+  const login = async (email: string, password: string) => {
+    try {
+      setIsLoading(true);
+
+      // Backend sets HttpOnly cookie
+      await ApiClient.post("/auth/login", {
+        email,
+        password,
+      });
+
+      // Fetch authenticated user
+      const me = await ApiClient.get<any>("/users/me");
+
+      // Map the backend data and inject temporary mock values for missing fields
+      const userData = me.data;
+      setUser({
+        ...userData,
+        score: userData.score,
+        globalRank: userData.globalRank,
+        isTwoFactorEnabled: userData.is2faEnabled ?? false,
+      });
+    } catch (error: any) {
+      throw new Error(
+        error.response?.data?.error?.message ??
+          "Unable to login."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const signup = async (data: Partial<User>) => {
-    setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    setUser({
-      id: `usr_${Date.now()}`,
-      firstName: data.firstName || 'New',
-      lastName: data.lastName || 'User',
-      nickname: data.nickname || 'quizzer',
-      email: data.email || 'user@example.com',
-      avatarUrl: MOCK_USER.avatarUrl,
-      globalRank: 999,
-      score: 0,
-    });
-    setIsLoading(false);
+    try {
+      setIsLoading(true);
+
+      await ApiClient.post("/auth/register", data);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const logout = () => {
-    setUser(null);
+  const loginWith42 = async () => {
+    window.location.href = 'http://localhost:8080/api/v1/auth/oauth/forty-two';
+  };
+
+  const verifyOTP = async (email: string, otp: string) => {
+    try {
+      setIsLoading(true);
+
+      await ApiClient.post("/auth/verify-email", {
+        email,
+        code: otp,
+      });
+    } catch (error: any) {
+      throw new Error(
+        error.response?.data?.error?.message ??
+          "Invalid verification code."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    try {
+      setIsLoading(true);
+
+      await ApiClient.post("/auth/logout");
+      setUser(null);
+    } catch (error: any) {
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const updateUser = (data: Partial<User>) => {
@@ -90,15 +155,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated: !!user,
+        isAuthenticated,
         isLoading,
+        isInitializing,
         login,
         signup,
         updateUser,
         logout,
-        notifications,
-        addNotification,
-        clearNotifications,
+        verifyOTP,
+        loginWith42,
       }}
     >
       {children}
@@ -108,8 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context)
+    throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };

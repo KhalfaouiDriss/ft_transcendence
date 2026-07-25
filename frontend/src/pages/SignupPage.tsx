@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { signup, isLoading } = useAuth();
+  const { signup, verifyOTP, isLoading } = useAuth();
   const { showToast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -58,43 +58,87 @@ export const SignupPage: React.FC = () => {
     return Object.keys(errs).length === 0;
   };
 
-  const handleDetailsSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
+const handleDetailsSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    // Simulate API delay to send email
-    // setIsLoading is not strictly available if we just use local state but we can use useAuth's isLoading or a local one.
-    // Actually, useAuth's isLoading is exported but read-only conceptually? Let's just simulate delay.
-    showToast('Verification code sent to your email', 'success');
-    setStep('otp');
-  };
+  if (!validate()) return;
 
-  const handleOtpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!otpCode || otpCode.length < 4) {
-      setErrors({ otp: 'Enter a valid verification code' });
-      return;
-    }
+  try {
+    console.log("Before signup");
 
-    try {
-      await signup({
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        nickname: formData.nickname,
-        email: formData.email,
-        password: formData.password,
-      });
-      showToast('Account created successfully! Welcome to Aitquiz.', 'success');
-      navigate('/home');
-    } catch (err: any) {
-      showToast(err.message || 'Failed to verify code.', 'error');
-    }
-  };
+    await signup({
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      nickname: formData.nickname,
+      email: formData.email,
+      password: formData.password,
+    });
+
+    console.log("Signup success");
+
+    setStep("otp");
+
+    setTimeout(() => {
+      console.log("After timeout");
+      setStep("otp");
+    }, 100);
+
+    console.log("Step changed");
+
+    showToast("Verification code sent to your email.", "success");
+  } catch (err: any) {
+    console.log(err);
+
+    showToast(
+      err.response?.data?.error?.message ||
+      err.message ||
+      "Signup failed",
+      "error"
+    );
+  }
+};
+
+const handleOtpSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  if (!otpCode.trim()) {
+    setErrors((prev) => ({
+      ...prev,
+      otp: "Verification code is required",
+    }));
+    return;
+  }
+
+  try {
+    await verifyOTP(formData.email, otpCode.trim());
+
+    showToast(
+      "Account verified successfully!",
+      "success"
+    );
+
+    navigate("/login");
+  } catch (err: any) {
+    setErrors((prev) => ({
+      ...prev,
+      otp:
+        err.response?.data?.error?.message ||
+        "Invalid verification code",
+    }));
+
+    showToast(
+      err.response?.data?.error?.message ||
+        err.message ||
+        "Invalid verification code.",
+      "error"
+    );
+  }
+};
 
   const handle42Login = () => {
     showToast('42 Intra OAuth connection requested. Redirecting...', 'info');
   };
-
+  console.log("Current step:", step);
   return (
     <AuthContainerLayout mode="signup">
       <div className="auth-tabs">

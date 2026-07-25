@@ -1,49 +1,47 @@
+import axios from "axios";
 /**
  * Centralized API Client Abstraction
  * Enforces authoritative backend communication contract
  */
 
-const BASE_URL = '/api';
+const BASE_URL = 'http://localhost:8080/api/v1';
+
+
+const api = axios.create({
+  baseURL: BASE_URL,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
 export class ApiClient {
-  private static async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
-    const config: RequestInit = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options,
-    };
+private static async request<T>(endpoint: string, config = {}): Promise<T> {
+  try {
+    const response = await api.request<T>({
+      url: endpoint,
+      ...config,
+    });
 
-    const response = await fetch(`${BASE_URL}${endpoint}`, config);
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-    }
-
-    return response.json();
+    return response.data;
+  } catch (error: any) {
+    // console.log(error.response?.status);
+    // console.log(error.response?.data);
+    throw error;
   }
+}
 
   static get<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' });
   }
 
   static post<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    
+    return this.request<T>(endpoint, {method: 'POST', data,});
   }
 
   static put<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+    return this.request<T>(endpoint, {method: 'PUT', body: JSON.stringify(data),});
   }
 
   static delete<T>(endpoint: string): Promise<T> {

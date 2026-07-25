@@ -21,7 +21,7 @@ interface ProfilePageProps {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytics' }) => {
   const { username } = useParams<{ username: string }>();
-  const { user, addNotification, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,15 +50,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     if (lockedAch) {
       setAchievements(prev => prev.map(a => a.id === lockedAch.id ? { ...a, unlockedAt: new Date().toISOString() } : a));
       showToast(`Achievement Unlocked: ${lockedAch.name} ${lockedAch.icon}`, 'success');
-      if (addNotification) {
-        addNotification(`Achievement Unlocked: ${lockedAch.name} ${lockedAch.icon}`);
-      }
     } else {
       showToast('All achievements unlocked!', 'info');
     }
   };
 
-  const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.isTwoFactorEnabled || false);
+  const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.is2faEnabled);
 
   const [selectedGame, setSelectedGame] = useState<any>(null);
 
@@ -66,7 +63,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     name: user?.firstName ? `${user.firstName} ${user.lastName}` : (username || 'Aymane'),
     username: `@${username || user?.nickname || 'aymane'}`,
     avatarUrl: user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    globalRank: user?.globalRank || 124,
+    globalRank: user?.globalRank,
     totalPoints: '18.6K',
     gamesPlayed: 142,
     memberSince: '2025',

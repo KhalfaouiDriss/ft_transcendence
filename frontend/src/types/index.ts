@@ -1,3 +1,5 @@
+import { User } from "lucide-react";
+
 export interface User {
   id: string;
   firstName: string;
@@ -7,7 +9,7 @@ export interface User {
   avatarUrl?: string;
   globalRank: number;
   score: number;
-  isTwoFactorEnabled?: boolean;
+  is2faEnabled?: boolean;
   achievements?: Achievement[];
 }
 

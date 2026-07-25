@@ -3,10 +3,10 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 
 export const ProtectedRoute: React.FC = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isInitializing } = useAuth();
   const location = useLocation();
 
-  if (isLoading) {
+  if (isInitializing) {
     return <div className="loading-spinner">Loading...</div>;
   }
 
@@ -18,9 +18,9 @@ export const ProtectedRoute: React.FC = () => {
 };
 
 export const GuestRoute: React.FC = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isInitializing } = useAuth();
 
-  if (isLoading) {
+  if (isInitializing) {
     return <div className="loading-spinner">Loading...</div>;
   }
 
