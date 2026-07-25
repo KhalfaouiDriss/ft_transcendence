@@ -20,7 +20,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
 
 /**
- * Authentication endpoints: register, verify email, login, refresh, logout, resend verification.
+ * Authentication endpoints: register, verify email, login, refresh, logout,
+ * resend verification.
  * Authentication tokens are stored in secure HttpOnly cookies.
  * All responses use the ApiResponse envelope.
  */
@@ -127,11 +128,25 @@ public class AuthController {
 	@PostMapping("/logout")
 	public ResponseEntity<ApiResponse<String>> logout(
 			HttpServletRequest request,
-			HttpServletResponse response) {
+			HttpServletResponse response,
+			@RequestBody(required = false) LogoutRequest body,
+			org.springframework.security.core.Authentication authentication) {
 
-		CookieUtils.getCookieValue(request, CookieUtils.REFRESH_TOKEN_COOKIE_NAME)
-				.ifPresent(authService::logout);
+		String rawRefreshToken = CookieUtils.getCookieValue(request, CookieUtils.REFRESH_TOKEN_COOKIE_NAME)
+				.orElseGet(() -> body != null ? body.getRefreshToken() : null);
 
+		if (rawRefreshToken != null && !rawRefreshToken.isBlank())
+			authService.logout(rawRefreshToken);
+		if (authentication != null && authentication.isAuthenticated()) {
+			Object principal = authentication.getPrincipal();
+			if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+				try {
+					java.util.UUID userId = java.util.UUID.fromString(userDetails.getUsername());
+					authService.logoutUser(userId);
+				} catch (IllegalArgumentException ignored) {
+				}
+			}
+		}
 		cookieUtils.clearTokenCookies(response);
 		return ResponseEntity.ok(ApiResponse.success("Logout successful."));
 	}
@@ -146,7 +161,8 @@ public class AuthController {
 			@Valid @RequestBody ForgotPasswordRequest request) {
 
 		authService.forgotPassword(request.getEmail());
-		return ResponseEntity.ok(ApiResponse.success("If an account with that email exists, a reset code has been sent."));
+		return ResponseEntity
+				.ok(ApiResponse.success("If an account with that email exists, a reset code has been sent."));
 	}
 
 	@Operation(summary = "Reset password with code", description = "Validates the 6-digit code and sets a new password.")
@@ -160,6 +176,7 @@ public class AuthController {
 			@Valid @RequestBody ResetPasswordRequest request) {
 
 		authService.resetPassword(request.getEmail(), request.getCode(), request.getNewPassword());
-		return ResponseEntity.ok(ApiResponse.success("Password has been reset successfully. You can now log in with your new password."));
+		return ResponseEntity.ok(ApiResponse
+				.success("Password has been reset successfully. You can now log in with your new password."));
 	}
 }

@@ -239,6 +239,12 @@ public class AuthService {
 		}
 	}
 
+	@Transactional
+	public void logoutUser(UUID userId) {
+		if (userId != null)
+			refreshTokenRepository.deleteByUserId(userId);
+	}
+
 	private String hashToken(String rawToken) {
 		try {
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");

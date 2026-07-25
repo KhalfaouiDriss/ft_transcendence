@@ -18,70 +18,76 @@ import java.util.Optional;
 @Component
 public class CookieUtils {
 
-    public static final String ACCESS_TOKEN_COOKIE_NAME = "access_token";
-    public static final String REFRESH_TOKEN_COOKIE_NAME = "refresh_token";
+	public static final String ACCESS_TOKEN_COOKIE_NAME = "access_token";
+	public static final String REFRESH_TOKEN_COOKIE_NAME = "refresh_token";
 
-    private final AppProperties appProperties;
+	private final AppProperties appProperties;
 
-    public CookieUtils(AppProperties appProperties) {
-        this.appProperties = appProperties;
-    }
+	public CookieUtils(AppProperties appProperties) {
+		this.appProperties = appProperties;
+	}
 
-    public void addTokenCookies(HttpServletResponse response, String accessToken, String refreshToken) {
-        boolean secure = appProperties.getJwt().isCookieSecure();
-        long accessExpirationMs = appProperties.getJwt().getAccessTokenExpirationMs();
-        long refreshExpirationMs = appProperties.getJwt().getRefreshTokenExpirationMs();
+	public void addTokenCookies(HttpServletResponse response, String accessToken, String refreshToken) {
+		boolean secure = appProperties.getJwt().isCookieSecure();
+		long accessExpirationMs = appProperties.getJwt().getAccessTokenExpirationMs();
+		long refreshExpirationMs = appProperties.getJwt().getRefreshTokenExpirationMs();
 
-        ResponseCookie accessCookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, accessToken)
-                .httpOnly(true)
-                .secure(secure)
-                .path("/")
-                .maxAge(Duration.ofMillis(accessExpirationMs))
-                .sameSite("Lax")
-                .build();
+		ResponseCookie accessCookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, accessToken)
+				.httpOnly(true)
+				.secure(secure)
+				.path("/")
+				.maxAge(Duration.ofMillis(accessExpirationMs))
+				.sameSite("Lax")
+				.build();
 
-        ResponseCookie refreshCookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
-                .httpOnly(true)
-                .secure(secure)
-                .path("/api/v1/auth")
-                .maxAge(Duration.ofMillis(refreshExpirationMs))
-                .sameSite("Lax")
-                .build();
+		ResponseCookie refreshCookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, refreshToken)
+				.httpOnly(true)
+				.secure(secure)
+				.path("/api/v1/auth")
+				.maxAge(Duration.ofMillis(refreshExpirationMs))
+				.sameSite("Lax")
+				.build();
 
-        response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
-    }
+		response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
+		response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+	}
 
-    public void clearTokenCookies(HttpServletResponse response) {
-        boolean secure = appProperties.getJwt().isCookieSecure();
+	public void clearTokenCookies(HttpServletResponse response) {
+		boolean secure = appProperties.getJwt().isCookieSecure();
 
-        ResponseCookie accessCookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, "")
-                .httpOnly(true)
-                .secure(secure)
-                .path("/")
-                .maxAge(0)
-                .sameSite("Lax")
-                .build();
+		ResponseCookie accessCookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE_NAME, "")
+				.httpOnly(true)
+				.secure(secure)
+				.path("/")
+				.maxAge(0)
+				.sameSite("Lax")
+				.build();
+		ResponseCookie refreshCookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
+				.httpOnly(true)
+				.secure(secure)
+				.path("/api/v1/auth")
+				.maxAge(0)
+				.sameSite("Lax")
+				.build();
+		ResponseCookie refreshCookieRoot = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
+				.httpOnly(true)
+				.secure(secure)
+				.path("/")
+				.maxAge(0)
+				.sameSite("Lax")
+				.build();
+		response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
+		response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+		response.addHeader(HttpHeaders.SET_COOKIE, refreshCookieRoot.toString());
+	}
 
-        ResponseCookie refreshCookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE_NAME, "")
-                .httpOnly(true)
-                .secure(secure)
-                .path("/api/v1/auth")
-                .maxAge(0)
-                .sameSite("Lax")
-                .build();
-
-        response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
-    }
-
-    public static Optional<String> getCookieValue(HttpServletRequest request, String name) {
-        if (request.getCookies() == null) {
-            return Optional.empty();
-        }
-        return Arrays.stream(request.getCookies())
-                .filter(cookie -> name.equals(cookie.getName()))
-                .map(Cookie::getValue)
-                .findFirst();
-    }
+	public static Optional<String> getCookieValue(HttpServletRequest request, String name) {
+		if (request.getCookies() == null) {
+			return Optional.empty();
+		}
+		return Arrays.stream(request.getCookies())
+				.filter(cookie -> name.equals(cookie.getName()))
+				.map(Cookie::getValue)
+				.findFirst();
+	}
 }
