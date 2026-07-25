@@ -5,6 +5,7 @@ import axios from "axios";
  */
 
 const BASE_URL = 'http://localhost:8080/api/v1';
+// const BASE_URL = 'http://10.122.80.186:8080/api/v1';
 
 
 const api = axios.create({

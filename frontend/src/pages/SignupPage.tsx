@@ -116,8 +116,7 @@ const handleOtpSubmit = async (e: React.FormEvent) => {
       "Account verified successfully!",
       "success"
     );
-
-    navigate("/login");
+    navigate("/home");
   } catch (err: any) {
     setErrors((prev) => ({
       ...prev,

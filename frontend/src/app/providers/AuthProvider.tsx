@@ -124,6 +124,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email,
         code: otp,
       });
+
+      // Fetch authenticated user
+      const me = await ApiClient.get<any>("/users/me");
+
+      // Map the backend data and inject temporary mock values for missing fields
+      const userData = me.data;
+      setUser({
+        ...userData,
+        score: userData.score,
+        globalRank: userData.globalRank,
+        isTwoFactorEnabled: userData.is2faEnabled ?? false,
+      });
     } catch (error: any) {
       throw new Error(
         error.response?.data?.error?.message ??
