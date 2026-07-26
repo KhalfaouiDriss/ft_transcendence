@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -52,17 +53,29 @@ public class RoomService {
 		User host = findUser(hostId);
 		if (roomRepository.isUserInActiveRoom(hostId, RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
 			throw new IllegalStateException("You are already in an active room or game");
-		int minPlayers = request.getMinPlayers() != null ? request.getMinPlayers() : 3;
-		if (minPlayers < 3)
+		int maxPlayers = request.getMaxPlayers() != null ? request.getMaxPlayers() : 10;
+		if (maxPlayers < 3)
 			throw new IllegalArgumentException("Rooms require min_players >= 3");
 
+		String roomName = request.getName() != null && !request.getName().isBlank() ? request.getName() : "Quiz Room";
+		Boolean isPrivate = Boolean.TRUE.equals(request.getIsPrivate());
+		Boolean isPublic = !isPrivate;
+		String code = (request.getCode() != null && !request.getCode().isBlank()) ? request.getCode() : roomCodeGenerator.generateUniqueCode(roomRepository);
+		int questionCount = request.getQuestionCount() != null ? request.getQuestionCount() : 5;
+		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories() : new ArrayList<>();
+
 		Room room = Room.builder()
-				.code(roomCodeGenerator.generateUniqueCode(roomRepository))
+				.name(roomName)
+				.code(code)
 				.host(host)
 				.status(RoomStatus.WAITING)
-				.isPublic(request.getIsPublic() != null ? request.getIsPublic() : true)
-				.minPlayers(minPlayers)
-				.category(null)
+				.isPublic(isPublic)
+				.isPrivate(isPrivate)
+				.minPlayers(3)
+				.maxPlayers(maxPlayers)
+				.questionCount(questionCount)
+				.category(request.getCategory())
+				.subcategories(subcategories)
 				.participants(new ArrayList<>())
 				.build();
 		RoomParticipant participant = RoomParticipant.builder()
@@ -72,8 +85,8 @@ public class RoomService {
 				.build();
 		room.getParticipants().add(participant);
 		room = roomRepository.save(room);
-		log.info("Created room {} with code {} for topic '{}' by host {}", room.getId(), room.getCode(),
-				request.getTopic(), hostId);
+		log.info("Created room {} with code {} for name '{}' by host {}", room.getId(), room.getCode(),
+				roomName, hostId);
 		return toDto(room);
 	}
 
@@ -201,20 +214,28 @@ public class RoomService {
 	}
 
 	private RoomDto toDto(Room room) {
+		boolean isPrivate = room.getIsPrivate() != null ? room.getIsPrivate() : (room.getIsPublic() != null ? !room.getIsPublic() : false);
+		String cat = room.getCategory() != null ? room.getCategory() : (room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : null);
+		int playersCount = room.getParticipants() != null ? room.getParticipants().size() : 0;
+		int maxPlayers = room.getMaxPlayers() != null ? room.getMaxPlayers() : (room.getMinPlayers() != null ? room.getMinPlayers() : 10);
+		int qCount = room.getQuestionCount() != null ? room.getQuestionCount() : 5;
+
 		return RoomDto.builder()
 				.id(room.getId())
-				.code(room.getCode())
+				.name(room.getName())
+				.category(cat)
+				.subcategories(room.getSubcategories() != null ? room.getSubcategories() : new ArrayList<>())
+				.isPrivate(isPrivate)
+				.maxPlayers(maxPlayers)
+				.currentPlayersCount(playersCount)
+				.questionCount(qCount)
 				.hostId(room.getHost().getId())
 				.hostNickname(room.getHost().getNickname())
-				.status(room.getStatus().name())
-				.isPublic(room.getIsPublic())
-				.minPlayers(room.getMinPlayers())
-				.playerCount(room.getParticipants() != null ? room.getParticipants().size() : 0)
-				.categoryId(room.getCategory() != null ? room.getCategory().getId() : null)
-				.categoryName(room.getCategory() != null ? room.getCategory().getName() : null)
-				.participants(room.getParticipants() != null ? room.getParticipants().stream()
+				.players(room.getParticipants() != null ? room.getParticipants().stream()
 						.map(this::toParticipantDto)
 						.collect(Collectors.toList()) : new ArrayList<>())
+				.status(room.getStatus().name())
+				.code(room.getCode())
 				.createdAt(room.getCreatedAt())
 				.build();
 	}

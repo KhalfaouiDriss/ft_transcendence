@@ -25,6 +25,9 @@ public class Room {
 	@Column(updatable = false, nullable = false)
 	private UUID id;
 
+	@Column(length = 100)
+	private String name;
+
 	@Column(nullable = false, unique = true, length = 10)
 	private String code;
 
@@ -40,13 +43,34 @@ public class Room {
 	@Builder.Default
 	private Boolean isPublic = true;
 
+	@Column(name = "is_private", nullable = false)
+	@Builder.Default
+	private Boolean isPrivate = false;
+
 	@Column(name = "min_players", nullable = false)
 	@Builder.Default
 	private Integer minPlayers = 3;
 
+	@Column(name = "max_players")
+	@Builder.Default
+	private Integer maxPlayers = 10;
+
+	@Column(name = "question_count")
+	@Builder.Default
+	private Integer questionCount = 5;
+
+	@Column(name = "category")
+	private String category;
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "room_subcategories", joinColumns = @JoinColumn(name = "room_id"))
+	@Column(name = "subcategory")
+	@Builder.Default
+	private List<String> subcategories = new ArrayList<>();
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "category_id")
-	private Category category;
+	private Category categoryEntity;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)

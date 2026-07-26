@@ -82,7 +82,7 @@ app:
     answer-time-limit-seconds: 30
 
   oauth:
-    frontend-redirect-url: ${OAUTH_FRONTEND_REDIRECT:http://localhost:3000/oauth/callback}
+    frontend-redirect-url: ${OAUTH_FRONTEND_REDIRECT:http://localhost:3000/home}
 
 server:
   port: 8080

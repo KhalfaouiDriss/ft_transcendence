@@ -1,8 +1,9 @@
 package com.quizgame.backend.room.dto;
 
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -11,13 +12,24 @@ import lombok.*;
 @Builder
 public class CreateRoomRequest {
 
-	@NotBlank(message = "Topic is required for rooms")
-	private String topic;
+	private String name;
+	private String category;
+	private List<String> subcategories;
 
-	@Min(value = 1, message = "Minimum players must be at least 1")
-	@Builder.Default
-	private Integer minPlayers = 3;
+	@JsonProperty("isPrivate")
+	private Boolean isPrivate;
 
-	@Builder.Default
-	private Boolean isPublic = true;
+	private String code;
+	private Integer maxPlayers;
+	private Integer questionCount;
+
+	@JsonProperty("isPrivate")
+	public Boolean getIsPrivate() {
+		return isPrivate;
+	}
+
+	@JsonProperty("isPrivate")
+	public void setIsPrivate(Boolean isPrivate) {
+		this.isPrivate = isPrivate;
+	}
 }

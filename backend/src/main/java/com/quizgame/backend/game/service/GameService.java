@@ -72,7 +72,7 @@ public class GameService {
         int timeLimit = appProperties.getGame().getAnswerTimeLimitSeconds() > 0 
                 ? appProperties.getGame().getAnswerTimeLimitSeconds() : 30;
 
-        List<Question> selectedQuestions = questionService.getRandomQuestions(room.getCategory(), questionsCount);
+        List<Question> selectedQuestions = questionService.getRandomQuestions(room.getCategoryEntity(), questionsCount);
 
         Game game = Game.builder()
                 .room(room)
@@ -264,7 +264,7 @@ public class GameService {
             scoresMap.put(p.getUser(), score);
         }
 
-        playerStatsService.recordGameResults(scoresMap, game.getRoom().getCategory());
+        playerStatsService.recordGameResults(scoresMap, game.getRoom().getCategoryEntity());
         log.info("Game {} finished for room {}. Denormalized stats updated.", game.getId(), game.getRoom().getCode());
     }
 

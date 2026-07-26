@@ -1,5 +1,6 @@
 package com.quizgame.backend.room.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -13,15 +14,36 @@ import java.util.UUID;
 @Builder
 public class RoomDto {
     private UUID id;
-    private String code;
+    private String name;
+    private String category;
+    private List<String> subcategories;
+
+    @JsonProperty("isPrivate")
+    private boolean isPrivate;
+
+    private Integer maxPlayers;
+    private int currentPlayersCount;
+    private Integer questionCount;
     private UUID hostId;
-    private String hostNickname;
+    private List<RoomParticipantDto> players;
     private String status;
-    private boolean isPublic;
-    private int minPlayers;
-    private int playerCount;
-    private Long categoryId;
-    private String categoryName;
-    private List<RoomParticipantDto> participants;
+    private String code;
+
+    private String hostNickname;
     private LocalDateTime createdAt;
+
+    @JsonProperty("isPrivate")
+    public boolean getIsPrivate() {
+        return isPrivate;
+    }
+
+    @JsonProperty("isPrivate")
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
+    }
+
+    @JsonProperty("isPublic")
+    public boolean isPublic() {
+        return !isPrivate;
+    }
 }
