@@ -29,6 +29,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -66,21 +68,51 @@ public class AuthService {
 
 	@Transactional
 	public void register(RegisterRequest request) {
-		if (userRepository.existsByEmail(request.getEmail()))
-			throw new DuplicateResourceException("Email is already in use");
-		if (userRepository.existsByNickname(request.getNickname()))
-			throw new DuplicateResourceException("Nickname is already taken");
+		Optional<User> existingUserOpt = userRepository.findByEmail(request.getEmail());
 
-		User user = User.builder()
-				.firstName(request.getFirstName())
-				.lastName(request.getLastName())
-				.nickname(request.getNickname())
-				.email(request.getEmail())
-				.passwordHash(passwordEncoder.encode(request.getPassword()))
-				.emailVerified(false)
-				.build();
-		user = userRepository.save(user);
-		sendVerificationCode(user);
+		if (existingUserOpt.isEmpty()) {
+			if (userRepository.existsByNickname(request.getNickname()))
+				throw new DuplicateResourceException("Nickname is already taken");
+
+			User user = User.builder()
+					.firstName(request.getFirstName())
+					.lastName(request.getLastName())
+					.nickname(request.getNickname())
+					.email(request.getEmail())
+					.passwordHash(passwordEncoder.encode(request.getPassword()))
+					.emailVerified(false)
+					.build();
+			user = userRepository.save(user);
+			sendVerificationCode(user);
+		} else {
+			User existingUser = existingUserOpt.get();
+			if (Boolean.TRUE.equals(existingUser.getEmailVerified()))
+				throw new DuplicateResourceException("Email is already in use");
+
+			boolean isSameFirstName = Objects.equals(existingUser.getFirstName(), request.getFirstName());
+			boolean isSameLastName = Objects.equals(existingUser.getLastName(), request.getLastName());
+			boolean isSameNickname = Objects.equals(existingUser.getNickname(), request.getNickname());
+			boolean isSamePassword = existingUser.getPasswordHash() != null &&
+					passwordEncoder.matches(request.getPassword(), existingUser.getPasswordHash());
+
+			boolean isSameData = isSameFirstName && isSameLastName && isSameNickname && isSamePassword;
+
+			if (isSameData) {
+				sendVerificationCode(existingUser);
+			} else {
+				if (!isSameNickname) {
+					Optional<User> userWithNickname = userRepository.findByNickname(request.getNickname());
+					if (userWithNickname.isPresent() && !userWithNickname.get().getId().equals(existingUser.getId()))
+						throw new DuplicateResourceException("Nickname is already taken");
+				}
+				existingUser.setFirstName(request.getFirstName());
+				existingUser.setLastName(request.getLastName());
+				existingUser.setNickname(request.getNickname());
+				existingUser.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+				existingUser = userRepository.save(existingUser);
+				sendVerificationCode(existingUser);
+			}
+		}
 	}
 
 	@Transactional
@@ -146,7 +178,7 @@ public class AuthService {
 					.build();
 			passwordResetTokenRepository.save(token);
 			emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), code);
-			log.info("Password reset code sent to {}", user.getEmail());
+			log.info("Password reset code sent to {}: {}", user.getEmail(), code);
 		});
 	}
 
@@ -178,7 +210,7 @@ public class AuthService {
 				.build();
 		verificationTokenRepository.save(token);
 		emailService.sendVerificationEmail(user.getEmail(), user.getFirstName(), code);
-		log.info("Verification code sent to {}", user.getEmail());
+		log.info("Verification code sent to {}: {}", user.getEmail(), code);
 	}
 
 	private String generateCode() {
