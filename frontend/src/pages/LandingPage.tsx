@@ -55,16 +55,16 @@ export const LandingPage: React.FC = () => {
               </Button>
             </a>
           </div>
-        </div>
 
-        <div
-          className="scroll-indicator"
-          onClick={scrollToAbout}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && scrollToAbout(e as any)}
-        >
-          Scroll to explore <span className="indicator-arrow">↓</span>
+          <div
+            className="scroll-indicator"
+            onClick={scrollToAbout}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && scrollToAbout(e as any)}
+          >
+            Scroll to explore <span className="indicator-arrow">↓</span>
+          </div>
         </div>
       </main>
 

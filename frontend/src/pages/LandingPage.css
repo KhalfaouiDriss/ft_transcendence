@@ -9,10 +9,11 @@
 .landing-wrapper .hero {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 40px 20px;
+  padding: 60px 20px 40px;
   position: relative;
 }
 
@@ -20,6 +21,9 @@
   max-width: 900px;
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .brand {
@@ -108,10 +112,8 @@
 
 /* SCROLL INDICATOR */
 .scroll-indicator {
-  position: absolute;
-  bottom: 35px;
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  margin-top: 45px;
   color: var(--muted);
   font-size: 0.8rem;
   letter-spacing: 0.15em;
@@ -127,6 +129,8 @@
   backdrop-filter: blur(10px);
   transition: all 0.3s ease;
   user-select: none;
+  cursor: pointer;
+  z-index: 3;
 }
 
 .scroll-indicator:hover {
@@ -150,10 +154,10 @@
 
 @keyframes bounce {
   0%, 100% {
-    transform: translate(-50%, 0);
+    transform: translateY(0);
   }
   50% {
-    transform: translate(-50%, 8px);
+    transform: translateY(6px);
   }
 }
 
