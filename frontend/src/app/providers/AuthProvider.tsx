@@ -13,6 +13,9 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitializing: boolean;
+  notifications: string[];
+  addNotification: (msg: string) => void;
+  clearNotifications: () => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;
   updateUser: (data: Partial<User>) => void;
@@ -170,6 +173,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated,
         isLoading,
         isInitializing,
+        notifications,
+        addNotification,
+        clearNotifications,
         login,
         signup,
         updateUser,

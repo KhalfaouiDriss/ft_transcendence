@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
 import notificationImg from '@/assets/notification.png';
+import logoutImg from '@/assets/log_out.svg';
 import './Navbar.css';
 
 export const Navbar: React.FC = () => {
@@ -119,8 +120,8 @@ export const Navbar: React.FC = () => {
 
             {isMenuOpen && (
               <div className="profile-menu active">
-                <button className="menu-item logout" onClick={handleLogout}>
-                  Log Out
+                <button className="menu-item logout" onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <img src={logoutImg} alt="Log Out" style={{ width: '16px', height: '16px' }} /> Log Out
                 </button>
               </div>
             )}
