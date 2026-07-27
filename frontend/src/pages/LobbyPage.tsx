@@ -10,8 +10,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Player, QuizRoom } from '@/types';
 import { useToast } from '@/components/ui/Toast';
 import { wsService } from '@/services/websocket.service';
+import { RoomService } from '@/services/room.service';
 import './LobbyPage.css';
-
 export const LobbyPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>();
   const location = useLocation();
@@ -20,79 +20,42 @@ export const LobbyPage: React.FC = () => {
   const { showToast } = useToast();
 
   const stateRoomData = location.state?.roomData as QuizRoom | undefined;
-  const isHostInitial = location.state?.isHost ?? false;
 
-  const [room, setRoom] = useState<QuizRoom>(() => {
-    return (
-      stateRoomData || {
-        id: roomId || 'room_1',
-        name: 'Cyberpunk Trivia Arena',
-        category: 'Technology',
-        subcategories: ['AI & ML', 'Web Dev'],
-        isPrivate: false,
-        code: 'QUIZ-8492',
-        maxPlayers: 6,
-        currentPlayersCount: 3,
-        questionCount: 8,
-        hostId: user?.id || 'usr_1',
-        players: [],
-        status: 'waiting',
-      }
-    );
-  });
+  const [room, setRoom] = useState<QuizRoom | null>(stateRoomData || null);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [isLoading, setIsLoading] = useState(!stateRoomData);
+  const [isSelfReady, setIsSelfReady] = useState(false);
 
-  const [players, setPlayers] = useState<Player[]>([
-    {
-      id: user?.id || 'usr_1',
-      nickname: user?.nickname || 'quizmaster99',
-      avatarUrl: user?.avatarUrl || '',
-      score: user?.score || 12850,
-      isReady: true,
-      isHost: isHostInitial || true,
-    },
-    {
-      id: 'usr_2',
-      nickname: 'cyber_alex',
-      avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      score: 10400,
-      isReady: true,
-      isHost: false,
-    },
-    {
-      id: 'usr_3',
-      nickname: 'neo_matrix',
-      avatarUrl: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-      score: 9200,
-      isReady: true,
-      isHost: false,
-    },
-        {
-      id: user?.id || 'usr_1',
-      nickname: user?.nickname || 'quizmaster99',
-      avatarUrl: user?.avatarUrl || '',
-      score: user?.score || 12850,
-      isReady: true,
-      isHost: isHostInitial || true,
-    },
-    {
-      id: 'usr_2',
-      nickname: 'cyber_alex',
-      avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      score: 10400,
-      isReady: true,
-      isHost: false,
-    },
-    {
-      id: 'usr_3',
-      nickname: 'neo_matrix',
-      avatarUrl: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-      score: 9200,
-      isReady: true,
-      isHost: false,
-    },
-  ]);
+  useEffect(() => {
+    if (roomId) {
+      RoomService.getRoomDetails(roomId)
+        .then((r) => {
+          setRoom(r);
+          const mappedPlayers = r.players.map((p: any) => ({
+            id: p.userId || p.id,
+            nickname: p.nickname,
+            avatarUrl: p.avatarUrl || '',
+            score: p.score || 0,
+            isReady: p.isReady ?? p.ready ?? false,
+            isHost: (p.userId || p.id) === r.hostId,
+          }));
+          setPlayers(mappedPlayers);
+          setIsLoading(false);
+        })
+        .catch((e) => {
+          console.error(e);
+          showToast('Failed to load room details', 'error');
+          navigate('/home');
+        });
+    }
+  }, [roomId, navigate, showToast]);
 
-  const [isSelfReady, setIsSelfReady] = useState(true);
+  useEffect(() => {
+    const me = players.find((p) => p.id === user?.id);
+    if (me) {
+      setIsSelfReady(me.isReady);
+    }
+  }, [players, user?.id]);
 
   // Subscribe to real-time events via WebSocket service
   useEffect(() => {
@@ -124,38 +87,72 @@ export const LobbyPage: React.FC = () => {
     };
   }, [navigate, showToast]);
 
-  const handleToggleReady = () => {
-    const nextState = !isSelfReady;
-    setIsSelfReady(nextState);
-    setPlayers((prev) =>
-      prev.map((p) => (p.id === user?.id ? { ...p, isReady: nextState } : p))
-    );
-    wsService.send('room:player_ready', { playerId: user?.id, isReady: nextState });
-    showToast(nextState ? 'You are READY!' : 'Status set to NOT READY', nextState ? 'success' : 'info');
+  const handleToggleReady = async () => {
+    if (!roomId) return;
+    try {
+      await RoomService.toggleReady(roomId);
+      const nextState = !isSelfReady;
+      setIsSelfReady(nextState);
+      setPlayers((prev) =>
+        prev.map((p) => (p.id === user?.id ? { ...p, isReady: nextState } : p))
+      );
+      wsService.send('room:player_ready', { playerId: user?.id, isReady: nextState });
+      showToast(nextState ? 'You are READY!' : 'Status set to NOT READY', nextState ? 'success' : 'info');
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to toggle ready', 'error');
+    }
   };
 
-  const handleStartGame = () => {
+  const handleStartGame = async () => {
+    if (!roomId) return;
     const allReady = players.every((p) => p.isReady);
     if (!allReady) {
       showToast('All players must be Ready before starting!', 'warning');
       return;
     }
 
-    const gameId = `game_${Date.now()}`;
-    showToast('Starting game! Preparing first question...', 'success');
-    wsService.send('room:started', { gameId });
-    navigate(`/game/${gameId}`, { state: { room, players } });
+    try {
+      await RoomService.startGame(roomId);
+      const gameId = `game_${Date.now()}`;
+      showToast('Starting game! Preparing first question...', 'success');
+      wsService.send('room:started', { gameId });
+      navigate(`/game/${gameId}`, { state: { room, players } });
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to start game', 'error');
+    }
   };
 
-  const handleLeaveRoom = () => {
-    wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
-    showToast('Left the lobby', 'info');
-    navigate('/home');
+  const handleLeaveRoom = async () => {
+    if (!roomId) return;
+    try {
+      if (isHost) {
+        await RoomService.disbandRoom(roomId);
+      } else {
+        await RoomService.leaveRoom(roomId);
+      }
+      wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
+      showToast('Left the lobby', 'info');
+      navigate('/home');
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to leave room', 'error');
+      navigate('/home');
+    }
   };
 
   const currentUserPlayer = players.find((p) => p.id === user?.id);
-  const isHost = currentUserPlayer?.isHost ?? isHostInitial;
-  const emptySlotsCount = Math.max(0, room.maxPlayers - players.length);
+  const isHost = currentUserPlayer?.isHost ?? false;
+  const emptySlotsCount = room ? Math.max(0, room.maxPlayers - players.length) : 0;
+
+  if (isLoading || !room) {
+    return (
+      <div className="lobby-wrapper">
+        <BackgroundDecoration />
+        <div className="app-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+          <h2 style={{ color: 'white' }}>Loading Lobby...</h2>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="lobby-wrapper">

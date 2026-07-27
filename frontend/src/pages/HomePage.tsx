@@ -17,100 +17,51 @@ import createGameBgImg from '@/assets/create_game_bg.png';
 import joinRoomBgImg from '@/assets/join_room_bg.png';
 import quickPlayBgImg from '@/assets/quick_play_bg.png';
 import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
+import { RoomService } from '@/services/room.service';
 import './HomePage.css';
-
-const MOCK_PUBLIC_ROOMS: QuizRoom[] = [
-  {
-    id: 'room_1',
-    name: 'Cyberpunk Tech Masters',
-    category: 'Technology',
-    subcategories: ['AI & ML', 'Web Dev'],
-    isPrivate: false,
-    maxPlayers: 6,
-    currentPlayersCount: 3,
-    questionCount: 8,
-    hostId: 'usr_2',
-    players: [],
-    status: 'waiting',
-  },
-  {
-    id: 'room_2',
-    name: 'Quantum Physics Blitz',
-    category: 'Science',
-    subcategories: ['Physics', 'Astronomy'],
-    isPrivate: false,
-    maxPlayers: 8,
-    currentPlayersCount: 5,
-    questionCount: 10,
-    hostId: 'usr_3',
-    players: [],
-    status: 'waiting',
-  },
-  {
-    id: 'room_3',
-    name: 'World History Legends',
-    category: 'History',
-    subcategories: ['Ancient', 'Middle Ages'],
-    isPrivate: false,
-    maxPlayers: 6,
-    currentPlayersCount: 6,
-    questionCount: 6,
-    hostId: 'usr_4',
-    players: [],
-    status: 'waiting',
-  },
-  {
-    id: 'room_4',
-    name: 'JavaScript & React Pro',
-    category: 'Programming',
-    subcategories: ['JavaScript', 'Web Dev'],
-    isPrivate: false,
-    maxPlayers: 4,
-    currentPlayersCount: 2,
-    questionCount: 8,
-    hostId: 'usr_5',
-    players: [],
-    status: 'waiting',
-  },
-  {
-    id: 'room_5',
-    name: 'World Legends',
-    category: 'History',
-    subcategories: ['Ancient', 'Middle Ages'],
-    isPrivate: false,
-    maxPlayers: 6,
-    currentPlayersCount: 6,
-    questionCount: 6,
-    hostId: 'usr_4',
-    players: [],
-    status: 'waiting',
-  },
-];
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [rooms, setRooms] = useState<QuizRoom[]>(MOCK_PUBLIC_ROOMS);
+  const [rooms, setRooms] = useState<QuizRoom[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
 
-  const handleCreateRoom = (roomData: Partial<QuizRoom>) => {
-    const newRoomId = `room_${Date.now()}`;
-    showToast(`Room "${roomData.name}" created! Entering lobby...`, 'success');
-    navigate(`/lobby/${newRoomId}`, { state: { roomData, isHost: true } });
+  React.useEffect(() => {
+    RoomService.getPublicRooms(0, 50).then(setRooms).catch(console.error);
+  }, []);
+
+  const handleCreateRoom = async (roomData: Partial<QuizRoom>) => {
+    try {
+      const room = await RoomService.createRoom(roomData);
+      showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
+      navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: true } });
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to create room', 'error');
+    }
   };
 
-  const handleJoinPrivateRoom = (code: string) => {
-    showToast(`Joined private room ${code}! Entering lobby...`, 'success');
-    navigate(`/lobby/private_${code}`, { state: { roomCode: code, isHost: false } });
+  const handleJoinPrivateRoom = async (code: string) => {
+    try {
+      const room = await RoomService.joinRoom(code);
+      showToast(`Joined private room! Entering lobby...`, 'success');
+      navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to join room', 'error');
+    }
   };
 
-  const handleJoinPublicRoom = (room: QuizRoom) => {
-    showToast(`Joining ${room.name}...`, 'info');
-    navigate(`/lobby/${room.id}`, { state: { roomData: room, isHost: false } });
+  const handleJoinPublicRoom = async (roomToJoin: QuizRoom) => {
+    try {
+      const room = await RoomService.joinRoom(roomToJoin.code!);
+      showToast(`Joining ${room.name}...`, 'info');
+      navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to join room', 'error');
+    }
   };
 
   const handleQuickPlay = () => {
@@ -146,7 +97,7 @@ export const HomePage: React.FC = () => {
           <Card variant="rank" className="rank-card">
             <div className="rank-header">
               <span>GLOBAL RANK</span>
-              <span className="rank-number">#{user?.globalRank || 0}</span>
+              <span className="rank-number">#{user?.globalRank || -999}</span>
             </div>
             <div className="rank-label">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
             <ProgressBar progress={user?.score ?? -999} color="yellow" height={6} className="rank-bar" />

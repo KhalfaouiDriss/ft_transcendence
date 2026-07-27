@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { signup, verifyOTP, isLoading } = useAuth();
+  const { loginWith42, signup, verifyOTP, isLoading } = useAuth();
   const { showToast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -58,84 +58,86 @@ export const SignupPage: React.FC = () => {
     return Object.keys(errs).length === 0;
   };
 
-const handleDetailsSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleDetailsSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!validate()) return;
+    if (!validate()) return;
 
-  try {
-    console.log("Before signup");
+    try {
+      console.log("Before signup");
 
-    await signup({
-      firstName: formData.firstName,
-      lastName: formData.lastName,
-      nickname: formData.nickname,
-      email: formData.email,
-      password: formData.password,
-    });
+      await signup({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        nickname: formData.nickname,
+        email: formData.email,
+        password: formData.password,
+      });
 
-    console.log("Signup success");
+      console.log("Signup success");
 
-    setStep("otp");
-
-    setTimeout(() => {
-      console.log("After timeout");
       setStep("otp");
-    }, 100);
 
-    console.log("Step changed");
+      setTimeout(() => {
+        console.log("After timeout");
+        setStep("otp");
+      }, 100);
 
-    showToast("Verification code sent to your email.", "success");
-  } catch (err: any) {
-    console.log(err);
+      console.log("Step changed");
 
-    showToast(
-      err.response?.data?.error?.message ||
-      err.message ||
-      "Signup failed",
-      "error"
-    );
-  }
-};
+      showToast("Verification code sent to your email.", "success");
+    } catch (err: any) {
+      console.log(err);
 
-const handleOtpSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-
-  if (!otpCode.trim()) {
-    setErrors((prev) => ({
-      ...prev,
-      otp: "Verification code is required",
-    }));
-    return;
-  }
-
-  try {
-    await verifyOTP(formData.email, otpCode.trim());
-
-    showToast(
-      "Account verified successfully!",
-      "success"
-    );
-    navigate("/home");
-  } catch (err: any) {
-    setErrors((prev) => ({
-      ...prev,
-      otp:
+      showToast(
         err.response?.data?.error?.message ||
-        "Invalid verification code",
-    }));
+        err.message ||
+        "Signup failed",
+        "error"
+      );
+    }
+  };
 
-    showToast(
-      err.response?.data?.error?.message ||
+  const handleOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!otpCode.trim()) {
+      setErrors((prev) => ({
+        ...prev,
+        otp: "Verification code is required",
+      }));
+      return;
+    }
+
+    try {
+      await verifyOTP(formData.email, otpCode.trim());
+
+      showToast(
+        "Account verified successfully!",
+        "success"
+      );
+      navigate("/home");
+    } catch (err: any) {
+      setErrors((prev) => ({
+        ...prev,
+        otp:
+          err.response?.data?.error?.message ||
+          "Invalid verification code",
+      }));
+
+      showToast(
+        err.response?.data?.error?.message ||
         err.message ||
         "Invalid verification code.",
-      "error"
-    );
-  }
-};
+        "error"
+      );
+    }
+  };
 
-  const handle42Login = () => {
-    showToast('42 Intra OAuth connection requested. Redirecting...', 'info');
+  const handle42Login = async () => {
+    await loginWith42();
+    showToast('Welcome back to Aitquiz!', 'success');
+    navigate('/home');
   };
   console.log("Current step:", step);
   return (
@@ -151,114 +153,114 @@ const handleOtpSubmit = async (e: React.FormEvent) => {
 
       <div className="auth-form-container">
         {step === 'details' && (
-        <form onSubmit={handleDetailsSubmit} noValidate>
-          <div className="form-header">
-            <h2>Create your account.</h2>
-            <p>Start your journey with Aitquiz.</p>
-          </div>
+          <form onSubmit={handleDetailsSubmit} noValidate>
+            <div className="form-header">
+              <h2>Create your account.</h2>
+              <p>Start your journey with Aitquiz.</p>
+            </div>
 
-          <div className="name-fields">
-            <Input
-              label="First Name"
-              id="firstName"
-              placeholder="Aymane"
-              value={formData.firstName}
-              onChange={handleChange}
-              error={errors.firstName}
-              required
-            />
-            <Input
-              label="Last Name"
-              id="lastName"
-              placeholder="Doe"
-              value={formData.lastName}
-              onChange={handleChange}
-              error={errors.lastName}
-              required
-            />
-          </div>
+            <div className="name-fields">
+              <Input
+                label="First Name"
+                id="firstName"
+                placeholder="Aymane"
+                value={formData.firstName}
+                onChange={handleChange}
+                error={errors.firstName}
+                required
+              />
+              <Input
+                label="Last Name"
+                id="lastName"
+                placeholder="Doe"
+                value={formData.lastName}
+                onChange={handleChange}
+                error={errors.lastName}
+                required
+              />
+            </div>
 
-          <div className="name-fields">
-            <Input
-              label="Nickname"
-              id="nickname"
-              placeholder="quizmaster99"
-              value={formData.nickname}
-              onChange={handleChange}
-              error={errors.nickname}
-              required
-            />
-            <Input
-              label="Email"
-              type="email"
-              id="email"
-              placeholder="you@example.com"
-              value={formData.email}
-              onChange={handleChange}
-              error={errors.email}
-              required
-            />
-          </div>
+            <div className="name-fields">
+              <Input
+                label="Nickname"
+                id="nickname"
+                placeholder="quizmaster99"
+                value={formData.nickname}
+                onChange={handleChange}
+                error={errors.nickname}
+                required
+              />
+              <Input
+                label="Email"
+                type="email"
+                id="email"
+                placeholder="you@example.com"
+                value={formData.email}
+                onChange={handleChange}
+                error={errors.email}
+                required
+              />
+            </div>
 
-          <div className="name-fields">
-            <Input
-              label="Password"
-              type="password"
-              id="password"
-              placeholder="Create password"
-              value={formData.password}
-              onChange={handleChange}
-              isPasswordToggleable
-              error={errors.password}
-              required
-            />
-            <Input
-              label="Confirm Password"
-              type="password"
-              id="confirmPassword"
-              placeholder="Repeat password"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              isPasswordToggleable
-              error={errors.confirmPassword}
-              required
-            />
-          </div>
+            <div className="name-fields">
+              <Input
+                label="Password"
+                type="password"
+                id="password"
+                placeholder="Create password"
+                value={formData.password}
+                onChange={handleChange}
+                isPasswordToggleable
+                error={errors.password}
+                required
+              />
+              <Input
+                label="Confirm Password"
+                type="password"
+                id="confirmPassword"
+                placeholder="Repeat password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                isPasswordToggleable
+                error={errors.confirmPassword}
+                required
+              />
+            </div>
 
-          <div className="checkbox-wrapper">
-            <input
-              type="checkbox"
-              id="agreeTerms"
-              checked={formData.agreeTerms}
-              onChange={handleChange}
-            />
-            <label htmlFor="agreeTerms">
-              I agree to the <Link to="/privacy">Privacy Policy</Link> and{' '}
-              <Link to="/terms">Terms</Link> of Aitquiz.
-            </label>
-          </div>
-          {errors.agreeTerms && (
-            <span style={{ color: 'var(--red)', fontSize: '0.78rem', display: 'block', marginTop: -10, marginBottom: 12 }}>
-              {errors.agreeTerms}
-            </span>
-          )}
+            <div className="checkbox-wrapper">
+              <input
+                type="checkbox"
+                id="agreeTerms"
+                checked={formData.agreeTerms}
+                onChange={handleChange}
+              />
+              <label htmlFor="agreeTerms">
+                I agree to the <Link to="/privacy">Privacy Policy</Link> and{' '}
+                <Link to="/terms">Terms</Link> of Aitquiz.
+              </label>
+            </div>
+            {errors.agreeTerms && (
+              <span style={{ color: 'var(--red)', fontSize: '0.78rem', display: 'block', marginTop: -10, marginBottom: 12 }}>
+                {errors.agreeTerms}
+              </span>
+            )}
 
-          <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
-            Create Aitquiz Account →
-          </Button>
+            <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+              Create Aitquiz Account →
+            </Button>
 
-          <div className="divider">OR</div>
+            <div className="divider">OR</div>
 
-          <Button
-            type="button"
-            variant="oauth"
-            fullWidth
-            onClick={handle42Login}
-            leftIcon={<span className="forty-two-logo">42</span>}
-          >
-            Sign up with 42 Intra
-          </Button>
-        </form>
+            <Button
+              type="button"
+              variant="oauth"
+              fullWidth
+              onClick={handle42Login}
+              leftIcon={<span className="forty-two-logo">42</span>}
+            >
+              Sign up with 42 Intra
+            </Button>
+          </form>
         )}
 
         {step === 'otp' && (
@@ -284,10 +286,10 @@ const handleOtpSubmit = async (e: React.FormEvent) => {
                 Verify & Create Account →
               </Button>
             </div>
-            
+
             <div style={{ marginTop: 15, textAlign: 'center' }}>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setStep('details')}
                 style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.9rem' }}
               >
