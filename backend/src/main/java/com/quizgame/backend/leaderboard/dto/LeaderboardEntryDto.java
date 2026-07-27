@@ -12,12 +12,19 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LeaderboardEntryDto {
-    private Long rank;
-    private UUID userId;
-    private String nickname;
-    private String avatarUrl;
-    private Long totalScore;
-    private Integer totalWins;
-    private Integer totalRooms;
-    private Double winRate;
+	private Long rank;
+	private UUID id;
+	private String nickname;
+	private String avatarUrl;
+
+	private Long score;
+	private Integer totalWins;
+	private Integer gamesPlayed;
+	private Double accuracy;
+
+	@Builder.Default
+	private String movementType = "same";
+
+	@Builder.Default
+	private Integer movementValue = 0;
 }

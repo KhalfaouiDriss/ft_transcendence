@@ -1,5 +1,6 @@
 package com.quizgame.backend.room.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -11,9 +12,18 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class RoomParticipantDto {
-    private UUID userId;
-    private String nickname;
-    private String avatarUrl;
-    private boolean isReady;
-    private LocalDateTime joinedAt;
+	private UUID id;
+	private String nickname;
+	private String avatarUrl;
+
+	@JsonProperty("isReady")
+	private boolean isReady;
+
+	private LocalDateTime joinedAt;
+
+	@Builder.Default
+	private int score = 0;
+
+	@JsonProperty("isHost")
+	private boolean isHost;
 }

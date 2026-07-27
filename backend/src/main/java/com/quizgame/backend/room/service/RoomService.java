@@ -220,6 +220,8 @@ public class RoomService {
 		int maxPlayers = room.getMaxPlayers() != null ? room.getMaxPlayers() : (room.getMinPlayers() != null ? room.getMinPlayers() : 10);
 		int qCount = room.getQuestionCount() != null ? room.getQuestionCount() : 5;
 
+		UUID hostId = (room.getHost() != null) ? room.getHost().getId() : null;
+
 		return RoomDto.builder()
 				.id(room.getId())
 				.name(room.getName())
@@ -229,24 +231,27 @@ public class RoomService {
 				.maxPlayers(maxPlayers)
 				.currentPlayersCount(playersCount)
 				.questionCount(qCount)
-				.hostId(room.getHost().getId())
-				.hostNickname(room.getHost().getNickname())
+				.hostId(hostId)
+				.hostNickname(room.getHost() != null ? room.getHost().getNickname() : null)
 				.players(room.getParticipants() != null ? room.getParticipants().stream()
-						.map(this::toParticipantDto)
+						.map(p -> toParticipantDto(p, hostId))
 						.collect(Collectors.toList()) : new ArrayList<>())
-				.status(room.getStatus().name())
+				.status(room.getStatus() != null ? room.getStatus().getValue() : null)
 				.code(room.getCode())
 				.createdAt(room.getCreatedAt())
 				.build();
 	}
 
-	private RoomParticipantDto toParticipantDto(RoomParticipant participant) {
+	private RoomParticipantDto toParticipantDto(RoomParticipant participant, UUID hostId) {
+		boolean isHost = hostId != null && participant.getUser() != null && hostId.equals(participant.getUser().getId());
 		return RoomParticipantDto.builder()
-				.userId(participant.getUser().getId())
-				.nickname(participant.getUser().getNickname())
-				.avatarUrl(participant.getUser().getAvatarUrl())
-				.isReady(participant.getIsReady())
+				.id(participant.getUser() != null ? participant.getUser().getId() : null)
+				.nickname(participant.getUser() != null ? participant.getUser().getNickname() : null)
+				.avatarUrl(participant.getUser() != null ? participant.getUser().getAvatarUrl() : null)
+				.isReady(participant.getIsReady() != null ? participant.getIsReady() : false)
 				.joinedAt(participant.getJoinedAt())
+				.score(0)
+				.isHost(isHost)
 				.build();
 	}
 }
