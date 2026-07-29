@@ -48,7 +48,7 @@ public class PlayerStatsService {
 		int totalWins = stats != null ? stats.getTotalWins() : 0;
 		int totalRooms = stats != null ? stats.getTotalRooms() : 0;
 
-		Long globalRank = playerStatsRepository.countByTotalScoreGreaterThan(totalScore) + 1;
+		long globalRank = playerStatsRepository.countOrdinalRank(totalScore, totalRooms, user.getCreatedAt()) + 1;
 
 		double winRate = 0.0;
 		if (totalRooms > 0)

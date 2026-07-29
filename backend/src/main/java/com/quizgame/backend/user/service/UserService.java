@@ -70,8 +70,9 @@ public class UserService {
 
 	private UserProfileDto toDto(User user) {
 		PlayerStats stats = playerStatsRepository.findById(user.getId()).orElse(null);
-		Long score = stats != null ? stats.getTotalScore() : 0L;
-		Long globalRank = playerStatsRepository.countByTotalScoreGreaterThan(score) + 1;
+		long score = stats != null ? stats.getTotalScore() : 0L;
+		int rooms = stats != null ? stats.getTotalRooms() : 0;
+		long globalRank = playerStatsRepository.countOrdinalRank(score, rooms, user.getCreatedAt()) + 1;
 
 		return UserProfileDto.builder()
 				.id(user.getId())

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Repository
@@ -17,7 +18,29 @@ public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> 
     @EntityGraph(attributePaths = {"user"})
     Page<PlayerStats> findAllByOrderByTotalScoreDesc(Pageable pageable);
 
-    Long countByTotalScoreGreaterThan(Long score);
+    /**
+     * Counts how many users rank strictly above the given (score, rooms, createdAt) tuple.
+     * Uses a LEFT JOIN from users → player_stats so that users who have never played
+     * (no PlayerStats row) are treated as score=0, rooms=0 and ranked by createdAt.
+     *
+     * Ordinal ranking tiebreakers (in order):
+     *   1. Higher total_score wins
+     *   2. Fewer total_rooms wins (more efficient player)
+     *   3. Earlier created_at wins (first-come advantage)
+     */
+    @Query(value =
+            "SELECT COUNT(*) FROM users u " +
+            "LEFT JOIN player_stats ps ON ps.user_id = u.id " +
+            "WHERE u.is_deleted = false " +
+            "AND (" +
+            "  COALESCE(ps.total_score, 0) > :score " +
+            "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) < :rooms) " +
+            "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) = :rooms AND u.created_at < :createdAt)" +
+            ")",
+            nativeQuery = true)
+    long countOrdinalRank(@Param("score") long score,
+                          @Param("rooms") int rooms,
+                          @Param("createdAt") LocalDateTime createdAt);
 
     @Query(value = "SELECT ps FROM PlayerStats ps JOIN FETCH ps.user u " +
            "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%'))) " +
