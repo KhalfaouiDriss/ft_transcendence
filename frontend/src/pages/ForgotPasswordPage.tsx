@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContainerLayout } from '@/components/auth/AuthContainerLayout';
 import { Input } from '@/components/ui/Input';
@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { ApiClient } from '@/services/api';
 
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -21,7 +22,32 @@ export const ForgotPasswordPage: React.FC = () => {
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; code?: string; newPassword?: string; confirmPassword?: string }>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [timeLeft, setTimeLeft] = useState(60);
+
+  useEffect(() => {
+    let timerId: ReturnType<typeof setTimeout>;
+    if (step === 'code' && timeLeft > 0) {
+      timerId = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+    }
+    return () => {
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [step, timeLeft]);
+
+  const handleResend = async () => {
+    if (timeLeft > 0) return;
+    try {
+      setIsLoading(true);
+      await ApiClient.post('/auth/forgot-password', { email });
+      setTimeLeft(60);
+      showToast('Reset code resent successfully.', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.error?.message || 'Failed to resend code.', 'error');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,6 +176,23 @@ export const ForgotPasswordPage: React.FC = () => {
               <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
                 Verify Code →
               </Button>
+            </div>
+
+            <div style={{ marginTop: 20, textAlign: 'center' }}>
+              {timeLeft > 0 ? (
+                <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  Resend code in {timeLeft}s
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
+                  disabled={isLoading}
+                >
+                  Resend Code
+                </button>
+              )}
             </div>
           </form>
         )}

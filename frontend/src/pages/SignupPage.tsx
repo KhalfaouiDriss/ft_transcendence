@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContainerLayout } from '@/components/auth/AuthContainerLayout';
 import { Input } from '@/components/ui/Input';
@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { loginWith42, signup, verifyOTP, isLoading } = useAuth();
+  const { loginWith42, signup, verifyOTP, resendVerification, isLoading } = useAuth();
   const { showToast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -24,6 +24,28 @@ export const SignupPage: React.FC = () => {
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [otpCode, setOtpCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [timeLeft, setTimeLeft] = useState(60);
+
+  useEffect(() => {
+    let timerId: ReturnType<typeof setTimeout>;
+    if (step === 'otp' && timeLeft > 0) {
+      timerId = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+    }
+    return () => {
+      if (timerId) clearTimeout(timerId);
+    };
+  }, [step, timeLeft]);
+
+  const handleResend = async () => {
+    if (timeLeft > 0) return;
+    try {
+      await resendVerification(formData.email);
+      setTimeLeft(60);
+      showToast('Verification code resent successfully.', 'success');
+    } catch (err: any) {
+      showToast(err.response?.data?.error?.message || 'Failed to resend code.', 'error');
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value, type, checked } = e.target;
@@ -287,6 +309,23 @@ export const SignupPage: React.FC = () => {
               </Button>
             </div>
 
+            <div style={{ marginTop: 20, textAlign: 'center' }}>
+              {timeLeft > 0 ? (
+                <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  Resend code in {timeLeft}s
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
+                  disabled={isLoading}
+                >
+                  Resend Code
+                </button>
+              )}
+            </div>
+            
             <div style={{ marginTop: 15, textAlign: 'center' }}>
               <button
                 type="button"
