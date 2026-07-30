@@ -51,32 +51,61 @@ export const LobbyPage: React.FC = () => {
   }, [roomId, navigate, showToast]);
 
   useEffect(() => {
-    const me = players.find((p) => p.id === user?.id);
+    if (!user?.id) return;
+    const me = players.find((p) => String(p.id).toLowerCase() === String(user.id).toLowerCase());
     if (me) {
-      setIsSelfReady(me.isReady);
+      setIsSelfReady(Boolean(me.isReady));
     }
   }, [players, user?.id]);
 
   // Subscribe to real-time events via WebSocket service
   useEffect(() => {
+    const roomCode = room?.code || roomId;
+    if (!roomCode) return;
+
+    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
+    wsService.subscribeToRoom(roomCode, token);
+
     const unsubscribeJoin = wsService.on('room:player_joined', (newPlayer: Player) => {
       setPlayers((prev) => [...prev, newPlayer]);
       showToast(`${newPlayer.nickname} joined the lobby!`, 'info');
     });
 
     const unsubscribeLeave = wsService.on('room:player_left', ({ playerId, nickname }) => {
-      setPlayers((prev) => prev.filter((p) => p.id !== playerId));
-      showToast(`${nickname} left the room`, 'info');
+      setPlayers((prev) => prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase()));
+      showToast(`${nickname || 'A player'} left the room`, 'info');
     });
 
-    const unsubscribeReady = wsService.on('room:player_ready', ({ playerId, isReady }) => {
-      setPlayers((prev) =>
-        prev.map((p) => (p.id === playerId ? { ...p, isReady } : p))
-      );
+    const unsubscribeReady = wsService.on('room:player_ready', (updatedData: any) => {
+      const roomPlayers = updatedData?.players || updatedData?.participants;
+      if (roomPlayers) {
+        const mapped = roomPlayers.map((p: any) => {
+          const pId = p.id || p.userId;
+          return {
+            id: pId,
+            nickname: p.nickname || p.userNickname,
+            avatarUrl: p.avatarUrl || '',
+            score: p.score || 0,
+            isReady: Boolean(p.isReady ?? p.ready ?? false),
+            isHost: Boolean(p.isHost ?? (pId && updatedData.hostId && String(pId).toLowerCase() === String(updatedData.hostId).toLowerCase())),
+          };
+        });
+        setPlayers(mapped);
+      } else if (updatedData?.playerId) {
+        setPlayers((prev) =>
+          prev.map((p) =>
+            String(p.id).toLowerCase() === String(updatedData.playerId).toLowerCase()
+              ? { ...p, isReady: Boolean(updatedData.isReady) }
+              : p
+          )
+        );
+      }
     });
 
-    const unsubscribeStart = wsService.on('room:started', ({ gameId }) => {
-      navigate(`/game/${gameId}`);
+    const unsubscribeStart = wsService.on('room:started', () => {
+      const activeCode = room?.code || roomId;
+      showToast('Game started! Transitioning all players to arena...', 'success');
+      navigate(`/game/${activeCode}`, { state: { room, players } });
     });
 
     return () => {
@@ -85,41 +114,26 @@ export const LobbyPage: React.FC = () => {
       unsubscribeReady();
       unsubscribeStart();
     };
-  }, [navigate, showToast]);
+  }, [room?.code, roomId, navigate, showToast]);
 
-  const handleToggleReady = async () => {
-    if (!roomId) return;
-    try {
-      await RoomService.toggleReady(roomId);
-      const nextState = !isSelfReady;
-      setIsSelfReady(nextState);
-      setPlayers((prev) =>
-        prev.map((p) => (p.id === user?.id ? { ...p, isReady: nextState } : p))
-      );
-      wsService.send('room:player_ready', { playerId: user?.id, isReady: nextState });
-      showToast(nextState ? 'You are READY!' : 'Status set to NOT READY', nextState ? 'success' : 'info');
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to toggle ready', 'error');
-    }
+  const handleToggleReady = () => {
+    const targetCode = room?.code || roomId;
+    if (!targetCode) return;
+
+    // Send STOMP ready toggle — the backend WebSocketController handles the DB mutation
+    // and broadcasts the updated room state to /topic/room/{code}/state (PLAYER_READY event).
+    // The room:player_ready listener above will update local state for ALL clients.
+    wsService.send('room:player_ready', { roomCode: targetCode });
   };
 
-  const handleStartGame = async () => {
-    if (!roomId) return;
-    const allReady = players.every((p) => p.isReady);
-    if (!allReady) {
-      showToast('All players must be Ready before starting!', 'warning');
-      return;
-    }
+  const handleStartGame = () => {
+    const targetCode = room?.code || roomId;
+    if (!targetCode) return;
 
-    try {
-      await RoomService.startGame(roomId);
-      const gameId = `game_${Date.now()}`;
-      showToast('Starting game! Preparing first question...', 'success');
-      wsService.send('room:started', { gameId });
-      navigate(`/game/${gameId}`, { state: { room, players } });
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to start game', 'error');
-    }
+    // Send STOMP start — the backend GameOrchestrator handles game creation,
+    // broadcasts GAME_STARTED to all subscribers, and begins question scheduling.
+    // The room:started listener above navigates ALL clients (including the host) to the game page.
+    wsService.send('room:started', { roomCode: targetCode });
   };
 
   const handleLeaveRoom = async () => {

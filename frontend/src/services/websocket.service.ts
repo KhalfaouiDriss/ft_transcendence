@@ -1,48 +1,15 @@
-/**
- * Event-Driven WebSocket Service Abstraction
- * Handles lobby and game room synchronization
- */
+import { stompService, RoomStateEvent, QuestionBroadcastEvent, ScoreboardBroadcastEvent } from './stomp.service';
 
 type EventCallback = (data: any) => void;
 
-export class WebSocketService {
-  private socket: WebSocket | null = null;
+/**
+ * Event-Driven WebSocket Service Facade
+ * Provides backward compatibility for `wsService.on()` and `wsService.send()`
+ * while using the robust STOMP client under the hood.
+ */
+export class WebSocketServiceFacade {
   private listeners: Map<string, Set<EventCallback>> = new Map();
-  private isConnected = false;
-
-  connect(url: string) {
-    if (this.socket) return;
-
-    try {
-      this.socket = new WebSocket(url);
-
-      this.socket.onopen = () => {
-        this.isConnected = true;
-        this.emitLocal('connection:status', { connected: true });
-      };
-
-      this.socket.onmessage = (event) => {
-        try {
-          const { eventName, data } = JSON.parse(event.data);
-          this.emitLocal(eventName, data);
-        } catch (err) {
-          console.error('Error parsing WebSocket message:', err);
-        }
-      };
-
-      this.socket.onclose = () => {
-        this.isConnected = false;
-        this.socket = null;
-        this.emitLocal('connection:status', { connected: false });
-      };
-
-      this.socket.onerror = (error) => {
-        this.emitLocal('connection:error', error);
-      };
-    } catch (err) {
-      console.warn('WebSocket connection fallback to mock mode:', err);
-    }
-  }
+  public stomp = stompService;
 
   on(eventName: string, callback: EventCallback) {
     if (!this.listeners.has(eventName)) {
@@ -55,26 +22,62 @@ export class WebSocketService {
     };
   }
 
-  send(eventName: string, data: unknown) {
-    if (this.socket && this.isConnected) {
-      this.socket.send(JSON.stringify({ eventName, data }));
-    }
-  }
-
-  private emitLocal(eventName: string, data: any) {
+  emit(eventName: string, data: any) {
     const callbacks = this.listeners.get(eventName);
     if (callbacks) {
       callbacks.forEach((cb) => cb(data));
     }
   }
 
-  disconnect() {
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
+  send(eventName: string, data: any) {
+    if (!data) return;
+    const roomCode = typeof data === 'string' ? data : (data.roomCode || data.code || data.roomId);
+
+    if ((eventName === 'room:player_ready' || eventName === 'ready') && roomCode) {
+      this.stomp.sendReady(roomCode);
+    } else if ((eventName === 'room:started' || eventName === 'start') && roomCode) {
+      this.stomp.startGame(roomCode);
+    } else if ((eventName === 'room:answer' || eventName === 'answer') && roomCode) {
+      this.stomp.submitAnswer(roomCode, data.answerId || null);
     }
+  }
+
+  /**
+   * Subscribe to STOMP room topics and bridge incoming messages to local event listeners
+   */
+  subscribeToRoom(roomCode: string, token: string) {
+    this.stomp.connect(token, () => {
+      this.stomp.subscribeToRoom(roomCode, {
+        onStateUpdate: (event: RoomStateEvent) => {
+          this.emit('room:state', event);
+          if (event.type === 'PLAYER_JOINED') this.emit('room:player_joined', event.payload);
+          if (event.type === 'PLAYER_LEFT') this.emit('room:player_left', event.payload);
+          if (event.type === 'PLAYER_READY') this.emit('room:player_ready', event.payload);
+          if (event.type === 'GAME_STARTED') this.emit('room:started', event.payload);
+          if (event.type === 'ROOM_DISBANDED') this.emit('room:disbanded', event.payload);
+        },
+        onQuestion: (questionEvent: QuestionBroadcastEvent) => {
+          this.emit('game:question', questionEvent);
+        },
+        onScores: (scoreEvent: ScoreboardBroadcastEvent) => {
+          this.emit('game:scores', scoreEvent);
+        },
+        onError: (err: string) => {
+          this.emit('room:error', err);
+        },
+      });
+    });
+  }
+
+  connect(url?: string) {
+    // Managed via stomp.connect(token)
+  }
+
+  disconnect() {
+    this.stomp.disconnect();
     this.listeners.clear();
   }
 }
 
-export const wsService = new WebSocketService();
+export const wsService = new WebSocketServiceFacade();
+export * from './stomp.service';
