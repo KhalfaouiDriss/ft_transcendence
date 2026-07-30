@@ -21,5 +21,10 @@ public class PlayerStatsDto {
     private Integer totalRooms;
     private Long globalRank;
     private Double winRate;
+    private Double averageSpeed;
+    private Double accuracy;
+    private Integer bestStreak;
+    private List<RankHistoryDto> rankHistory;
+    private List<ScoreHistoryDto> scoreHistory;
     private List<PlayerCategoryStatsDto> categoryStats;
 }

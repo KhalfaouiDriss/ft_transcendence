@@ -1,0 +1,100 @@
+package com.quizgame.backend.user.service;
+
+import com.quizgame.backend.game.entity.Game;
+import com.quizgame.backend.game.entity.GameAnswer;
+import com.quizgame.backend.game.repository.GameAnswerRepository;
+import com.quizgame.backend.game.repository.GameRepository;
+import com.quizgame.backend.room.entity.RoomParticipant;
+import com.quizgame.backend.user.dto.MatchHistoryDto;
+import com.quizgame.backend.user.dto.MatchOpponentDto;
+import com.quizgame.backend.user.entity.User;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class MatchHistoryService {
+
+	private final GameRepository gameRepository;
+	private final GameAnswerRepository gameAnswerRepository;
+
+	public MatchHistoryService(GameRepository gameRepository, GameAnswerRepository gameAnswerRepository) {
+		this.gameRepository = gameRepository;
+		this.gameAnswerRepository = gameAnswerRepository;
+	}
+
+	@Transactional(readOnly = true)
+	public List<MatchHistoryDto> getUserMatchHistory(UUID userId) {
+		List<Game> recentGames = gameRepository.findRecentFinishedGamesByUserId(userId, PageRequest.of(0, 10));
+
+		return recentGames.stream().map(game -> {
+			List<GameAnswer> answers = gameAnswerRepository.findByGameId(game.getId());
+			Map<UUID, Integer> scoreByUser = answers.stream()
+					.collect(Collectors.groupingBy(
+							ga -> ga.getUser().getId(),
+							Collectors.summingInt(GameAnswer::getPointsEarned)));
+
+			List<RoomParticipant> participants = game.getRoom() != null ? game.getRoom().getParticipants()
+					: new ArrayList<>();
+
+			List<PlayerGameResult> results = participants.stream()
+					.map(p -> new PlayerGameResult(p.getUser(), scoreByUser.getOrDefault(p.getUser().getId(), 0)))
+					.sorted(Comparator.comparingInt(PlayerGameResult::score).reversed())
+					.toList();
+
+			int userRank = 1;
+			List<MatchOpponentDto> opponents = new ArrayList<>();
+			for (int i = 0; i < results.size(); i++) {
+				PlayerGameResult res = results.get(i);
+				int rank = i + 1;
+				if (res.user().getId().equals(userId))
+					userRank = rank;
+				opponents.add(MatchOpponentDto.builder()
+						.name(res.user().getNickname() != null ? res.user().getNickname() : "Player")
+						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "")
+						.rank(rank)
+						.score(res.score())
+						.build());
+			}
+
+			String gameName = (game.getRoom() != null && game.getRoom().getName() != null)
+					? game.getRoom().getName()
+					: "Quiz Arena";
+
+			String formattedDate = formatDate(game.getStartedAt());
+
+			return MatchHistoryDto.builder()
+					.id(game.getId().toString())
+					.name(gameName)
+					.date(formattedDate)
+					.userRank(userRank)
+					.opponents(opponents)
+					.build();
+		}).collect(Collectors.toList());
+	}
+
+	private String formatDate(LocalDateTime dateTime) {
+		if (dateTime == null)
+			return "Recently";
+		LocalDateTime now = LocalDateTime.now();
+		Duration duration = Duration.between(dateTime, now);
+		long days = duration.toDays();
+
+		if (days == 0)
+			return "Today";
+		if (days == 1)
+			return "Yesterday";
+		if (days < 7)
+			return days + " days ago";
+		return dateTime.format(DateTimeFormatter.ofPattern("MMM d, yyyy"));
+	}
+
+	private record PlayerGameResult(User user, int score) {
+	}
+}

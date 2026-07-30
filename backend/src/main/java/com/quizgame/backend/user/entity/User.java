@@ -70,4 +70,7 @@ public class User {
 	@UpdateTimestamp
 	@Column(name = "updated_at", nullable = false)
 	private LocalDateTime updatedAt;
+
+	@OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+	private com.quizgame.backend.leaderboard.entity.PlayerStats playerStats;
 }

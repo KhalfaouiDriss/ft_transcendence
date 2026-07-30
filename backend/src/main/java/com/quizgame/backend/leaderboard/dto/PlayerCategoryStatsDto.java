@@ -15,4 +15,6 @@ public class PlayerCategoryStatsDto {
     private String categorySlug;
     private Long totalScore;
     private Integer totalGames;
+    private Double accuracy;
+    private Double winRate;
 }

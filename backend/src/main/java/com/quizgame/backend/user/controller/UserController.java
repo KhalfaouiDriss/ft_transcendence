@@ -26,10 +26,17 @@ public class UserController {
 
 	private final UserService userService;
 	private final PlayerStatsService playerStatsService;
+	private final com.quizgame.backend.user.service.MatchHistoryService matchHistoryService;
+	private final com.quizgame.backend.user.service.AchievementService achievementService;
 
-	public UserController(UserService userService, PlayerStatsService playerStatsService) {
+	public UserController(UserService userService,
+			PlayerStatsService playerStatsService,
+			com.quizgame.backend.user.service.MatchHistoryService matchHistoryService,
+			com.quizgame.backend.user.service.AchievementService achievementService) {
 		this.userService = userService;
 		this.playerStatsService = playerStatsService;
+		this.matchHistoryService = matchHistoryService;
+		this.achievementService = achievementService;
 	}
 
 	@Operation(summary = "Get current user profile", description = "Returns the authenticated user's profile.")
@@ -84,5 +91,19 @@ public class UserController {
 	public ResponseEntity<ApiResponse<PlayerStatsDto>> getUserStats(@PathVariable UUID id) {
 		PlayerStatsDto stats = playerStatsService.getPlayerStats(id);
 		return ResponseEntity.ok(ApiResponse.success(stats));
+	}
+
+	@Operation(summary = "Get user match history", description = "Returns a list of recent games played by user with participant details.")
+	@GetMapping("/{id}/matches")
+	public ResponseEntity<ApiResponse<java.util.List<com.quizgame.backend.user.dto.MatchHistoryDto>>> getUserMatches(@PathVariable UUID id) {
+		java.util.List<com.quizgame.backend.user.dto.MatchHistoryDto> matches = matchHistoryService.getUserMatchHistory(id);
+		return ResponseEntity.ok(ApiResponse.success(matches));
+	}
+
+	@Operation(summary = "Get user achievements", description = "Returns list of standard achievements with unlocked status.")
+	@GetMapping("/{id}/achievements")
+	public ResponseEntity<ApiResponse<java.util.List<com.quizgame.backend.user.dto.AchievementDto>>> getUserAchievements(@PathVariable UUID id) {
+		java.util.List<com.quizgame.backend.user.dto.AchievementDto> achievements = achievementService.getUserAchievements(id);
+		return ResponseEntity.ok(ApiResponse.success(achievements));
 	}
 }

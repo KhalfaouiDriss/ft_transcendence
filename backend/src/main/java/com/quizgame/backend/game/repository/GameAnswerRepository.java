@@ -20,4 +20,9 @@ public interface GameAnswerRepository extends JpaRepository<GameAnswer, UUID> {
 
     @Query("SELECT ga FROM GameAnswer ga JOIN ga.gameQuestion gq WHERE gq.game.id = :gameId AND ga.user.id = :userId")
     List<GameAnswer> findByGameIdAndUserId(@Param("gameId") UUID gameId, @Param("userId") UUID userId);
+
+    List<GameAnswer> findByUserIdOrderByAnsweredAtAsc(UUID userId);
+
+    @Query("SELECT ga FROM GameAnswer ga JOIN ga.gameQuestion gq JOIN gq.question q WHERE ga.user.id = :userId AND q.category.id = :categoryId")
+    List<GameAnswer> findByUserIdAndCategoryId(@Param("userId") UUID userId, @Param("categoryId") Long categoryId);
 }

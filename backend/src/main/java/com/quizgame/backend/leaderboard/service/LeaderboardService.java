@@ -56,43 +56,48 @@ public class LeaderboardService {
 	}
 
 	private Page<LeaderboardEntryDto> getGlobalLeaderboard(String search, String sortBy, Pageable pageable) {
-		Page<PlayerStats> statsPage;
+		Page<com.quizgame.backend.user.entity.User> usersPage;
 		String sort = sortBy != null ? sortBy.toLowerCase().trim() : "score";
 
 		if ("games".equals(sort)) {
-			statsPage = playerStatsRepository.findGlobalLeaderboardByGames(search, pageable);
+			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByGames(search, pageable);
 		} else if ("accuracy".equals(sort)) {
-			statsPage = playerStatsRepository.findGlobalLeaderboardByAccuracy(search, pageable);
+			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByAccuracy(search, pageable);
 		} else {
-			statsPage = playerStatsRepository.findGlobalLeaderboardByScore(search, pageable);
+			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByScore(search, pageable);
 		}
 
 		List<LeaderboardEntryDto> entries = new ArrayList<>();
 		long startRank = (long) pageable.getPageNumber() * pageable.getPageSize() + 1;
-		List<PlayerStats> content = statsPage.getContent();
+		List<com.quizgame.backend.user.entity.User> content = usersPage.getContent();
 
 		for (int i = 0; i < content.size(); i++) {
-			PlayerStats stats = content.get(i);
+			com.quizgame.backend.user.entity.User user = content.get(i);
 			long rank = startRank + i;
+			PlayerStats stats = user.getPlayerStats();
+
+			long score = stats != null ? stats.getTotalScore() : 0L;
+			int totalWins = stats != null ? stats.getTotalWins() : 0;
+			int gamesPlayed = stats != null ? stats.getTotalRooms() : 0;
 
 			double accuracy = 0.0;
-			if (stats.getTotalRooms() != null && stats.getTotalRooms() > 0)
-				accuracy = Math.round(((double) stats.getTotalWins() / stats.getTotalRooms() * 100.0) * 100.0) / 100.0;
+			if (gamesPlayed > 0)
+				accuracy = Math.round(((double) totalWins / gamesPlayed * 100.0) * 100.0) / 100.0;
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
 					.rank(rank)
-					.id(stats.getUserId())
-					.nickname(stats.getUser() != null ? stats.getUser().getNickname() : null)
-					.avatarUrl(stats.getUser() != null ? stats.getUser().getAvatarUrl() : null)
-					.score(stats.getTotalScore())
-					.totalWins(stats.getTotalWins())
-					.gamesPlayed(stats.getTotalRooms())
+					.id(user.getId())
+					.nickname(user.getNickname())
+					.avatarUrl(user.getAvatarUrl())
+					.score(score)
+					.totalWins(totalWins)
+					.gamesPlayed(gamesPlayed)
 					.accuracy(accuracy)
 					.movementType("same")
 					.movementValue(0)
 					.build();
 			entries.add(entry);
 		}
-		return new PageImpl<>(entries, pageable, statsPage.getTotalElements());
+		return new PageImpl<>(entries, pageable, usersPage.getTotalElements());
 	}
 
 	private Page<LeaderboardEntryDto> getCategoryLeaderboard(String search, String category, String sortBy,
