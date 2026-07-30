@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Navbar } from '@/components/layout/Navbar';
@@ -6,171 +6,76 @@ import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import worldSvg from '@/assets/world.svg';
 import searchSvg from '@/assets/search_.svg';
+import { LeaderboardPlayer } from '@/types';
+import { LeaderboardAPI } from '@/services/leaderboard.service';
 import './GlobalLeaderboardPage.css';
 
-export interface LeaderboardPlayer {
-  rank: number;
-  nickname: string;
-  username: string;
-  avatarUrl: string;
-  score: number;
-  accuracy: number;
-  gamesPlayed: number;
-  movementType: 'up' | 'down' | 'same';
-  movementValue?: number;
-  category: string;
-  timeframe: 'all-time' | 'monthly' | 'weekly' | 'daily';
-  isCurrentUser?: boolean;
-}
-
-const MOCK_LEADERBOARD_DATA: LeaderboardPlayer[] = [
-  {
-    rank: 1,
-    nickname: 'Sarah Jenkins',
-    username: '@sarahj',
-    avatarUrl: 'https://i.pravatar.cc/150?img=1',
-    score: 124500,
-    accuracy: 96,
-    gamesPlayed: 452,
-    movementType: 'same',
-    category: 'technology',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 2,
-    nickname: 'Alex Rivera',
-    username: '@arivera',
-    avatarUrl: 'https://i.pravatar.cc/150?img=2',
-    score: 108200,
-    accuracy: 94,
-    gamesPlayed: 398,
-    movementType: 'up',
-    movementValue: 1,
-    category: 'development',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 3,
-    nickname: 'David Kim',
-    username: '@dkim99',
-    avatarUrl: 'https://i.pravatar.cc/150?img=3',
-    score: 95400,
-    accuracy: 91,
-    gamesPlayed: 410,
-    movementType: 'down',
-    movementValue: 1,
-    category: 'science',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 4,
-    nickname: 'Emma Wilson',
-    username: '@emmaw',
-    avatarUrl: 'https://i.pravatar.cc/150?img=5',
-    score: 91850,
-    accuracy: 92,
-    gamesPlayed: 381,
-    movementType: 'up',
-    movementValue: 2,
-    category: 'history',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 5,
-    nickname: 'Michael Brown',
-    username: '@mbrown',
-    avatarUrl: 'https://i.pravatar.cc/150?img=8',
-    score: 87300,
-    accuracy: 89,
-    gamesPlayed: 345,
-    movementType: 'down',
-    movementValue: 1,
-    category: 'sports',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 6,
-    nickname: 'quizmaster99',
-    username: '@quizmaster99',
-    avatarUrl: 'https://i.pravatar.cc/150?img=12',
-    score: 84120,
-    accuracy: 88,
-    gamesPlayed: 312,
-    movementType: 'up',
-    movementValue: 3,
-    category: 'technology',
-    timeframe: 'all-time',
-    isCurrentUser: true,
-  },
-  {
-    rank: 7,
-    nickname: 'Jessica Taylor',
-    username: '@jtaylor',
-    avatarUrl: 'https://i.pravatar.cc/150?img=9',
-    score: 79500,
-    accuracy: 86,
-    gamesPlayed: 290,
-    movementType: 'same',
-    category: 'entertainment',
-    timeframe: 'all-time',
-  },
-  {
-    rank: 8,
-    nickname: 'Daniel Martinez',
-    username: '@danm',
-    avatarUrl: 'https://i.pravatar.cc/150?img=11',
-    score: 76400,
-    accuracy: 85,
-    gamesPlayed: 275,
-    movementType: 'down',
-    movementValue: 2,
-    category: 'science',
-    timeframe: 'all-time',
-  },
-];
-
 export const GlobalLeaderboardPage: React.FC = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortFilter, setSortFilter] = useState('rank');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Filter & Sort players
-  const filteredPlayers = useMemo(() => {
-    let players = MOCK_LEADERBOARD_DATA.filter((p) => {
-      const matchesSearch =
-        p.nickname.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.username.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory =
-        categoryFilter === 'all' || p.category === categoryFilter;
-      return matchesSearch && matchesCategory;
-    });
+  const [players, setPlayers] = useState<LeaderboardPlayer[]>([]);
+  const [topThree, setTopThree] = useState<LeaderboardPlayer[]>([]);
+  const [myPosition, setMyPosition] = useState<LeaderboardPlayer | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [totalPages, setTotalPages] = useState(1);
 
-    return players.sort((a, b) => {
-      if (sortFilter === 'rank') return a.rank - b.rank;
-      if (sortFilter === 'accuracy') return b.accuracy - a.accuracy;
-      if (sortFilter === 'games') return b.gamesPlayed - a.gamesPlayed;
-      return 0;
-    });
-  }, [searchQuery, categoryFilter, sortFilter]);
+  // Debounce search query
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setCurrentPage(1); // Reset to first page on search
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
-  const topThree = useMemo(() => {
-    return [
-      MOCK_LEADERBOARD_DATA.find((p) => p.rank === 1) || MOCK_LEADERBOARD_DATA[0],
-      MOCK_LEADERBOARD_DATA.find((p) => p.rank === 2) || MOCK_LEADERBOARD_DATA[1],
-      MOCK_LEADERBOARD_DATA.find((p) => p.rank === 3) || MOCK_LEADERBOARD_DATA[2],
-    ];
+  // Fetch initial data (top 3 and my position)
+  useEffect(() => {
+    const fetchInitial = async () => {
+      const [topRes, myPos] = await Promise.all([
+        LeaderboardAPI.getLeaderboard({ page: 1, limit: 3, sort: 'rank' }),
+        LeaderboardAPI.getMyPosition()
+      ]);
+      if (topRes && topRes.data) setTopThree(topRes.data);
+      if (myPos) setMyPosition(myPos);
+    };
+    fetchInitial();
   }, []);
 
-  const currentUserData = useMemo(() => {
-    return (
-      MOCK_LEADERBOARD_DATA.find((p) => p.isCurrentUser || p.nickname === user?.nickname) ||
-      MOCK_LEADERBOARD_DATA[5]
-    );
-  }, [user]);
+  // Fetch leaderboard data
+  useEffect(() => {
+    const fetchLeaderboard = async () => {
+      setLoading(true);
+      const res = await LeaderboardAPI.getLeaderboard({
+        page: currentPage,
+        limit: 10,
+        search: debouncedSearch,
+        sort: sortFilter,
+        category: categoryFilter !== 'all' ? categoryFilter : undefined
+      });
+      if (res && res.data) {
+        setPlayers(res.data);
+        setTotalPages(res.totalPages);
+      }
+      setLoading(false);
+    };
+    fetchLeaderboard();
+  }, [currentPage, debouncedSearch, sortFilter, categoryFilter]);
+
+  const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setCategoryFilter(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSortFilter(e.target.value);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="leaderboard-page-wrapper">
@@ -211,7 +116,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
           <select
             className="filter-select"
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={handleCategoryChange}
           >
             <option value="all">All Categories</option>
             <option value="technology">Technology</option>
@@ -225,7 +130,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
           <select
             className="filter-select"
             value={sortFilter}
-            onChange={(e) => setSortFilter(e.target.value)}
+            onChange={handleSortChange}
           >
             <option value="rank">Sort by: Rank</option>
             <option value="accuracy">Sort by: Accuracy</option>
@@ -234,37 +139,39 @@ export const GlobalLeaderboardPage: React.FC = () => {
         </section>
 
         {/* PODIUM (TOP 3) */}
-        <section className="podium">
-          {/* SECOND PLACE */}
-          <div className="podium-card second">
-            <div className="podium-rank">#2</div>
-            <img className="podium-avatar" src={topThree[1].avatarUrl} alt={topThree[1].nickname} />
-            <div className="podium-name">{topThree[1].nickname}</div>
-            <div className="podium-username">{topThree[1].username}</div>
-            <div className="podium-score">{topThree[1].score.toLocaleString()}</div>
-            <div className="podium-score-label">POINTS</div>
-          </div>
+        {topThree.length >= 3 && (
+          <section className="podium">
+            {/* SECOND PLACE */}
+            <div className="podium-card second">
+              <div className="podium-rank">#2</div>
+              <img className="podium-avatar" src={topThree[1].avatarUrl} alt={topThree[1].nickname} />
+              <div className="podium-name">{topThree[1].nickname}</div>
+              <div className="podium-username">{topThree[1].username}</div>
+              <div className="podium-score">{topThree[1].score.toLocaleString()}</div>
+              <div className="podium-score-label">POINTS</div>
+            </div>
 
-          {/* FIRST PLACE */}
-          <div className="podium-card first">
-            <div className="podium-rank">#1</div>
-            <img className="podium-avatar" src={topThree[0].avatarUrl} alt={topThree[0].nickname} />
-            <div className="podium-name">{topThree[0].nickname}</div>
-            <div className="podium-username">{topThree[0].username}</div>
-            <div className="podium-score">{topThree[0].score.toLocaleString()}</div>
-            <div className="podium-score-label">POINTS</div>
-          </div>
+            {/* FIRST PLACE */}
+            <div className="podium-card first">
+              <div className="podium-rank">#1</div>
+              <img className="podium-avatar" src={topThree[0].avatarUrl} alt={topThree[0].nickname} />
+              <div className="podium-name">{topThree[0].nickname}</div>
+              <div className="podium-username">{topThree[0].username}</div>
+              <div className="podium-score">{topThree[0].score.toLocaleString()}</div>
+              <div className="podium-score-label">POINTS</div>
+            </div>
 
-          {/* THIRD PLACE */}
-          <div className="podium-card third">
-            <div className="podium-rank">#3</div>
-            <img className="podium-avatar" src={topThree[2].avatarUrl} alt={topThree[2].nickname} />
-            <div className="podium-name">{topThree[2].nickname}</div>
-            <div className="podium-username">{topThree[2].username}</div>
-            <div className="podium-score">{topThree[2].score.toLocaleString()}</div>
-            <div className="podium-score-label">POINTS</div>
-          </div>
-        </section>
+            {/* THIRD PLACE */}
+            <div className="podium-card third">
+              <div className="podium-rank">#3</div>
+              <img className="podium-avatar" src={topThree[2].avatarUrl} alt={topThree[2].nickname} />
+              <div className="podium-name">{topThree[2].nickname}</div>
+              <div className="podium-username">{topThree[2].username}</div>
+              <div className="podium-score">{topThree[2].score.toLocaleString()}</div>
+              <div className="podium-score-label">POINTS</div>
+            </div>
+          </section>
+        )}
 
         {/* LEADERBOARD TABLE */}
         <section className="leaderboard-card">
@@ -277,85 +184,92 @@ export const GlobalLeaderboardPage: React.FC = () => {
           </div>
 
           <div className="leaderboard-rows">
-            {filteredPlayers.map((player) => (
-              <div
-                key={player.rank}
-                className={`leaderboard-row ${player.isCurrentUser ? 'current-user' : ''}`}
-              >
-                <div className="rank-cell">
-                  <span className="rank-number">#{player.rank}</span>
-                  {player.movementType === 'up' && (
-                    <span className="rank-movement up">↑ {player.movementValue || 1}</span>
-                  )}
-                  {player.movementType === 'down' && (
-                    <span className="rank-movement down">↓ {player.movementValue || 1}</span>
-                  )}
-                  {player.movementType === 'same' && (
-                    <span className="rank-movement same">•</span>
-                  )}
-                </div>
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.7 }}>Loading players...</div>
+            ) : players.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.7 }}>No players found.</div>
+            ) : (
+              players.map((player) => (
+                <div
+                  key={player.rank}
+                  className={`leaderboard-row ${player.isCurrentUser ? 'current-user' : ''}`}
+                >
+                  <div className="rank-cell">
+                    <span className="rank-number">#{player.rank}</span>
+                    {player.movementType === 'up' && (
+                      <span className="rank-movement up">↑ {player.movementValue || 1}</span>
+                    )}
+                    {player.movementType === 'down' && (
+                      <span className="rank-movement down">↓ {player.movementValue || 1}</span>
+                    )}
+                    {player.movementType === 'same' && (
+                      <span className="rank-movement same">•</span>
+                    )}
+                  </div>
 
-                <div className="player-cell">
-                  <img className="player-avatar" src={player.avatarUrl} alt={player.nickname} />
+                  <div className="player-cell">
+                    <img className="player-avatar" src={player.avatarUrl} alt={player.nickname} />
+                    <div>
+                      <div className="player-name">{player.nickname}</div>
+                      <div className="player-username">{player.username}</div>
+                    </div>
+                  </div>
+
                   <div>
-                    <div className="player-name">{player.nickname}</div>
-                    <div className="player-username">{player.username}</div>
+                    <div className="score-value">{player.score.toLocaleString()}</div>
+                    <div className="stat-label">points</div>
+                  </div>
+
+                  <div>
+                    <div className="stat-value">{player.accuracy}%</div>
+                    <div className="stat-label">accuracy</div>
+                  </div>
+
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="stat-value">{player.gamesPlayed}</div>
+                    <div className="stat-label">games</div>
                   </div>
                 </div>
-
-                <div>
-                  <div className="score-value">{player.score.toLocaleString()}</div>
-                  <div className="stat-label">points</div>
-                </div>
-
-                <div>
-                  <div className="stat-value">{player.accuracy}%</div>
-                  <div className="stat-label">accuracy</div>
-                </div>
-
-                <div style={{ textAlign: 'right' }}>
-                  <div className="stat-value">{player.gamesPlayed}</div>
-                  <div className="stat-label">games</div>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </section>
 
         {/* YOUR POSITION */}
-        <div className="your-position">
-          <div className="your-position-left">
-            <div>
-              <div className="your-position-title">Your Current Position</div>
-              <div className="your-position-description">
-                Top 2% worldwide • 3,180 points to reach Top 5
+        {myPosition && (
+          <div className="your-position">
+            <div className="your-position-left">
+              <div>
+                <div className="your-position-title">Your Current Position</div>
+                <div className="your-position-description">
+                  Keep playing to climb higher!
+                </div>
               </div>
             </div>
+            <div className="your-rank">Rank #{myPosition.rank > 0 ? myPosition.rank : '-'}</div>
           </div>
-          <div className="your-rank">Rank #{currentUserData.rank}</div>
-        </div>
+        )}
 
         {/* PAGINATION */}
-        <div className="pagination">
-          <button
-            className={`page-button ${currentPage === 1 ? 'active' : ''}`}
-            onClick={() => setCurrentPage(1)}
-          >
-            1
-          </button>
-          <button
-            className={`page-button ${currentPage === 2 ? 'active' : ''}`}
-            onClick={() => setCurrentPage(2)}
-          >
-            2
-          </button>
-          <button
-            className={`page-button ${currentPage === 3 ? 'active' : ''}`}
-            onClick={() => setCurrentPage(3)}
-          >
-            3
-          </button>
-        </div>
+        {!loading && totalPages > 1 && (
+          <div className="pagination">
+            {Array.from({ length: totalPages }, (_, i) => i + 1)
+              .filter(p => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+              .map((page, index, array) => (
+                <React.Fragment key={page}>
+                  {index > 0 && array[index - 1] !== page - 1 && (
+                    <span style={{ padding: '0 10px', color: 'rgba(255,255,255,0.5)' }}>...</span>
+                  )}
+                  <button
+                    className={`page-button ${currentPage === page ? 'active' : ''}`}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                </React.Fragment>
+              ))}
+          </div>
+        )}
       </main>
 
       <Footer />

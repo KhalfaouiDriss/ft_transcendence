@@ -110,3 +110,19 @@ export interface PersonalStats {
   rankGained?: number;
   pointsGained: number;
 }
+
+export interface LeaderboardPlayer {
+  rank: number;
+  nickname: string;
+  username: string;
+  avatarUrl: string;
+  score: number;
+  accuracy: number;
+  gamesPlayed: number;
+  movementType: 'up' | 'down' | 'same';
+  movementValue?: number;
+  category: string;
+  timeframe: 'all-time' | 'monthly' | 'weekly' | 'daily';
+  isCurrentUser?: boolean;
+}
+  
