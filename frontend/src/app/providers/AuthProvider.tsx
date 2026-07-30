@@ -20,6 +20,7 @@ interface AuthContextType {
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;
   updateUser: (data: Partial<User>) => void;
   verifyOTP: (email: string, otp: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   loginWith42: () => void;
 }
@@ -149,6 +150,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const resendVerification = async (email: string) => {
+    try {
+      setIsLoading(true);
+      await ApiClient.post("/auth/resend-verification", { email });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const logout = async () => {
     try {
       setIsLoading(true);
@@ -179,8 +189,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         signup,
         updateUser,
-        logout,
         verifyOTP,
+        resendVerification,
+        logout,
         loginWith42,
       }}
     >
