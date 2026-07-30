@@ -42,31 +42,47 @@ export class WebSocketServiceFacade {
     }
   }
 
+  private activeRoomSubCleanup: (() => void) | null = null;
+
   /**
    * Subscribe to STOMP room topics and bridge incoming messages to local event listeners
    */
-  subscribeToRoom(roomCode: string, token: string) {
-    this.stomp.connect(token, () => {
-      this.stomp.subscribeToRoom(roomCode, {
-        onStateUpdate: (event: RoomStateEvent) => {
-          this.emit('room:state', event);
-          if (event.type === 'PLAYER_JOINED') this.emit('room:player_joined', event.payload);
-          if (event.type === 'PLAYER_LEFT') this.emit('room:player_left', event.payload);
-          if (event.type === 'PLAYER_READY') this.emit('room:player_ready', event.payload);
-          if (event.type === 'GAME_STARTED') this.emit('room:started', event.payload);
-          if (event.type === 'ROOM_DISBANDED') this.emit('room:disbanded', event.payload);
-        },
-        onQuestion: (questionEvent: QuestionBroadcastEvent) => {
-          this.emit('game:question', questionEvent);
-        },
-        onScores: (scoreEvent: ScoreboardBroadcastEvent) => {
-          this.emit('game:scores', scoreEvent);
-        },
-        onError: (err: string) => {
-          this.emit('room:error', err);
-        },
-      });
+  subscribeToRoom(roomCode: string, token: string): () => void {
+    if (this.activeRoomSubCleanup) {
+      this.activeRoomSubCleanup();
+      this.activeRoomSubCleanup = null;
+    }
+
+    this.stomp.connect(token);
+
+    const unsub = this.stomp.subscribeToRoom(roomCode, {
+      onStateUpdate: (event: RoomStateEvent) => {
+        this.emit('room:state', event);
+        if (event.type === 'PLAYER_JOINED') this.emit('room:player_joined', event.payload);
+        if (event.type === 'PLAYER_LEFT') this.emit('room:player_left', event.payload);
+        if (event.type === 'PLAYER_READY') this.emit('room:player_ready', event.payload);
+        if (event.type === 'GAME_STARTED') this.emit('room:started', event.payload);
+        if (event.type === 'ROOM_DISBANDED') this.emit('room:disbanded', event.payload);
+      },
+      onQuestion: (questionEvent: QuestionBroadcastEvent) => {
+        this.emit('game:question', questionEvent);
+      },
+      onScores: (scoreEvent: ScoreboardBroadcastEvent) => {
+        this.emit('game:scores', scoreEvent);
+      },
+      onError: (err: string) => {
+        this.emit('room:error', err);
+      },
     });
+
+    this.activeRoomSubCleanup = unsub;
+
+    return () => {
+      unsub();
+      if (this.activeRoomSubCleanup === unsub) {
+        this.activeRoomSubCleanup = null;
+      }
+    };
   }
 
   connect(url?: string) {

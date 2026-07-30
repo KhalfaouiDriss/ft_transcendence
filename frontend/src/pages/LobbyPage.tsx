@@ -64,16 +64,44 @@ export const LobbyPage: React.FC = () => {
     if (!roomCode) return;
 
     const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
-    wsService.subscribeToRoom(roomCode, token);
+    const unsubRoom = wsService.subscribeToRoom(roomCode, token);
 
-    const unsubscribeJoin = wsService.on('room:player_joined', (newPlayer: Player) => {
-      setPlayers((prev) => [...prev, newPlayer]);
-      showToast(`${newPlayer.nickname} joined the lobby!`, 'info');
+    const unsubscribeJoin = wsService.on('room:player_joined', (data: any) => {
+      const pId = data?.id || data?.userId;
+      if (!pId) return;
+
+      const nickname = data.nickname || data.userNickname || 'Player';
+
+      setPlayers((prev) => {
+        const exists = prev.some((p) => String(p.id).toLowerCase() === String(pId).toLowerCase());
+        if (exists) return prev;
+
+        showToast(`${nickname} joined the lobby!`, 'info');
+        const newPlayer: Player = {
+          id: pId,
+          nickname,
+          avatarUrl: data.avatarUrl || '',
+          score: data.score || 0,
+          isReady: Boolean(data.isReady ?? false),
+          isHost: Boolean(data.isHost ?? false),
+        };
+        return [...prev, newPlayer];
+      });
     });
 
-    const unsubscribeLeave = wsService.on('room:player_left', ({ playerId, nickname }) => {
-      setPlayers((prev) => prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase()));
-      showToast(`${nickname || 'A player'} left the room`, 'info');
+    const unsubscribeLeave = wsService.on('room:player_left', (data: any) => {
+      const playerId = data?.id || data?.userId || data?.playerId;
+      if (!playerId) return;
+
+      const nickname = data?.nickname || data?.userNickname || 'A player';
+
+      setPlayers((prev) => {
+        const exists = prev.some((p) => String(p.id).toLowerCase() === String(playerId).toLowerCase());
+        if (!exists) return prev;
+
+        showToast(`${nickname} left the room`, 'info');
+        return prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase());
+      });
     });
 
     const unsubscribeReady = wsService.on('room:player_ready', (updatedData: any) => {
@@ -108,11 +136,18 @@ export const LobbyPage: React.FC = () => {
       navigate(`/game/${activeCode}`, { state: { room, players } });
     });
 
+    const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
+      showToast('The room has been canceled by the host.', 'warning');
+      navigate('/home');
+    });
+
     return () => {
+      if (typeof unsubRoom === 'function') unsubRoom();
       unsubscribeJoin();
       unsubscribeLeave();
       unsubscribeReady();
       unsubscribeStart();
+      unsubscribeDisbanded();
     };
   }, [room?.code, roomId, navigate, showToast]);
 

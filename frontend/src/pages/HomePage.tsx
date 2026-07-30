@@ -18,6 +18,7 @@ import joinRoomBgImg from '@/assets/join_room_bg.png';
 import quickPlayBgImg from '@/assets/quick_play_bg.png';
 import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
 import { RoomService } from '@/services/room.service';
+import { stompService } from '@/services/stomp.service';
 import './HomePage.css';
 
 export const HomePage: React.FC = () => {
@@ -31,7 +32,22 @@ export const HomePage: React.FC = () => {
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
 
   React.useEffect(() => {
-    RoomService.getPublicRooms(0, 50).then(setRooms).catch(console.error);
+    const fetchRooms = () => {
+      RoomService.getPublicRooms(0, 50).then(setRooms).catch(console.error);
+    };
+    fetchRooms();
+
+    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
+    if (token) {
+      stompService.connect(token);
+    }
+    const unsubscribe = stompService.subscribeToPublicRooms(() => {
+      fetchRooms();
+    });
+
+    return () => {
+      unsubscribe();
+    };
   }, []);
 
   const handleCreateRoom = async (roomData: Partial<QuizRoom>) => {

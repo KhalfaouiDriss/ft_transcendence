@@ -108,76 +108,127 @@ export class QuizStompService {
   }
 
   subscribeToRoom(roomCode: string, callbacks: RoomSubscriptions): () => void {
-    if (!this.client || !this.isConnected) {
-      console.warn('Cannot subscribe to room topics: STOMP client is not connected');
-      return () => {};
-    }
+    let subscriptions: StompSubscription[] = [];
+    let unsubscribed = false;
 
-    const subscriptions: StompSubscription[] = [];
+    const doSubscribe = () => {
+      if (unsubscribed || !this.client || !this.isConnected) return;
 
-    // State Topic
-    if (callbacks.onStateUpdate) {
-      const sub = this.client.subscribe(`/topic/room/${roomCode}/state`, (msg) => {
-        try {
-          const data: RoomStateEvent = JSON.parse(msg.body);
-          callbacks.onStateUpdate!(data);
-        } catch (e) {
-          console.error('Error parsing state update:', e);
-        }
-      });
-      subscriptions.push(sub);
-    }
-
-    // Question Topic
-    if (callbacks.onQuestion) {
-      const sub = this.client.subscribe(`/topic/room/${roomCode}/question`, (msg) => {
-        try {
-          const data: QuestionBroadcastEvent = JSON.parse(msg.body);
-          callbacks.onQuestion!(data);
-        } catch (e) {
-          console.error('Error parsing question event:', e);
-        }
-      });
-      subscriptions.push(sub);
-    }
-
-    // Scores Topic
-    if (callbacks.onScores) {
-      const sub = this.client.subscribe(`/topic/room/${roomCode}/scores`, (msg) => {
-        try {
-          const data: ScoreboardBroadcastEvent = JSON.parse(msg.body);
-          callbacks.onScores!(data);
-        } catch (e) {
-          console.error('Error parsing scores event:', e);
-        }
-      });
-      subscriptions.push(sub);
-    }
-
-    // User Direct Answer Receipt Queue
-    if (callbacks.onAnswerReceipt) {
-      const sub = this.client.subscribe(`/user/queue/answer-receipt`, (msg) => {
-        try {
-          const data: AnswerReceiptEvent = JSON.parse(msg.body);
-          callbacks.onAnswerReceipt!(data);
-        } catch (e) {
-          console.error('Error parsing answer receipt:', e);
-        }
-      });
-      subscriptions.push(sub);
-    }
-
-    // User Direct Errors Queue
-    if (callbacks.onError) {
-      const sub = this.client.subscribe(`/user/queue/errors`, (msg) => {
-        callbacks.onError!(msg.body);
-      });
-      subscriptions.push(sub);
-    }
-
-    // Return cleanup function to unsubscribe from all topics
-    return () => {
+      // Clean existing subscriptions if any
       subscriptions.forEach((sub) => sub.unsubscribe());
+      subscriptions = [];
+
+      // State Topic
+      if (callbacks.onStateUpdate) {
+        subscriptions.push(
+          this.client.subscribe(`/topic/room/${roomCode}/state`, (msg) => {
+            try {
+              const data: RoomStateEvent = JSON.parse(msg.body);
+              callbacks.onStateUpdate!(data);
+            } catch (e) {
+              console.error('Error parsing state update:', e);
+            }
+          })
+        );
+      }
+
+      // Question Topic
+      if (callbacks.onQuestion) {
+        subscriptions.push(
+          this.client.subscribe(`/topic/room/${roomCode}/question`, (msg) => {
+            try {
+              const data: QuestionBroadcastEvent = JSON.parse(msg.body);
+              callbacks.onQuestion!(data);
+            } catch (e) {
+              console.error('Error parsing question event:', e);
+            }
+          })
+        );
+      }
+
+      // Scores Topic
+      if (callbacks.onScores) {
+        subscriptions.push(
+          this.client.subscribe(`/topic/room/${roomCode}/scores`, (msg) => {
+            try {
+              const data: ScoreboardBroadcastEvent = JSON.parse(msg.body);
+              callbacks.onScores!(data);
+            } catch (e) {
+              console.error('Error parsing scores event:', e);
+            }
+          })
+        );
+      }
+
+      // User Direct Answer Receipt Queue
+      if (callbacks.onAnswerReceipt) {
+        subscriptions.push(
+          this.client.subscribe(`/user/queue/answer-receipt`, (msg) => {
+            try {
+              const data: AnswerReceiptEvent = JSON.parse(msg.body);
+              callbacks.onAnswerReceipt!(data);
+            } catch (e) {
+              console.error('Error parsing answer receipt:', e);
+            }
+          })
+        );
+      }
+
+      // User Direct Errors Queue
+      if (callbacks.onError) {
+        subscriptions.push(
+          this.client.subscribe(`/user/queue/errors`, (msg) => {
+            callbacks.onError!(msg.body);
+          })
+        );
+      }
+    };
+
+    if (this.isConnected) {
+      doSubscribe();
+    } else {
+      this.onConnectCallbacks.push(doSubscribe);
+    }
+
+    return () => {
+      unsubscribed = true;
+      subscriptions.forEach((sub) => sub.unsubscribe());
+      subscriptions = [];
+      const idx = this.onConnectCallbacks.indexOf(doSubscribe);
+      if (idx !== -1) {
+        this.onConnectCallbacks.splice(idx, 1);
+      }
+    };
+  }
+
+  subscribeToPublicRooms(onUpdate: () => void): () => void {
+    let sub: StompSubscription | null = null;
+    let unsubscribed = false;
+
+    const doSubscribe = () => {
+      if (unsubscribed || !this.client || !this.isConnected) return;
+      if (sub) sub.unsubscribe();
+      sub = this.client.subscribe('/topic/public-rooms/update', () => {
+        onUpdate();
+      });
+    };
+
+    if (this.isConnected) {
+      doSubscribe();
+    } else {
+      this.onConnectCallbacks.push(doSubscribe);
+    }
+
+    return () => {
+      unsubscribed = true;
+      if (sub) {
+        sub.unsubscribe();
+        sub = null;
+      }
+      const idx = this.onConnectCallbacks.indexOf(doSubscribe);
+      if (idx !== -1) {
+        this.onConnectCallbacks.splice(idx, 1);
+      }
     };
   }
 

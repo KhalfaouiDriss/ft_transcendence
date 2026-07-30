@@ -4,12 +4,12 @@ import axios from "axios";
  * Enforces authoritative backend communication contract
  */
 
-// const BASE_URL = 'http://localhost:8080/api/v1';
+const BASE_URL = 'http://localhost:8080/api/v1';
 // const BASE_URL = 'http://10.122.80.186:8080/api/v1';
 
 
 const api = axios.create({
-  baseURL: `${process.env.BASE_URL}`,
+  baseURL: BASE_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
