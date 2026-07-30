@@ -1,9 +1,5 @@
-"""Validated quiz output."""
-
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel
 from models.question import Question
 
-
 class QuizResponse(BaseModel):
-    questions: list[Question] = Field(min_length=4, max_length=10)
+    questions: list[Question]
