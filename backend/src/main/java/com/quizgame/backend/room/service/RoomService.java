@@ -60,9 +60,11 @@ public class RoomService {
 		String roomName = request.getName() != null && !request.getName().isBlank() ? request.getName() : "Quiz Room";
 		Boolean isPrivate = Boolean.TRUE.equals(request.getIsPrivate());
 		Boolean isPublic = !isPrivate;
-		String code = (request.getCode() != null && !request.getCode().isBlank()) ? request.getCode() : roomCodeGenerator.generateUniqueCode(roomRepository);
+		String code = (request.getCode() != null && !request.getCode().isBlank()) ? request.getCode()
+				: roomCodeGenerator.generateUniqueCode(roomRepository);
 		int questionCount = request.getQuestionCount() != null ? request.getQuestionCount() : 5;
-		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories() : new ArrayList<>();
+		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories()
+				: new ArrayList<>();
 
 		Room room = Room.builder()
 				.name(roomName)
@@ -160,6 +162,11 @@ public class RoomService {
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
 
+		if (room.getHost().getId().equals(userId)) {
+			log.debug("Host {} attempted to toggle ready in room {} — host is always ready", userId, room.getCode());
+			return toDto(room);
+		}
+
 		RoomParticipant participant = room.getParticipants().stream()
 				.filter(p -> p.getUser().getId().equals(userId))
 				.findFirst()
@@ -178,6 +185,8 @@ public class RoomService {
 
 		if (!room.getHost().getId().equals(userId))
 			throw new IllegalStateException("Only the host can start the game");
+		if (room.getStatus() == RoomStatus.IN_PROGRESS)
+			return toDto(room);
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
 		if (room.getParticipants().size() < room.getMinPlayers())
@@ -214,10 +223,13 @@ public class RoomService {
 	}
 
 	private RoomDto toDto(Room room) {
-		boolean isPrivate = room.getIsPrivate() != null ? room.getIsPrivate() : (room.getIsPublic() != null ? !room.getIsPublic() : false);
-		String cat = room.getCategory() != null ? room.getCategory() : (room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : null);
+		boolean isPrivate = room.getIsPrivate() != null ? room.getIsPrivate()
+				: (room.getIsPublic() != null ? !room.getIsPublic() : false);
+		String cat = room.getCategory() != null ? room.getCategory()
+				: (room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : null);
 		int playersCount = room.getParticipants() != null ? room.getParticipants().size() : 0;
-		int maxPlayers = room.getMaxPlayers() != null ? room.getMaxPlayers() : (room.getMinPlayers() != null ? room.getMinPlayers() : 10);
+		int maxPlayers = room.getMaxPlayers() != null ? room.getMaxPlayers()
+				: (room.getMinPlayers() != null ? room.getMinPlayers() : 10);
 		int qCount = room.getQuestionCount() != null ? room.getQuestionCount() : 5;
 
 		UUID hostId = (room.getHost() != null) ? room.getHost().getId() : null;
@@ -243,7 +255,8 @@ public class RoomService {
 	}
 
 	private RoomParticipantDto toParticipantDto(RoomParticipant participant, UUID hostId) {
-		boolean isHost = hostId != null && participant.getUser() != null && hostId.equals(participant.getUser().getId());
+		boolean isHost = hostId != null && participant.getUser() != null
+				&& hostId.equals(participant.getUser().getId());
 		return RoomParticipantDto.builder()
 				.id(participant.getUser() != null ? participant.getUser().getId() : null)
 				.nickname(participant.getUser() != null ? participant.getUser().getNickname() : null)

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +21,7 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
 	@Query("SELECT COUNT(rp) > 0 FROM RoomParticipant rp WHERE rp.user.id = :userId AND rp.room.status IN (:statuses)")
 	boolean isUserInActiveRoom(@Param("userId") UUID userId, @Param("statuses") RoomStatus... statuses);
+
+	@Query("SELECT r FROM Room r JOIN r.participants rp WHERE rp.user.id = :userId AND r.status IN (:statuses)")
+	Optional<Room> findActiveRoomByUserId(@Param("userId") UUID userId, @Param("statuses") Collection<RoomStatus> statuses);
 }

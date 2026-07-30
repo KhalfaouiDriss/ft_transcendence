@@ -1,0 +1,328 @@
+package com.quizgame.backend.game.service;
+
+import com.quizgame.backend.game.dto.AnswerSubmissionRequest;
+import com.quizgame.backend.game.dto.AnswerSubmissionResponse;
+import com.quizgame.backend.game.dto.GamePlayerScoreDto;
+import com.quizgame.backend.game.dto.GameStateDto;
+import com.quizgame.backend.game.entity.Game;
+import com.quizgame.backend.game.entity.GameQuestion;
+import com.quizgame.backend.game.entity.GameStatus;
+import com.quizgame.backend.game.repository.GameQuestionRepository;
+import com.quizgame.backend.game.repository.GameRepository;
+import com.quizgame.backend.question.dto.QuestionDto;
+import com.quizgame.backend.question.entity.Answer;
+import com.quizgame.backend.room.dto.RoomDto;
+import com.quizgame.backend.room.service.RoomService;
+import com.quizgame.backend.websocket.dto.GameEventType;
+import com.quizgame.backend.websocket.dto.QuestionBroadcastDto;
+import com.quizgame.backend.websocket.dto.ScoreboardBroadcastDto;
+import com.quizgame.backend.websocket.publisher.GameEventPublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
+
+/**
+ * Real-time game orchestrator.
+ * Manages server-authoritative question countdown timers, question transitions,
+ * score updates, and broadcasts STOMP events via GameEventPublisher.
+ *
+ * IMPORTANT: All scheduler callbacks (scheduleQuestion, handleQuestionTimeout,
+ * advanceQuestionOrScore, finishGame) run on the gameScheduler thread pool,
+ * which is OUTSIDE the web request thread. They must be @Transactional so that
+ * a Hibernate session exists when accessing lazy-loaded entity associations.
+ * Additionally, repository queries use JOIN FETCH to eagerly load the full
+ * Question -> Answers graph to avoid LazyInitializationException.
+ */
+@Service
+public class GameOrchestrator {
+
+	private static final Logger log = LoggerFactory.getLogger(GameOrchestrator.class);
+
+	private final GameService gameService;
+	private final RoomService roomService;
+	private final GameRepository gameRepository;
+	private final GameQuestionRepository gameQuestionRepository;
+	private final GameEventPublisher eventPublisher;
+	private final ThreadPoolTaskScheduler gameScheduler;
+
+	/**
+	 * Self-injected proxy to allow @Transactional to work on internal method calls.
+	 */
+	private final GameOrchestrator self;
+
+	private final Map<String, ActiveGameSession> activeSessions = new ConcurrentHashMap<>();
+
+	public GameOrchestrator(GameService gameService,
+			RoomService roomService,
+			GameRepository gameRepository,
+			GameQuestionRepository gameQuestionRepository,
+			GameEventPublisher eventPublisher,
+			ThreadPoolTaskScheduler gameScheduler,
+			@org.springframework.context.annotation.Lazy GameOrchestrator self) {
+		this.gameService = gameService;
+		this.roomService = roomService;
+		this.gameRepository = gameRepository;
+		this.gameQuestionRepository = gameQuestionRepository;
+		this.eventPublisher = eventPublisher;
+		this.gameScheduler = gameScheduler;
+		// Lazy self-reference to ensure @Transactional proxy is used for scheduler
+		// callbacks
+		this.self = self;
+	}
+
+	public synchronized void startGame(String roomCode, UUID hostId) {
+		log.info("Orchestrating game start for room {} requested by host {}", roomCode, hostId);
+		RoomDto roomDto = roomService.startRoom(roomCode, hostId);
+
+		Game game = gameRepository.findByRoomCode(roomCode)
+				.orElseThrow(() -> new IllegalStateException("Game entity missing for started room: " + roomCode));
+
+		List<GameQuestion> questions = gameQuestionRepository.findByGameIdWithQuestionsAndAnswers(game.getId());
+		int totalQuestions = questions.size();
+
+		ActiveGameSession session = new ActiveGameSession(roomCode, game.getId(), totalQuestions);
+		activeSessions.put(roomCode, session);
+
+		// Broadcast GAME_STARTED event to room state topic
+		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_STARTED, roomDto);
+
+		// Schedule first question after a brief 2-second countdown
+		gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0), Instant.now().plusSeconds(2));
+	}
+
+	/**
+	 * Loads the question for the given index and broadcasts it to all subscribers.
+	 * Runs on the scheduler thread pool — @Transactional ensures a Hibernate
+	 * session exists.
+	 */
+	@Transactional(readOnly = true)
+	public void scheduleQuestion(String roomCode, int questionIndex) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		if (session == null) {
+			log.warn("Cannot schedule question for inactive game session in room {}", roomCode);
+			return;
+		}
+
+		synchronized (session) {
+			if (questionIndex >= session.getTotalQuestions()) {
+				self.finishGame(roomCode);
+				return;
+			}
+
+			session.setCurrentQuestionIndex(questionIndex);
+			session.getSubmittedUserIds().clear();
+
+			List<GameQuestion> questions = gameQuestionRepository
+					.findByGameIdWithQuestionsAndAnswers(session.getGameId());
+			if (questionIndex >= questions.size()) {
+				self.finishGame(roomCode);
+				return;
+			}
+
+			GameQuestion gq = questions.get(questionIndex);
+			int timeLimit = gq.getTimeLimitSecs();
+
+			QuestionDto questionDto = toQuestionDto(gq);
+
+			QuestionBroadcastDto broadcastDto = QuestionBroadcastDto.builder()
+					.questionIndex(questionIndex)
+					.totalQuestions(session.getTotalQuestions())
+					.question(questionDto)
+					.timeRemainingSeconds(timeLimit)
+					.build();
+
+			eventPublisher.publishQuestion(roomCode, broadcastDto);
+			log.info("Published question {}/{} for room {}", questionIndex + 1, session.getTotalQuestions(), roomCode);
+
+			// Schedule server-authoritative question timeout
+			ScheduledFuture<?> timerTask = gameScheduler.schedule(
+					() -> self.handleQuestionTimeout(roomCode, questionIndex),
+					Instant.now().plusSeconds(timeLimit));
+			session.setScheduledTimer(timerTask);
+		}
+	}
+
+	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, UUID answerId) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		AnswerSubmissionRequest request = new AnswerSubmissionRequest();
+		request.setAnswerId(answerId);
+
+		AnswerSubmissionResponse response = gameService.submitAnswer(roomCode, userId, request);
+
+		if (session != null) {
+			synchronized (session) {
+				session.getSubmittedUserIds().add(userId);
+				RoomDto roomDetails = roomService.getRoomDetails(roomCode);
+
+				int expectedParticipants = roomDetails.getCurrentPlayersCount();
+				if (session.getSubmittedUserIds().size() >= expectedParticipants) {
+					log.info("All {} participants submitted answers for question {} in room {}. Advancing early.",
+							expectedParticipants, session.getCurrentQuestionIndex(), roomCode);
+					session.cancelTimer();
+					gameScheduler.schedule(
+							() -> self.advanceQuestionOrScore(roomCode, session.getCurrentQuestionIndex()),
+							Instant.now().plusMillis(500));
+				}
+			}
+		}
+
+		return response;
+	}
+
+	/**
+	 * Runs on the scheduler thread pool — @Transactional ensures a Hibernate
+	 * session exists.
+	 */
+	@Transactional(readOnly = true)
+	public void handleQuestionTimeout(String roomCode, int questionIndex) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		if (session == null)
+			return;
+
+		synchronized (session) {
+			if (session.getCurrentQuestionIndex() == questionIndex) {
+				log.info("Question {} timed out for room {}", questionIndex, roomCode);
+				self.advanceQuestionOrScore(roomCode, questionIndex);
+			}
+		}
+	}
+
+	/**
+	 * Publishes score updates and schedules the next question or game finish.
+	 * Runs on the scheduler thread pool — @Transactional ensures a Hibernate
+	 * session exists.
+	 */
+	@Transactional(readOnly = true)
+	public void advanceQuestionOrScore(String roomCode, int questionIndex) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		if (session == null)
+			return;
+
+		synchronized (session) {
+			session.cancelTimer();
+
+			List<GameQuestion> questions = gameQuestionRepository
+					.findByGameIdWithQuestionsAndAnswers(session.getGameId());
+			if (questionIndex >= questions.size()) {
+				self.finishGame(roomCode);
+				return;
+			}
+
+			GameQuestion currentGq = questions.get(questionIndex);
+			Answer correctAnswer = currentGq.getQuestion().getAnswers().stream()
+					.filter(a -> Boolean.TRUE.equals(a.getIsCorrect()))
+					.findFirst()
+					.orElse(null);
+
+			RoomDto roomDto = roomService.getRoomDetails(roomCode);
+			UUID sampleUserId = roomDto.getHostId();
+
+			GameStateDto gameState = gameService.getGameState(roomCode, sampleUserId);
+			List<GamePlayerScoreDto> scores = gameState.getPlayerScores();
+
+			boolean isFinalQuestion = (questionIndex + 1 >= session.getTotalQuestions());
+
+			ScoreboardBroadcastDto scoreboardDto = ScoreboardBroadcastDto.builder()
+					.questionIndex(questionIndex)
+					.correctAnswerId(correctAnswer != null ? correctAnswer.getId() : null)
+					.correctAnswerContent(correctAnswer != null ? correctAnswer.getContent() : null)
+					.playerScores(scores)
+					.isFinal(isFinalQuestion)
+					.build();
+
+			eventPublisher.publishScores(roomCode, scoreboardDto);
+
+			if (isFinalQuestion) {
+				gameScheduler.schedule(() -> self.finishGame(roomCode), Instant.now().plusSeconds(3));
+			} else {
+				// 4-second pause between questions for scoreboard review
+				gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, questionIndex + 1),
+						Instant.now().plusSeconds(4));
+			}
+		}
+	}
+
+	@Transactional
+	public void finishGame(String roomCode) {
+		ActiveGameSession session = activeSessions.remove(roomCode);
+		if (session != null)
+			session.cancelTimer();
+
+		RoomDto roomDto = roomService.getRoomDetails(roomCode);
+		log.info("Game finished for room {}", roomCode);
+
+		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_FINISHED, roomDto);
+	}
+
+	private QuestionDto toQuestionDto(GameQuestion gq) {
+		List<com.quizgame.backend.question.dto.AnswerOptionDto> answerOptions = gq.getQuestion().getAnswers().stream()
+				.map(a -> com.quizgame.backend.question.dto.AnswerOptionDto.builder()
+						.id(a.getId())
+						.content(a.getContent())
+						.build())
+				.toList();
+
+		return QuestionDto.builder()
+				.id(gq.getQuestion().getId())
+				.content(gq.getQuestion().getContent())
+				.answers(answerOptions)
+				.build();
+	}
+
+	private static class ActiveGameSession {
+		private final String roomCode;
+		private final UUID gameId;
+		private final int totalQuestions;
+		private int currentQuestionIndex = 0;
+		private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
+		private ScheduledFuture<?> scheduledTimer;
+
+		public ActiveGameSession(String roomCode, UUID gameId, int totalQuestions) {
+			this.roomCode = roomCode;
+			this.gameId = gameId;
+			this.totalQuestions = totalQuestions;
+		}
+
+		public String getRoomCode() {
+			return roomCode;
+		}
+
+		public UUID getGameId() {
+			return gameId;
+		}
+
+		public int getTotalQuestions() {
+			return totalQuestions;
+		}
+
+		public int getCurrentQuestionIndex() {
+			return currentQuestionIndex;
+		}
+
+		public void setCurrentQuestionIndex(int currentQuestionIndex) {
+			this.currentQuestionIndex = currentQuestionIndex;
+		}
+
+		public Set<UUID> getSubmittedUserIds() {
+			return submittedUserIds;
+		}
+
+		public void setScheduledTimer(ScheduledFuture<?> scheduledTimer) {
+			cancelTimer();
+			this.scheduledTimer = scheduledTimer;
+		}
+
+		public void cancelTimer() {
+			if (scheduledTimer != null && !scheduledTimer.isDone()) {
+				scheduledTimer.cancel(false);
+			}
+		}
+	}
+}

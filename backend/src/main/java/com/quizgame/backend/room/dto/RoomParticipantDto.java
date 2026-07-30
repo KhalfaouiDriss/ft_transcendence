@@ -26,4 +26,14 @@ public class RoomParticipantDto {
 
 	@JsonProperty("isHost")
 	private boolean isHost;
+
+	@JsonProperty("isReady")
+	public boolean getIsReady() {
+		return isReady;
+	}
+
+	@JsonProperty("isReady")
+	public void setIsReady(boolean isReady) {
+		this.isReady = isReady;
+	}
 }
