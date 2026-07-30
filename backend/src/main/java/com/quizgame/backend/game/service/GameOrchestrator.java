@@ -254,10 +254,10 @@ public class GameOrchestrator {
 		ActiveGameSession session = activeSessions.remove(roomCode);
 		if (session != null)
 			session.cancelTimer();
+		gameService.finishGameByRoomCode(roomCode);
 
 		RoomDto roomDto = roomService.getRoomDetails(roomCode);
 		log.info("Game finished for room {}", roomCode);
-
 		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_FINISHED, roomDto);
 	}
 

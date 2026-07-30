@@ -13,6 +13,10 @@ import com.quizgame.backend.room.entity.RoomStatus;
 import com.quizgame.backend.room.repository.RoomRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
+import com.quizgame.backend.websocket.publisher.GameEventPublisher;
+import com.quizgame.backend.websocket.dto.GameEventType;
+import com.quizgame.backend.user.entity.User;
+import com.quizgame.backend.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -35,24 +39,27 @@ public class RoomService {
 	private final CategoryRepository categoryRepository;
 	private final RoomCodeGenerator roomCodeGenerator;
 	private final com.quizgame.backend.game.service.GameService gameService;
+	private final GameEventPublisher eventPublisher;
 
 	public RoomService(RoomRepository roomRepository,
 			UserRepository userRepository,
 			CategoryRepository categoryRepository,
 			RoomCodeGenerator roomCodeGenerator,
-			com.quizgame.backend.game.service.GameService gameService) {
+			com.quizgame.backend.game.service.GameService gameService,
+			GameEventPublisher eventPublisher) {
 		this.roomRepository = roomRepository;
 		this.userRepository = userRepository;
 		this.categoryRepository = categoryRepository;
 		this.roomCodeGenerator = roomCodeGenerator;
 		this.gameService = gameService;
+		this.eventPublisher = eventPublisher;
 	}
 
 	@Transactional
 	public RoomDto createRoom(UUID hostId, CreateRoomRequest request) {
 		User host = findUser(hostId);
-		if (roomRepository.isUserInActiveRoom(hostId, RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
-			throw new IllegalStateException("You are already in an active room or game");
+		leaveOrDisbandActiveRooms(hostId);
+
 		int maxPlayers = request.getMaxPlayers() != null ? request.getMaxPlayers() : 10;
 		if (maxPlayers < 3)
 			throw new IllegalArgumentException("Rooms require min_players >= 3");
@@ -89,6 +96,8 @@ public class RoomService {
 		room = roomRepository.save(room);
 		log.info("Created room {} with code {} for name '{}' by host {}", room.getId(), room.getCode(),
 				roomName, hostId);
+		if (Boolean.TRUE.equals(room.getIsPublic()))
+			eventPublisher.publishPublicRoomsUpdate();
 		return toDto(room);
 	}
 
@@ -109,14 +118,14 @@ public class RoomService {
 	public RoomDto joinRoom(String code, UUID userId) {
 		User user = findUser(userId);
 
-		if (roomRepository.isUserInActiveRoom(userId, RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
-			throw new IllegalStateException("You are already in an active room or game");
 		Room room = roomRepository.findByCode(code)
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
 		if (room.getParticipants().stream().anyMatch(p -> p.getUser().getId().equals(userId)))
 			return toDto(room);
+
+		leaveOrDisbandActiveRooms(userId);
 
 		RoomParticipant participant = RoomParticipant.builder()
 				.room(room)
@@ -126,7 +135,13 @@ public class RoomService {
 		room.getParticipants().add(participant);
 		room = roomRepository.save(room);
 		log.info("User {} joined room {}", userId, room.getCode());
-		return toDto(room);
+
+		RoomDto roomDto = toDto(room);
+		RoomParticipantDto participantDto = toParticipantDto(participant, room.getHost().getId());
+		eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_JOINED, participantDto);
+		if (Boolean.TRUE.equals(room.getIsPublic()))
+			eventPublisher.publishPublicRoomsUpdate();
+		return roomDto;
 	}
 
 	@Transactional
@@ -142,17 +157,17 @@ public class RoomService {
 		if (room.getHost().getId().equals(userId)) {
 			log.info("Host {} left room {}. Disbanding room.", userId, room.getCode());
 			room.setStatus(RoomStatus.DISBANDED);
+			eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
 		} else {
 			room.getParticipants().remove(participant);
 			log.info("User {} left room {}", userId, room.getCode());
 
-			if (room.getStatus() == RoomStatus.WAITING && room.getParticipants().size() < room.getMinPlayers()) {
-				log.info("Player count dropped below minimum ({}) in room {}. Disbanding.", room.getMinPlayers(),
-						room.getCode());
-				room.setStatus(RoomStatus.DISBANDED);
-			}
+			RoomParticipantDto participantDto = toParticipantDto(participant, room.getHost().getId());
+			eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_LEFT, participantDto);
 		}
 		roomRepository.save(room);
+		if (Boolean.TRUE.equals(room.getIsPublic()))
+			eventPublisher.publishPublicRoomsUpdate();
 	}
 
 	@Transactional
@@ -161,7 +176,6 @@ public class RoomService {
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
-
 		if (room.getHost().getId().equals(userId)) {
 			log.debug("Host {} attempted to toggle ready in room {} — host is always ready", userId, room.getCode());
 			return toDto(room);
@@ -200,6 +214,10 @@ public class RoomService {
 		room = roomRepository.save(room);
 		gameService.createGameForRoom(room);
 		log.info("Room {} started by host {}", room.getCode(), userId);
+
+		eventPublisher.publishRoomState(room.getCode(), GameEventType.GAME_STARTED, null);
+		if (Boolean.TRUE.equals(room.getIsPublic()))
+			eventPublisher.publishPublicRoomsUpdate();
 		return toDto(room);
 	}
 
@@ -214,7 +232,11 @@ public class RoomService {
 			throw new IllegalStateException("Room cannot be disbanded from status " + room.getStatus());
 		room.setStatus(RoomStatus.DISBANDED);
 		roomRepository.save(room);
-		log.info("Room {} manually disbanded by host {}", room.getCode(), userId);
+		log.info("Room {} disbanded by host {}", code, userId);
+
+		eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+		if (Boolean.TRUE.equals(room.getIsPublic()))
+			eventPublisher.publishPublicRoomsUpdate();
 	}
 
 	private User findUser(UUID userId) {
@@ -266,5 +288,28 @@ public class RoomService {
 				.score(0)
 				.isHost(isHost)
 				.build();
+	}
+
+	private void leaveOrDisbandActiveRooms(UUID userId) {
+		List<Room> activeRooms = roomRepository.findAllActiveRoomsByUserId(
+				userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS));
+
+		for (Room room : activeRooms) {
+			if (room.getHost() != null && room.getHost().getId().equals(userId)) {
+				log.info("Auto-disbanding active room {} for host {}", room.getCode(), userId);
+				room.setStatus(RoomStatus.DISBANDED);
+				roomRepository.save(room);
+				eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+			} else {
+				log.info("Auto-removing user {} from active room {}", userId, room.getCode());
+				if (room.getParticipants() != null)
+					room.getParticipants().removeIf(p -> p.getUser() != null && p.getUser().getId().equals(userId));
+				roomRepository.save(room);
+				RoomParticipantDto pDto = RoomParticipantDto.builder().id(userId).build();
+				eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_LEFT, pDto);
+			}
+			if (Boolean.TRUE.equals(room.getIsPublic()))
+				eventPublisher.publishPublicRoomsUpdate();
+		}
 	}
 }

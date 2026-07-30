@@ -46,6 +46,12 @@ public class GameEventPublisher {
 		messagingTemplate.convertAndSend(destination, scoreDto);
 	}
 
+	public void publishPublicRoomsUpdate() {
+		String destination = "/topic/public-rooms/update";
+		log.debug("Publishing public rooms update trigger to {}", destination);
+		messagingTemplate.convertAndSend(destination, "UPDATE");
+	}
+
 	public void sendUserError(String usernameOrUserId, String errorMessage) {
 		String destination = "/queue/errors";
 		log.warn("Sending direct STOMP error to user {}: {}", usernameOrUserId, errorMessage);
