@@ -99,7 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: any) {
       throw new Error(
         error.response?.data?.error?.message ??
-          "Unable to login."
+        "Unable to login."
       );
     } finally {
       setIsLoading(false);
@@ -143,7 +143,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: any) {
       throw new Error(
         error.response?.data?.error?.message ??
-          "Invalid verification code."
+        "Invalid verification code."
       );
     } finally {
       setIsLoading(false);

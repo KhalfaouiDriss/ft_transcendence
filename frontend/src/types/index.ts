@@ -13,6 +13,22 @@ export interface User {
   achievements?: Achievement[];
 }
 
+export interface AuthContextType {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  isInitializing: boolean;
+  notifications: string[];
+  addNotification: (msg: string) => void;
+  clearNotifications: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  signup: (data: Partial<User> & { password?: string }) => Promise<void>;
+  updateUser: (data: Partial<User>) => void;
+  verifyOTP: (email: string, otp: string) => Promise<void>;
+  logout: () => Promise<void>;
+  loginWith42: () => void;
+}
+
 export interface Achievement {
   id: string;
   name: string;
