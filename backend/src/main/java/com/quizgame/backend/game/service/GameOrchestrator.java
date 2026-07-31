@@ -89,11 +89,7 @@ public class GameOrchestrator {
 
 		ActiveGameSession session = new ActiveGameSession(roomCode, game.getId(), totalQuestions);
 		activeSessions.put(roomCode, session);
-
-		// Broadcast GAME_STARTED event to room state topic
 		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_STARTED, roomDto);
-
-		// Schedule first question after a brief 2-second countdown
 		gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0), Instant.now().plusSeconds(2));
 	}
 
@@ -115,22 +111,17 @@ public class GameOrchestrator {
 				self.finishGame(roomCode);
 				return;
 			}
-
 			session.setCurrentQuestionIndex(questionIndex);
 			session.getSubmittedUserIds().clear();
-
 			List<GameQuestion> questions = gameQuestionRepository
 					.findByGameIdWithQuestionsAndAnswers(session.getGameId());
 			if (questionIndex >= questions.size()) {
 				self.finishGame(roomCode);
 				return;
 			}
-
 			GameQuestion gq = questions.get(questionIndex);
 			int timeLimit = gq.getTimeLimitSecs();
-
 			QuestionDto questionDto = toQuestionDto(gq);
-
 			QuestionBroadcastDto broadcastDto = QuestionBroadcastDto.builder()
 					.questionIndex(questionIndex)
 					.totalQuestions(session.getTotalQuestions())
@@ -141,7 +132,6 @@ public class GameOrchestrator {
 			eventPublisher.publishQuestion(roomCode, broadcastDto);
 			log.info("Published question {}/{} for room {}", questionIndex + 1, session.getTotalQuestions(), roomCode);
 
-			// Schedule server-authoritative question timeout
 			ScheduledFuture<?> timerTask = gameScheduler.schedule(
 					() -> self.handleQuestionTimeout(roomCode, questionIndex),
 					Instant.now().plusSeconds(timeLimit));
@@ -220,15 +210,11 @@ public class GameOrchestrator {
 					.filter(a -> Boolean.TRUE.equals(a.getIsCorrect()))
 					.findFirst()
 					.orElse(null);
-
 			RoomDto roomDto = roomService.getRoomDetails(roomCode);
 			UUID sampleUserId = roomDto.getHostId();
-
 			GameStateDto gameState = gameService.getGameState(roomCode, sampleUserId);
 			List<GamePlayerScoreDto> scores = gameState.getPlayerScores();
-
 			boolean isFinalQuestion = (questionIndex + 1 >= session.getTotalQuestions());
-
 			ScoreboardBroadcastDto scoreboardDto = ScoreboardBroadcastDto.builder()
 					.questionIndex(questionIndex)
 					.correctAnswerId(correctAnswer != null ? correctAnswer.getId() : null)
@@ -242,7 +228,6 @@ public class GameOrchestrator {
 			if (isFinalQuestion) {
 				gameScheduler.schedule(() -> self.finishGame(roomCode), Instant.now().plusSeconds(3));
 			} else {
-				// 4-second pause between questions for scoreboard review
 				gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, questionIndex + 1),
 						Instant.now().plusSeconds(4));
 			}
@@ -259,6 +244,7 @@ public class GameOrchestrator {
 		RoomDto roomDto = roomService.getRoomDetails(roomCode);
 		log.info("Game finished for room {}", roomCode);
 		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_FINISHED, roomDto);
+		eventPublisher.publishPublicRoomsUpdate();
 	}
 
 	private QuestionDto toQuestionDto(GameQuestion gq) {
@@ -268,7 +254,6 @@ public class GameOrchestrator {
 						.content(a.getContent())
 						.build())
 				.toList();
-
 		return QuestionDto.builder()
 				.id(gq.getQuestion().getId())
 				.content(gq.getQuestion().getContent())

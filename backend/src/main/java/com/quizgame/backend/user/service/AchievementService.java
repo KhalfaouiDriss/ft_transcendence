@@ -49,9 +49,9 @@ public class AchievementService {
 		checkAndUnlock(userId, "1", totalWins >= 1, unlockedMap);
 		checkAndUnlock(userId, "3", totalWins >= 3, unlockedMap);
 		checkAndUnlock(userId, "4", totalRooms >= 5, unlockedMap);
-		checkAndUnlock(userId, "5", globalRank <= 3, unlockedMap);
-		checkAndUnlock(userId, "6", globalRank <= 2, unlockedMap);
-		checkAndUnlock(userId, "7", globalRank == 1, unlockedMap);
+		checkAndUnlock(userId, "5", totalRooms >= 1 && globalRank <= 3, unlockedMap);
+		checkAndUnlock(userId, "6", totalRooms >= 1 && globalRank <= 2, unlockedMap);
+		checkAndUnlock(userId, "7", totalRooms >= 1 && globalRank == 1, unlockedMap);
 
 		List<AchievementDto> definitions = getStandardAchievementDefinitions();
 		return definitions.stream().map(def -> {
@@ -85,17 +85,17 @@ public class AchievementService {
 
 	private List<AchievementDto> getStandardAchievementDefinitions() {
 		return List.of(
-				AchievementDto.builder().id("1").name("First Blood").description("Win your first game").icon("🩸")
+				AchievementDto.builder().id("1").name("First Blood").description("Win your first game").icon("")
 						.build(),
 				AchievementDto.builder().id("3").name("Sharpshooter").description("Achieve 90%+ accuracy in 3 games")
-						.icon("🎯").build(),
+						.icon("").build(),
 				AchievementDto.builder().id("4").name("Speed Demon").description("Answer 5 questions under 3 seconds")
-						.icon("⚡").build(),
+						.icon("").build(),
 				AchievementDto.builder().id("5").name("Bronze Contender")
-						.description("Reach 3rd place in Global Leaderboard").icon("🥉").build(),
+						.description("Reach 3rd place in Global Leaderboard").icon("").build(),
 				AchievementDto.builder().id("6").name("Silver Prodigy")
-						.description("Reach 2nd place in Global Leaderboard").icon("🥈").build(),
+						.description("Reach 2nd place in Global Leaderboard").icon("").build(),
 				AchievementDto.builder().id("7").name("Global Champion")
-						.description("Reach 1st place in Global Leaderboard").icon("🏆").build());
+						.description("Reach 1st place in Global Leaderboard").icon("").build());
 	}
 }
