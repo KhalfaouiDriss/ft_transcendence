@@ -107,11 +107,8 @@ public class GameService {
 		Room room = game.getRoom();
 		boolean isParticipant = room.getParticipants().stream()
 				.anyMatch(p -> p.getUser().getId().equals(userId));
-		if (!isParticipant) {
+		if (!isParticipant)
 			throw new IllegalStateException("User is not a participant in this room");
-		}
-
-		checkAndAutoAdvanceOrFinish(game);
 
 		List<GameQuestion> questions = gameQuestionRepository.findByGameIdOrderByOrderIndexAsc(game.getId());
 		int totalQuestions = questions.size();
@@ -148,34 +145,37 @@ public class GameService {
 
 	@Transactional
 	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, AnswerSubmissionRequest request) {
+		return submitAnswer(roomCode, userId, request, null);
+	}
+
+	@Transactional
+	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, AnswerSubmissionRequest request,
+			Integer questionIndexOverride) {
 		Game game = gameRepository.findByRoomCode(roomCode)
 				.orElseThrow(() -> new ResourceNotFoundException("Game not found for room code: " + roomCode));
 
-		if (game.getStatus() != GameStatus.IN_PROGRESS) {
+		if (game.getStatus() != GameStatus.IN_PROGRESS)
 			throw new IllegalStateException("Game is not in progress");
-		}
 
 		Room room = game.getRoom();
 		boolean isParticipant = room.getParticipants().stream()
 				.anyMatch(p -> p.getUser().getId().equals(userId));
-		if (!isParticipant) {
+		if (!isParticipant)
 			throw new IllegalStateException("User is not a participant in this room");
-		}
 
 		List<GameQuestion> questions = gameQuestionRepository.findByGameIdOrderByOrderIndexAsc(game.getId());
-		int currentQuestionIndex = calculateCurrentQuestionIndex(game, questions);
+		int currentQuestionIndex = (questionIndexOverride != null) ? questionIndexOverride
+				: calculateCurrentQuestionIndex(game, questions);
 
-		if (currentQuestionIndex >= questions.size()) {
+		if (currentQuestionIndex >= questions.size())
 			throw new IllegalStateException("All questions have already ended for this game");
-		}
 
 		GameQuestion currentGq = questions.get(currentQuestionIndex);
 
 		Optional<GameAnswer> existingAnswer = gameAnswerRepository.findByGameQuestionIdAndUserId(currentGq.getId(),
 				userId);
-		if (existingAnswer.isPresent()) {
+		if (existingAnswer.isPresent())
 			throw new IllegalStateException("You have already submitted an answer for this question");
-		}
 
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -217,9 +217,6 @@ public class GameService {
 				.findFirst()
 				.orElse(null);
 
-		// Check if game finish condition met
-		checkAndAutoAdvanceOrFinish(game);
-
 		int userTotalScore = calculateUserTotalScore(game.getId(), userId);
 
 		return AnswerSubmissionResponse.builder()
@@ -230,30 +227,6 @@ public class GameService {
 				.userTotalScore(userTotalScore)
 				.isGameFinished(game.getStatus() == GameStatus.FINISHED)
 				.build();
-	}
-
-	private void checkAndAutoAdvanceOrFinish(Game game) {
-		if (game.getStatus() == GameStatus.FINISHED) {
-			return;
-		}
-
-		List<GameQuestion> questions = gameQuestionRepository.findByGameIdOrderByOrderIndexAsc(game.getId());
-		List<RoomParticipant> participants = game.getRoom().getParticipants();
-		int totalQuestions = questions.size();
-		int timeLimitPerQuestion = questions.isEmpty() ? 30 : questions.get(0).getTimeLimitSecs();
-
-		long secondsElapsed = Duration.between(game.getStartedAt(), LocalDateTime.now()).getSeconds();
-		long totalGameTimeAllowed = (long) totalQuestions * timeLimitPerQuestion;
-
-		boolean timeExpired = secondsElapsed >= totalGameTimeAllowed;
-
-		// Check if all players answered all questions
-		List<GameAnswer> allAnswers = gameAnswerRepository.findByGameId(game.getId());
-		boolean allPlayersAnsweredAll = (allAnswers.size() >= totalQuestions * participants.size());
-
-		if (timeExpired || allPlayersAnsweredAll) {
-			finishGame(game);
-		}
 	}
 
 	@Transactional
@@ -288,11 +261,16 @@ public class GameService {
 		if (game.getStatus() == GameStatus.FINISHED)
 			return questions.size();
 
-		long secondsElapsed = Duration.between(game.getStartedAt(), LocalDateTime.now()).getSeconds();
-		int timeLimitSecs = questions.get(0).getTimeLimitSecs();
-		int index = (int) (secondsElapsed / timeLimitSecs);
-
-		return Math.min(index, questions.size());
+		for (int i = 0; i < questions.size(); i++) {
+			GameQuestion gq = questions.get(i);
+			int answeredCount = gameAnswerRepository.findByGameQuestionId(gq.getId()).size();
+			int totalParticipants = (game.getRoom() != null && game.getRoom().getParticipants() != null)
+					? game.getRoom().getParticipants().size()
+					: 1;
+			if (answeredCount < totalParticipants)
+				return i;
+		}
+		return Math.max(0, questions.size() - 1);
 	}
 
 	private Integer calculateTimeRemaining(Game game, GameQuestion gq, int questionIndex) {

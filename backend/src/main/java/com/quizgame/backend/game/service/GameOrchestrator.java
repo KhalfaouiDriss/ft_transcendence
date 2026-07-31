@@ -90,7 +90,8 @@ public class GameOrchestrator {
 		ActiveGameSession session = new ActiveGameSession(roomCode, game.getId(), totalQuestions);
 		activeSessions.put(roomCode, session);
 		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_STARTED, roomDto);
-		gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0), Instant.now().plusSeconds(2));
+		ScheduledFuture<?> startTimer = gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0), Instant.now().plusSeconds(4));
+		session.setScheduledTimer(startTimer);
 	}
 
 	/**
@@ -113,6 +114,7 @@ public class GameOrchestrator {
 			}
 			session.setCurrentQuestionIndex(questionIndex);
 			session.getSubmittedUserIds().clear();
+			session.setQuestionActive(true);
 			List<GameQuestion> questions = gameQuestionRepository
 					.findByGameIdWithQuestionsAndAnswers(session.getGameId());
 			if (questionIndex >= questions.size()) {
@@ -144,21 +146,26 @@ public class GameOrchestrator {
 		AnswerSubmissionRequest request = new AnswerSubmissionRequest();
 		request.setAnswerId(answerId);
 
-		AnswerSubmissionResponse response = gameService.submitAnswer(roomCode, userId, request);
+		int activeIndex = session != null ? session.getCurrentQuestionIndex() : 0;
+		AnswerSubmissionResponse response = gameService.submitAnswer(roomCode, userId, request, activeIndex);
 
 		if (session != null) {
 			synchronized (session) {
-				session.getSubmittedUserIds().add(userId);
-				RoomDto roomDetails = roomService.getRoomDetails(roomCode);
+				if (session.isQuestionActive()) {
+					session.getSubmittedUserIds().add(userId);
+					RoomDto roomDetails = roomService.getRoomDetails(roomCode);
 
-				int expectedParticipants = roomDetails.getCurrentPlayersCount();
-				if (session.getSubmittedUserIds().size() >= expectedParticipants) {
-					log.info("All {} participants submitted answers for question {} in room {}. Advancing early.",
-							expectedParticipants, session.getCurrentQuestionIndex(), roomCode);
-					session.cancelTimer();
-					gameScheduler.schedule(
-							() -> self.advanceQuestionOrScore(roomCode, session.getCurrentQuestionIndex()),
-							Instant.now().plusMillis(500));
+					int expectedParticipants = Math.max(1, roomDetails.getCurrentPlayersCount());
+					if (session.getSubmittedUserIds().size() >= expectedParticipants) {
+						log.info("All {} participants submitted answers for question {} in room {}. Advancing early.",
+								expectedParticipants, session.getCurrentQuestionIndex(), roomCode);
+						session.setQuestionActive(false);
+						session.cancelTimer();
+						int currentIndex = session.getCurrentQuestionIndex();
+						gameScheduler.schedule(
+								() -> self.advanceQuestionOrScore(roomCode, currentIndex),
+								Instant.now().plusMillis(500));
+					}
 				}
 			}
 		}
@@ -177,8 +184,9 @@ public class GameOrchestrator {
 			return;
 
 		synchronized (session) {
-			if (session.getCurrentQuestionIndex() == questionIndex) {
+			if (session.isQuestionActive() && session.getCurrentQuestionIndex() == questionIndex) {
 				log.info("Question {} timed out for room {}", questionIndex, roomCode);
+				session.setQuestionActive(false);
 				self.advanceQuestionOrScore(roomCode, questionIndex);
 			}
 		}
@@ -196,6 +204,7 @@ public class GameOrchestrator {
 			return;
 
 		synchronized (session) {
+			session.setQuestionActive(false);
 			session.cancelTimer();
 
 			List<GameQuestion> questions = gameQuestionRepository
@@ -266,6 +275,7 @@ public class GameOrchestrator {
 		private final UUID gameId;
 		private final int totalQuestions;
 		private int currentQuestionIndex = 0;
+		private boolean questionActive = false;
 		private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
 		private ScheduledFuture<?> scheduledTimer;
 
@@ -293,6 +303,14 @@ public class GameOrchestrator {
 
 		public void setCurrentQuestionIndex(int currentQuestionIndex) {
 			this.currentQuestionIndex = currentQuestionIndex;
+		}
+
+		public boolean isQuestionActive() {
+			return questionActive;
+		}
+
+		public void setQuestionActive(boolean questionActive) {
+			this.questionActive = questionActive;
 		}
 
 		public Set<UUID> getSubmittedUserIds() {
