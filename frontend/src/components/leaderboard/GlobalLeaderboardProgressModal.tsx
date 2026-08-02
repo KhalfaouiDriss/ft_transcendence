@@ -30,7 +30,7 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
       <div className="rank-progress-modal-body">
         <div className="rank-badge-banner">
           <Badge variant="yellow" size="md">
-            🏆 +{stats.rankGained || 6} Ranks Elevated!
+            +{stats.rankGained || 6} Ranks Elevated!
           </Badge>
         </div>
 
@@ -40,7 +40,7 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
             <strong>#{stats.previousRank}</strong>
           </div>
 
-          <div className="rank-arrow">➜</div>
+          <div className="rank-arrow">→</div>
 
           <div className="rank-box new-rank">
             <span>NEW RANK</span>
