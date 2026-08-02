@@ -17,6 +17,7 @@ import accuracyImg from '@/assets/accuracy.png';
 import speedImg from '@/assets/speed.png';
 import './ProfilePage.css';
 import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
+import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
 
 interface ProfilePageProps {
   initialTab?: 'analytics' | 'settings';
@@ -24,7 +25,7 @@ interface ProfilePageProps {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytics' }) => {
   const { username } = useParams<{ username: string }>();
-  const { user, updateUser, logout } = useAuth();
+  const { user, updateUser, logout, enable2FA, disable2FA } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -40,6 +41,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [isLoginNotifyActive, setIsLoginNotifyActive] = useState(true);
   const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.is2faEnabled ?? false);
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
+  const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
   const [selectedGame, setSelectedGame] = useState<MatchHistory | null>(null);
 
   // Real Backend Data States
@@ -145,21 +147,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     }
   };
 
-  const handleToggle2FA = () => {
+  const handleToggle2FA = async () => {
     if (!isTwoFactorActive) {
       setIs2FAModalOpen(true);
     } else {
-      // In the future: API call to disable 2FA
-      setIsTwoFactorActive(false);
-      showToast('Two-Factor Authentication disabled.', 'success');
+      setIsDisable2FAModalOpen(true);
     }
   };
 
-  const handleVerify2FA = (code: string) => {
-    // Mock backend integration
-    setIsTwoFactorActive(true);
-    setIs2FAModalOpen(false);
-    showToast('Two-Factor Authentication enabled successfully!', 'success');
+  const handleConfirmDisable2FA = async (code: string) => {
+    try {
+      await disable2FA(code); 
+      setIsTwoFactorActive(false);
+      setIsDisable2FAModalOpen(false);
+      showToast('Two-Factor Authentication disabled.', 'success');
+    } catch (e: any) {
+      showToast(e.message || 'Failed to disable 2FA. Incorrect code.', 'error');
+    }
+  };
+
+  const handleVerify2FA = async (code: string) => {
+    try {
+      await enable2FA(code);
+      setIsTwoFactorActive(true);
+      setIs2FAModalOpen(false);
+      showToast('Two-Factor Authentication enabled successfully!', 'success');
+    } catch (e: any) {
+      showToast(e.message || 'Failed to verify code', 'error');
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -665,6 +680,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         isOpen={is2FAModalOpen}
         onClose={() => setIs2FAModalOpen(false)}
         onVerify={handleVerify2FA}
+      />
+
+      <DisableTwoFactorModal
+        isOpen={isDisable2FAModalOpen}
+        onClose={() => setIsDisable2FAModalOpen(false)}
+        onConfirm={handleConfirmDisable2FA}
       />
     </div>
   );

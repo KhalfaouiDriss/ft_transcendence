@@ -16,7 +16,11 @@ interface AuthContextType {
   notifications: string[];
   addNotification: (msg: string) => void;
   clearNotifications: () => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<{ requires2fa: boolean; preAuthToken?: string }>;
+  verify2FALogin: (preAuthToken: string, code: string) => Promise<void>;
+  generate2FASecret: () => Promise<{ qrCodeUri: string; secret: string }>;
+  enable2FA: (code: string) => Promise<void>;
+  disable2FA: (code: string) => Promise<void>;
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;
   updateUser: (data: Partial<User>) => void;
   verifyOTP: (email: string, otp: string) => Promise<void>;
@@ -79,11 +83,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setIsLoading(true);
 
-      // Backend sets HttpOnly cookie
-      await ApiClient.post("/auth/login", {
+      // Backend returns either success (sets cookie) or requires2fa
+      const res = await ApiClient.post<any>("/auth/login", {
         email,
         password,
       });
+
+      if (res.data?.requires2fa) {
+        return { requires2fa: true, preAuthToken: res.data.preAuthToken };
+      }
 
       // Fetch authenticated user
       const me = await ApiClient.get<any>("/users/me");
@@ -91,14 +99,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Artificial delay for a smooth UI loading transition
       await new Promise((resolve) => setTimeout(resolve, 800));
 
-      // Map the backend data and inject temporary mock values for missing fields
+      // Map the backend data
       const userData = me.data;
       setUser({
         ...userData,
         score: userData.score,
         globalRank: userData.globalRank,
-        isTwoFactorEnabled: userData.is2faEnabled ?? false,
+        is2faEnabled: userData.is2faEnabled ?? false,
       });
+
+      return { requires2fa: false };
     } catch (error: any) {
       throw new Error(
         error.response?.data?.error?.message ??
@@ -117,6 +127,55 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await new Promise((resolve) => setTimeout(resolve, 800));
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const verify2FALogin = async (preAuthToken: string, code: string) => {
+    try {
+      setIsLoading(true);
+      await ApiClient.post("/auth/login/verify", { preAuthToken, code: parseInt(code) });
+      
+      const me = await ApiClient.get<any>("/users/me");
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      
+      const userData = me.data;
+      setUser({
+        ...userData,
+        score: userData.score,
+        globalRank: userData.globalRank,
+        is2faEnabled: true,
+      });
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error?.message ?? "Invalid 2FA code.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const generate2FASecret = async () => {
+    try {
+      const res = await ApiClient.post<any>("/auth/2fa/setup");
+      return res.data; // Expects { secret, qrCodeUri }
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error?.message ?? "Failed to generate 2FA secret.");
+    }
+  };
+
+  const enable2FA = async (code: string) => {
+    try {
+      await ApiClient.post("/auth/2fa/verify", { code: parseInt(code) });
+      setUser(prev => prev ? { ...prev, is2faEnabled: true } : null);
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error?.message ?? "Failed to enable 2FA.");
+    }
+  };
+
+  const disable2FA = async (code: string) => {
+    try {
+      await ApiClient.post("/auth/2fa/disable", { code: parseInt(code) });
+      setUser(prev => prev ? { ...prev, is2faEnabled: false } : null);
+    } catch (error: any) {
+      throw new Error(error.response?.data?.error?.message ?? "Failed to disable 2FA.");
     }
   };
 
@@ -195,6 +254,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addNotification,
         clearNotifications,
         login,
+        verify2FALogin,
+        generate2FASecret,
+        enable2FA,
+        disable2FA,
         signup,
         updateUser,
         verifyOTP,
