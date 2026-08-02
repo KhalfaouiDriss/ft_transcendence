@@ -88,6 +88,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Fetch authenticated user
       const me = await ApiClient.get<any>("/users/me");
 
+      // Artificial delay for a smooth UI loading transition
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
       // Map the backend data and inject temporary mock values for missing fields
       const userData = me.data;
       setUser({
@@ -111,12 +114,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
 
       await ApiClient.post("/auth/register", data);
+      await new Promise((resolve) => setTimeout(resolve, 800));
     } finally {
       setIsLoading(false);
     }
   };
 
   const loginWith42 = async () => {
+    setIsLoading(true);
+    await new Promise((resolve) => setTimeout(resolve, 800));
     window.location.href = 'http://localhost:8080/api/v1/auth/oauth/forty-two';
   };
 
@@ -131,6 +137,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       // Fetch authenticated user
       const me = await ApiClient.get<any>("/users/me");
+
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
       // Map the backend data and inject temporary mock values for missing fields
       const userData = me.data;
