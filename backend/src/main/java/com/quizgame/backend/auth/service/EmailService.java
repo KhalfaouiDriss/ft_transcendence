@@ -98,4 +98,38 @@ public class EmailService {
 				"""
 				.formatted(firstName, code);
 	}
+
+	@Async
+	public void sendPasswordChangedAlertEmail(String to, String firstName) {
+		String subject = "Quiz Game — Password Changed Alert";
+		String body = buildPasswordChangedAlertHtml(firstName);
+
+		try {
+			MimeMessage message = mailSender.createMimeMessage();
+			MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+			helper.setFrom(fromAddress);
+			helper.setTo(to);
+			helper.setSubject(subject);
+			helper.setText(body, true);
+			mailSender.send(message);
+			log.info("Password changed alert email sent to {}", to);
+		} catch (MessagingException e) {
+			log.error("Failed to send password changed alert email to {}: {}", to, e.getMessage());
+		}
+	}
+
+	private String buildPasswordChangedAlertHtml(String firstName) {
+		String name = (firstName != null && !firstName.isBlank()) ? firstName : "Player";
+		return """
+				<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #f8f9fa; border-radius: 12px;">
+				    <h2 style="color: #1a1a2e; margin-bottom: 8px;">Password Changed 🔐</h2>
+				    <p style="color: #4a4a68; font-size: 15px;">Hi %s,</p>
+				    <p style="color: #4a4a68; font-size: 15px;">Your account password for Quiz Game was recently changed.</p>
+				    <p style="color: #e74c3c; font-size: 13px;">If you did not make this change, please reset your password immediately or contact support.</p>
+				    <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 24px 0;" />
+				    <p style="color: #aaa; font-size: 12px; text-align: center;">Quiz Game Security Team</p>
+				</div>
+				"""
+				.formatted(name);
+	}
 }

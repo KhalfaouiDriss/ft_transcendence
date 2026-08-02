@@ -68,6 +68,23 @@ public class UserController {
 		return ResponseEntity.ok(ApiResponse.success(profile));
 	}
 
+	@Operation(summary = "Change current user password", description = "Updates user password after verifying current password.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Password changed successfully"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid password input or mismatch", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@PutMapping("/me/password")
+	public ResponseEntity<ApiResponse<String>> changePassword(
+			@AuthenticationPrincipal UserDetails userDetails,
+			@Valid @RequestBody com.quizgame.backend.user.dto.ChangePasswordRequest request) {
+
+		UUID userId = UUID.fromString(userDetails.getUsername());
+		userService.changePassword(userId, request);
+		return ResponseEntity.ok(ApiResponse.success("Password has been changed successfully."));
+	}
+
+
 	@Operation(summary = "Delete current user account", description = "Soft-deletes the account. The user row is never removed from the database.")
 	@ApiResponses({
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account deleted"),

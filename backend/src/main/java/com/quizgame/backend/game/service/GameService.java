@@ -105,10 +105,12 @@ public class GameService {
 				.orElseThrow(() -> new ResourceNotFoundException("Game not found for room code: " + roomCode));
 
 		Room room = game.getRoom();
-		boolean isParticipant = room.getParticipants().stream()
-				.anyMatch(p -> p.getUser().getId().equals(userId));
-		if (!isParticipant)
-			throw new IllegalStateException("User is not a participant in this room");
+		if (userId != null) {
+			boolean isParticipant = room.getParticipants().stream()
+					.anyMatch(p -> p.getUser() != null && p.getUser().getId().equals(userId));
+			if (!isParticipant)
+				throw new IllegalStateException("User is not a participant in this room");
+		}
 
 		List<GameQuestion> questions = gameQuestionRepository.findByGameIdOrderByOrderIndexAsc(game.getId());
 		int totalQuestions = questions.size();

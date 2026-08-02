@@ -63,6 +63,13 @@ public class GlobalExceptionHandler {
 				.body(ApiResponse.error("INVALID_STATE", ex.getMessage()));
 	}
 
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<ApiResponse<Void>> handleIllegalArgument(IllegalArgumentException ex) {
+		return ResponseEntity.badRequest()
+				.body(ApiResponse.error("BAD_REQUEST", ex.getMessage()));
+	}
+
+
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex) {
 		String message = "Method " + ex.getMethod() + " not supported. Use: " +

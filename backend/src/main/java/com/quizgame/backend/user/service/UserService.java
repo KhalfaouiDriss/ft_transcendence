@@ -1,7 +1,10 @@
 package com.quizgame.backend.user.service;
 
+import com.quizgame.backend.auth.repository.RefreshTokenRepository;
+import com.quizgame.backend.auth.service.EmailService;
 import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
+import com.quizgame.backend.user.dto.ChangePasswordRequest;
 import com.quizgame.backend.user.dto.UpdateProfileRequest;
 import com.quizgame.backend.user.dto.UserProfileDto;
 import com.quizgame.backend.leaderboard.entity.PlayerStats;
@@ -10,6 +13,7 @@ import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +26,20 @@ public class UserService {
 
 	private final UserRepository userRepository;
 	private final PlayerStatsRepository playerStatsRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final EmailService emailService;
+	private final RefreshTokenRepository refreshTokenRepository;
 
-	public UserService(UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
+	public UserService(UserRepository userRepository,
+			PlayerStatsRepository playerStatsRepository,
+			PasswordEncoder passwordEncoder,
+			EmailService emailService,
+			RefreshTokenRepository refreshTokenRepository) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
+		this.refreshTokenRepository = refreshTokenRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -53,6 +67,24 @@ public class UserService {
 		user = userRepository.save(user);
 		log.info("Profile updated for user {}", user.getId());
 		return toDto(user);
+	}
+
+	@Transactional
+	public void changePassword(UUID userId, ChangePasswordRequest request) {
+		User user = findUser(userId);
+
+		if (user.getPasswordHash() == null)
+			throw new IllegalArgumentException("OAuth accounts (42 Intra) do not have a local password to change.");
+		if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash()))
+			throw new IllegalArgumentException("Current password is incorrect.");
+		if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash()) ||
+				request.getCurrentPassword().equals(request.getNewPassword()))
+			throw new IllegalArgumentException("New password cannot be the same as current password.");
+		user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+		userRepository.saveAndFlush(user);
+		refreshTokenRepository.deleteByUserId(userId);
+		log.info("Password changed and active sessions invalidated for user {}", userId);
+		emailService.sendPasswordChangedAlertEmail(user.getEmail(), user.getFirstName());
 	}
 
 	@Transactional
