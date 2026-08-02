@@ -42,7 +42,7 @@ export class ApiClient {
   }
 
   static put<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, { method: 'PUT', body: JSON.stringify(data), });
+    return this.request<T>(endpoint, { method: 'PUT', data });
   }
 
   static delete<T>(endpoint: string): Promise<T> {

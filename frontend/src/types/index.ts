@@ -125,4 +125,60 @@ export interface LeaderboardPlayer {
   timeframe: 'all-time' | 'monthly' | 'weekly' | 'daily';
   isCurrentUser?: boolean;
 }
+
+export interface PlayerCategoryStats {
+  category: string;
+  totalScore: number;
+  totalGames: number;
+  winRate?: number;
+  accuracy?: number;
+}
+
+export interface RankHistoryEntry {
+  date: string;
+  rank: number;
+}
+
+export interface ScoreHistoryEntry {
+  date: string;
+  score: number;
+}
+
+export interface PlayerStats {
+  userId: string;
+  nickname: string;
+  avatarUrl: string;
+  totalScore: number;
+  totalWins: number;
+  totalRooms: number;
+  globalRank: number;
+  winRate: number;
+  averageSpeed: number;
+  accuracy: number;
+  bestStreak: number;
+  rankHistory?: RankHistoryEntry[];
+  scoreHistory?: ScoreHistoryEntry[];
+  categoryStats?: PlayerCategoryStats[];
+}
+
+export interface MatchOpponent {
+  name: string;
+  avatar: string;
+  rank: number;
+  score: number;
+}
+
+export interface MatchHistory {
+  id: string;
+  name: string;
+  date: string;
+  userRank: number;
+  opponents: MatchOpponent[];
+}
+
+export interface UpdateProfileRequest {
+  nickname?: string;
+  email?: string;
+  avatarUrl?: string;
+}
   
