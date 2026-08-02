@@ -181,4 +181,8 @@ export interface UpdateProfileRequest {
   email?: string;
   avatarUrl?: string;
 }
-  
+
+export interface ChangePasswordRequest {
+  currentPassword?: string;
+  newPassword?: string;
+}

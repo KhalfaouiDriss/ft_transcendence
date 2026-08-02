@@ -1,5 +1,5 @@
 import { ApiClient } from './api';
-import { User, PlayerStats, MatchHistory, Achievement, UpdateProfileRequest } from '@/types';
+import { User, PlayerStats, MatchHistory, Achievement, UpdateProfileRequest, ChangePasswordRequest } from '@/types';
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -18,6 +18,11 @@ export const UserService = {
 
   async updateMe(data: UpdateProfileRequest): Promise<User> {
     const res = await ApiClient.put<ApiResponse<User>>('/users/me', data);
+    return res.data;
+  },
+
+  async changePassword(data: ChangePasswordRequest): Promise<string> {
+    const res = await ApiClient.put<ApiResponse<string>>('/users/me/password', data);
     return res.data;
   },
 
