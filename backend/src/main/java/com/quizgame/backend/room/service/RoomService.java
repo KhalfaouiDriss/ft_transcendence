@@ -61,8 +61,8 @@ public class RoomService {
 		leaveOrDisbandActiveRooms(hostId);
 
 		int maxPlayers = request.getMaxPlayers() != null ? request.getMaxPlayers() : 10;
-		if (maxPlayers < 3)
-			throw new IllegalArgumentException("Rooms require min_players >= 3");
+		if (maxPlayers < 2)
+			throw new IllegalArgumentException("Rooms require min_players >= 2");
 
 		String roomName = request.getName() != null && !request.getName().isBlank() ? request.getName() : "Quiz Room";
 		Boolean isPrivate = Boolean.TRUE.equals(request.getIsPrivate());
@@ -73,6 +73,14 @@ public class RoomService {
 		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories()
 				: new ArrayList<>();
 
+		String categoryName = request.getCategory();
+		com.quizgame.backend.category.entity.Category categoryEntity = null;
+		if (categoryName != null && !categoryName.isBlank()) {
+			categoryEntity = categoryRepository
+					.findBySlugIgnoreCaseOrNameIgnoreCase(categoryName.trim(), categoryName.trim())
+					.orElse(null);
+		}
+
 		Room room = Room.builder()
 				.name(roomName)
 				.code(code)
@@ -80,10 +88,11 @@ public class RoomService {
 				.status(RoomStatus.WAITING)
 				.isPublic(isPublic)
 				.isPrivate(isPrivate)
-				.minPlayers(3)
+				.minPlayers(2)
 				.maxPlayers(maxPlayers)
 				.questionCount(questionCount)
-				.category(request.getCategory())
+				.category(categoryName)
+				.categoryEntity(categoryEntity)
 				.subcategories(subcategories)
 				.participants(new ArrayList<>())
 				.build();

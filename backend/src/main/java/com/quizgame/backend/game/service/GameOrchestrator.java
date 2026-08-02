@@ -90,7 +90,8 @@ public class GameOrchestrator {
 		ActiveGameSession session = new ActiveGameSession(roomCode, game.getId(), totalQuestions);
 		activeSessions.put(roomCode, session);
 		eventPublisher.publishRoomState(roomCode, GameEventType.GAME_STARTED, roomDto);
-		ScheduledFuture<?> startTimer = gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0), Instant.now().plusSeconds(4));
+		ScheduledFuture<?> startTimer = gameScheduler.schedule(() -> self.scheduleQuestion(roomCode, 0),
+				Instant.now().plusSeconds(2));
 		session.setScheduledTimer(startTimer);
 	}
 
@@ -164,12 +165,11 @@ public class GameOrchestrator {
 						int currentIndex = session.getCurrentQuestionIndex();
 						gameScheduler.schedule(
 								() -> self.advanceQuestionOrScore(roomCode, currentIndex),
-								Instant.now().plusMillis(500));
+								Instant.now().plusMillis(1000));
 					}
 				}
 			}
 		}
-
 		return response;
 	}
 

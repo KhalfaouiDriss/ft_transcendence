@@ -154,10 +154,11 @@ public class PlayerStatsService {
 	}
 
 	private void updatePlayerStats(User user, int score, boolean isWinner) {
-		PlayerStats stats = playerStatsRepository.findById(user.getId())
+		User managedUser = userRepository.findById(user.getId()).orElse(user);
+		PlayerStats stats = playerStatsRepository.findById(managedUser.getId())
 				.orElseGet(() -> PlayerStats.builder()
-						.userId(user.getId())
-						.user(user)
+						.userId(managedUser.getId())
+						.user(managedUser)
 						.totalScore(0L)
 						.totalWins(0)
 						.totalRooms(0)
@@ -166,20 +167,21 @@ public class PlayerStatsService {
 		stats.setTotalRooms(stats.getTotalRooms() + 1);
 		if (isWinner)
 			stats.setTotalWins(stats.getTotalWins() + 1);
-		playerStatsRepository.save(stats);
-		log.info("Updated stats for user {}: score +{}, rooms +1, win {}", user.getId(), score, isWinner);
+		playerStatsRepository.saveAndFlush(stats);
+		log.info("Updated stats for user {}: score +{}, rooms +1, win {}", managedUser.getId(), score, isWinner);
 	}
 
 	private void updatePlayerCategoryStats(User user, Category category, int score) {
+		User managedUser = userRepository.findById(user.getId()).orElse(user);
 		PlayerCategoryStatsId statsId = PlayerCategoryStatsId.builder()
-				.userId(user.getId())
+				.userId(managedUser.getId())
 				.categoryId(category.getId())
 				.build();
 
 		PlayerCategoryStats catStats = playerCategoryStatsRepository.findById(statsId)
 				.orElseGet(() -> PlayerCategoryStats.builder()
 						.id(statsId)
-						.user(user)
+						.user(managedUser)
 						.category(category)
 						.totalScore(0L)
 						.totalGames(0)
@@ -188,8 +190,8 @@ public class PlayerStatsService {
 		catStats.setTotalScore(catStats.getTotalScore() + score);
 		catStats.setTotalGames(catStats.getTotalGames() + 1);
 
-		playerCategoryStatsRepository.save(catStats);
+		playerCategoryStatsRepository.saveAndFlush(catStats);
 		log.info("Updated category stats for user {} in category {}: score +{}, games +1",
-				user.getId(), category.getSlug(), score);
+				managedUser.getId(), category.getSlug(), score);
 	}
 }

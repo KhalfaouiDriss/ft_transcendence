@@ -17,11 +17,13 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	@Column(updatable = false, nullable = false)
+	@EqualsAndHashCode.Include
 	private UUID id;
 
 	@Column(name = "first_name", nullable = false, length = 50)

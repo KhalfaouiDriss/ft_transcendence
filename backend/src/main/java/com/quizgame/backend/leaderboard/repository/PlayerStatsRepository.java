@@ -42,21 +42,21 @@ public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> 
                           @Param("rooms") int rooms,
                           @Param("createdAt") LocalDateTime createdAt);
 
-    @Query(value = "SELECT u FROM User u LEFT JOIN u.playerStats ps " +
+    @Query(value = "SELECT u FROM User u LEFT JOIN FETCH u.playerStats ps " +
            "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%'))) " +
            "ORDER BY COALESCE(ps.totalScore, 0) DESC, COALESCE(ps.totalRooms, 0) ASC, u.createdAt ASC",
            countQuery = "SELECT COUNT(u) FROM User u " +
                         "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<com.quizgame.backend.user.entity.User> findGlobalLeaderboardUsersByScore(@Param("search") String search, Pageable pageable);
 
-    @Query(value = "SELECT u FROM User u LEFT JOIN u.playerStats ps " +
+    @Query(value = "SELECT u FROM User u LEFT JOIN FETCH u.playerStats ps " +
            "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%'))) " +
            "ORDER BY COALESCE(ps.totalRooms, 0) DESC, COALESCE(ps.totalScore, 0) DESC, u.createdAt ASC",
            countQuery = "SELECT COUNT(u) FROM User u " +
                         "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<com.quizgame.backend.user.entity.User> findGlobalLeaderboardUsersByGames(@Param("search") String search, Pageable pageable);
 
-    @Query(value = "SELECT u FROM User u LEFT JOIN u.playerStats ps " +
+    @Query(value = "SELECT u FROM User u LEFT JOIN FETCH u.playerStats ps " +
            "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%'))) " +
            "ORDER BY (CASE WHEN ps.totalRooms IS NOT NULL AND ps.totalRooms > 0 THEN (CAST(ps.totalWins AS double) / ps.totalRooms) ELSE 0.0 END) DESC, COALESCE(ps.totalScore, 0) DESC, u.createdAt ASC",
            countQuery = "SELECT COUNT(u) FROM User u " +

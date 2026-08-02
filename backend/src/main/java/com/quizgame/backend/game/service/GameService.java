@@ -1,5 +1,7 @@
 package com.quizgame.backend.game.service;
 
+import com.quizgame.backend.category.entity.Category;
+import com.quizgame.backend.category.repository.CategoryRepository;
 import com.quizgame.backend.common.config.AppProperties;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
 import com.quizgame.backend.game.dto.*;
@@ -44,6 +46,7 @@ public class GameService {
 	private final QuestionService questionService;
 	private final PlayerStatsService playerStatsService;
 	private final AppProperties appProperties;
+	private final CategoryRepository categoryRepository;
 
 	public GameService(GameRepository gameRepository,
 			GameQuestionRepository gameQuestionRepository,
@@ -54,6 +57,21 @@ public class GameService {
 			QuestionService questionService,
 			PlayerStatsService playerStatsService,
 			AppProperties appProperties) {
+		this(gameRepository, gameQuestionRepository, gameAnswerRepository, answerRepository, userRepository,
+				roomRepository, questionService, playerStatsService, appProperties, null);
+	}
+
+	@org.springframework.beans.factory.annotation.Autowired
+	public GameService(GameRepository gameRepository,
+			GameQuestionRepository gameQuestionRepository,
+			GameAnswerRepository gameAnswerRepository,
+			AnswerRepository answerRepository,
+			UserRepository userRepository,
+			RoomRepository roomRepository,
+			QuestionService questionService,
+			PlayerStatsService playerStatsService,
+			AppProperties appProperties,
+			CategoryRepository categoryRepository) {
 		this.gameRepository = gameRepository;
 		this.gameQuestionRepository = gameQuestionRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
@@ -63,6 +81,7 @@ public class GameService {
 		this.questionService = questionService;
 		this.playerStatsService = playerStatsService;
 		this.appProperties = appProperties;
+		this.categoryRepository = categoryRepository;
 	}
 
 	@Transactional
@@ -253,7 +272,13 @@ public class GameService {
 			scoresMap.put(p.getUser(), score);
 		}
 
-		playerStatsService.recordGameResults(scoresMap, game.getRoom().getCategoryEntity());
+		Category categoryEntity = game.getRoom().getCategoryEntity();
+		if (categoryEntity == null && game.getRoom().getCategory() != null && categoryRepository != null) {
+			categoryEntity = categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(
+					game.getRoom().getCategory().trim(), game.getRoom().getCategory().trim()).orElse(null);
+		}
+
+		playerStatsService.recordGameResults(scoresMap, categoryEntity);
 		log.info("Game {} finished for room {}. Denormalized stats updated.", game.getId(), game.getRoom().getCode());
 	}
 

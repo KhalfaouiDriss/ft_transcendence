@@ -1,6 +1,8 @@
 package com.quizgame.backend.leaderboard.service;
 
 import com.quizgame.backend.category.repository.CategoryRepository;
+import com.quizgame.backend.game.entity.GameAnswer;
+import com.quizgame.backend.game.repository.GameAnswerRepository;
 import com.quizgame.backend.leaderboard.dto.LeaderboardEntryDto;
 import com.quizgame.backend.leaderboard.entity.PlayerCategoryStats;
 import com.quizgame.backend.leaderboard.entity.PlayerStats;
@@ -23,18 +25,21 @@ public class LeaderboardService {
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PlayerCategoryStatsRepository playerCategoryStatsRepository;
 	private final CategoryRepository categoryRepository;
+	private final GameAnswerRepository gameAnswerRepository;
 
 	public LeaderboardService(PlayerStatsRepository playerStatsRepository) {
-		this(playerStatsRepository, null, null);
+		this(playerStatsRepository, null, null, null);
 	}
 
 	@Autowired
 	public LeaderboardService(PlayerStatsRepository playerStatsRepository,
 			PlayerCategoryStatsRepository playerCategoryStatsRepository,
-			CategoryRepository categoryRepository) {
+			CategoryRepository categoryRepository,
+			GameAnswerRepository gameAnswerRepository) {
 		this.playerStatsRepository = playerStatsRepository;
 		this.playerCategoryStatsRepository = playerCategoryStatsRepository;
 		this.categoryRepository = categoryRepository;
+		this.gameAnswerRepository = gameAnswerRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -74,15 +79,35 @@ public class LeaderboardService {
 		for (int i = 0; i < content.size(); i++) {
 			com.quizgame.backend.user.entity.User user = content.get(i);
 			long rank = startRank + i;
-			PlayerStats stats = user.getPlayerStats();
+			PlayerStats stats = playerStatsRepository.findById(user.getId())
+					.orElse(user.getPlayerStats());
 
-			long score = stats != null ? stats.getTotalScore() : 0L;
-			int totalWins = stats != null ? stats.getTotalWins() : 0;
-			int gamesPlayed = stats != null ? stats.getTotalRooms() : 0;
+			List<GameAnswer> userAnswers = (gameAnswerRepository != null)
+					? gameAnswerRepository.findByUserIdOrderByAnsweredAtAsc(user.getId())
+					: List.of();
+
+			long score = (stats != null && stats.getTotalScore() != null && stats.getTotalScore() > 0)
+					? stats.getTotalScore()
+					: userAnswers.stream().mapToLong(ga -> ga.getPointsEarned() != null ? ga.getPointsEarned() : 0).sum();
+
+			int totalWins = (stats != null && stats.getTotalWins() != null) ? stats.getTotalWins() : 0;
+
+			int gamesPlayed = (stats != null && stats.getTotalRooms() != null && stats.getTotalRooms() > 0)
+					? stats.getTotalRooms()
+					: (int) userAnswers.stream()
+							.filter(ga -> ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null)
+							.map(ga -> ga.getGameQuestion().getGame().getId())
+							.distinct()
+							.count();
 
 			double accuracy = 0.0;
-			if (gamesPlayed > 0)
-				accuracy = Math.round(((double) totalWins / gamesPlayed * 100.0) * 100.0) / 100.0;
+			if (!userAnswers.isEmpty()) {
+				long correctCount = userAnswers.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
+				accuracy = Math.round(((double) correctCount / userAnswers.size() * 100.0) * 10.0) / 10.0;
+			} else if (gamesPlayed > 0 && totalWins > 0) {
+				accuracy = Math.round(((double) totalWins / gamesPlayed * 100.0) * 10.0) / 10.0;
+			}
+
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
 					.rank(rank)
 					.id(user.getId())
@@ -131,15 +156,26 @@ public class LeaderboardService {
 		for (int i = 0; i < content.size(); i++) {
 			PlayerCategoryStats stats = content.get(i);
 			long rank = startRank + i;
+			java.util.UUID uId = stats.getUser() != null ? stats.getUser().getId() : null;
+
+			double catAccuracy = 0.0;
+			if (uId != null && categoryId != null && gameAnswerRepository != null) {
+				List<GameAnswer> catAns = gameAnswerRepository.findByUserIdAndCategoryId(uId, categoryId);
+				if (!catAns.isEmpty()) {
+					long cCorrect = catAns.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
+					catAccuracy = Math.round(((double) cCorrect / catAns.size() * 100.0) * 10.0) / 10.0;
+				}
+			}
+
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
 					.rank(rank)
-					.id(stats.getUser() != null ? stats.getUser().getId() : null)
+					.id(uId)
 					.nickname(stats.getUser() != null ? stats.getUser().getNickname() : null)
 					.avatarUrl(stats.getUser() != null ? stats.getUser().getAvatarUrl() : null)
-					.score(stats.getTotalScore())
+					.score(stats.getTotalScore() != null ? stats.getTotalScore() : 0L)
 					.totalWins(0)
-					.gamesPlayed(stats.getTotalGames())
-					.accuracy(0.0)
+					.gamesPlayed(stats.getTotalGames() != null ? stats.getTotalGames() : 0)
+					.accuracy(catAccuracy)
 					.movementType("same")
 					.movementValue(0)
 					.build();
