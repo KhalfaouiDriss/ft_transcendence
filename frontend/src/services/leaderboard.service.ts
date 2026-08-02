@@ -62,8 +62,8 @@ export const LeaderboardAPI = {
         score: p.score || 0,
         accuracy: Math.round(p.accuracy || 0),
         gamesPlayed: p.gamesPlayed || 0,
-        movementType: 'same', 
-        movementValue: 0,
+        movementType: (p as any).movementType || 'same', 
+        movementValue: (p as any).movementValue || 0,
         category: 'all',
         timeframe: 'all-time'
       }));

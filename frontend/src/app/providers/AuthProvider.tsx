@@ -56,7 +56,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const res = await ApiClient.get<any>("/users/me");
 
-        // Map the backend data and inject temporary mock values for missing fields
+        // Map real backend user profile data
         const userData = res.data;
         setUser({
           ...userData,
@@ -88,7 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Fetch authenticated user
       const me = await ApiClient.get<any>("/users/me");
 
-      // Map the backend data and inject temporary mock values for missing fields
+      // Map real backend user profile data
       const userData = me.data;
       setUser({
         ...userData,
@@ -132,7 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Fetch authenticated user
       const me = await ApiClient.get<any>("/users/me");
 
-      // Map the backend data and inject temporary mock values for missing fields
+      // Map real backend user profile data
       const userData = me.data;
       setUser({
         ...userData,
