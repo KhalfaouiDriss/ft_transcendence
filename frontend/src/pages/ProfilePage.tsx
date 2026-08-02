@@ -16,6 +16,7 @@ import thirdBgImg from '@/assets/third_bg.png';
 import accuracyImg from '@/assets/accuracy.png';
 import speedImg from '@/assets/speed.png';
 import './ProfilePage.css';
+import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
 
 interface ProfilePageProps {
   initialTab?: 'analytics' | 'settings';
@@ -38,6 +39,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoginNotifyActive, setIsLoginNotifyActive] = useState(true);
   const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.is2faEnabled ?? false);
+  const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
   const [selectedGame, setSelectedGame] = useState<MatchHistory | null>(null);
 
   // Real Backend Data States
@@ -121,7 +123,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     }
   };
 
-  const handleUpdatePassword = (e: React.FormEvent) => {
+  const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
       showToast('Please enter your current password', 'warning');
@@ -131,20 +133,33 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       showToast('New password and confirmation do not match', 'error');
       return;
     }
-    showToast('Password update features enabled.', 'success');
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+
+    try {
+      await UserService.changePassword({ currentPassword, newPassword });
+      showToast('Password updated successfully.', 'success');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (e: any) {
+      showToast(e.response?.data?.error?.message || 'Failed to update password', 'error');
+    }
   };
 
   const handleToggle2FA = () => {
-    const nextState = !isTwoFactorActive;
-    setIsTwoFactorActive(nextState);
-    if (nextState) {
-      showToast('2FA setup initiated.', 'info');
+    if (!isTwoFactorActive) {
+      setIs2FAModalOpen(true);
     } else {
-      showToast('2FA has been disabled.', 'warning');
+      // In the future: API call to disable 2FA
+      setIsTwoFactorActive(false);
+      showToast('Two-Factor Authentication disabled.', 'success');
     }
+  };
+
+  const handleVerify2FA = (code: string) => {
+    // Mock backend integration
+    setIsTwoFactorActive(true);
+    setIs2FAModalOpen(false);
+    showToast('Two-Factor Authentication enabled successfully!', 'success');
   };
 
   const handleDeleteAccount = async () => {
@@ -645,6 +660,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
           </div>
         )}
       </Modal>
+
+      <EnableTwoFactorModal
+        isOpen={is2FAModalOpen}
+        onClose={() => setIs2FAModalOpen(false)}
+        onVerify={handleVerify2FA}
+      />
     </div>
   );
 };

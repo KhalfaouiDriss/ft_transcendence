@@ -6,6 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
 
+const ShieldIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+    <path d="m9 12 2 2 4-4"></path>
+  </svg>
+);
+
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, loginWith42, isLoading } = useAuth();
@@ -13,8 +20,12 @@ export const LoginPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; twoFactorCode?: string }>({});
   const [loadingType, setLoadingType] = useState<'local' | '42' | null>(null);
+  
+  // TODO: set step to '2fa' when backend requires 2fa on login
+  const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
 
   const validate = () => {
     const errs: { email?: string; password?: string } = {};
@@ -62,59 +73,100 @@ export const LoginPage: React.FC = () => {
       </div>
 
       <div className="auth-form-container">
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-header">
-            <h2>Welcome back.</h2>
-            <p>Continue your journey on Aitquiz.</p>
-          </div>
+        {step === 'credentials' ? (
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="form-header">
+              <h2>Welcome back.</h2>
+              <p>Continue your journey on Aitquiz.</p>
+            </div>
 
-          <Input
-            label="Email"
-            type="email"
-            id="loginEmail"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={errors.email}
-            required
-          />
-
-          <div style={{ position: 'relative' }}>
             <Input
-              label="Password"
-              type="password"
-              id="loginPassword"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              isPasswordToggleable
-              error={errors.password}
+              label="Email"
+              type="email"
+              id="loginEmail"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={errors.email}
               required
             />
-            <Link to="/forgot-password" className="forgot-password">
-              Forgot password?
-            </Link>
-          </div>
 
-          <div style={{ marginTop: 20 }}>
-            <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
-              Login to Aitquiz →
+            <div style={{ position: 'relative' }}>
+              <Input
+                label="Password"
+                type="password"
+                id="loginPassword"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                isPasswordToggleable
+                error={errors.password}
+                required
+              />
+              <Link to="/forgot-password" className="forgot-password">
+                Forgot password?
+              </Link>
+            </div>
+
+            <div style={{ marginTop: 20 }}>
+              <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
+                Login to Aitquiz →
+              </Button>
+            </div>
+
+            <div className="divider">OR CONTINUE WITH</div>
+
+            <Button
+              type="button"
+              variant="oauth"
+              fullWidth
+              isLoading={isLoading && loadingType === '42'}
+              onClick={handle42Login}
+              leftIcon={<span className="forty-two-logo">42</span>}
+            >
+              Continue with 42 Intra
             </Button>
+          </form>
+        ) : (
+          <div className="two-factor-auth-container">
+            <div className="two-factor-auth-icon-wrapper">
+              <ShieldIcon />
+            </div>
+            <h2>Two-Factor Authentication</h2>
+            <p>Enter the 6-digit code from your authenticator app.</p>
+            
+            <form style={{ width: '100%', marginTop: '10px' }} onSubmit={(e) => {
+              e.preventDefault();
+              if (twoFactorCode.trim().length === 6) {
+                // Mock verification
+                showToast('2FA verified (Mock). Logging in...', 'success');
+                navigate('/home');
+              } else {
+                setErrors({ twoFactorCode: 'Enter 6-digit code' });
+              }
+            }}>
+              <Input
+                label="6-Digit Verification Code"
+                type="text"
+                id="verifyCode"
+                placeholder="123456"
+                value={twoFactorCode}
+                onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                error={errors.twoFactorCode}
+                required
+              />
+              <div style={{ marginTop: 20 }}>
+                <Button type="submit" variant="primary" fullWidth disabled={twoFactorCode.length !== 6}>
+                  Verify Code & Login →
+                </Button>
+              </div>
+            </form>
+            
+            <button type="button" className="two-factor-back-link" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+              ← Back to Login
+            </button>
           </div>
-
-          <div className="divider">OR CONTINUE WITH</div>
-
-          <Button
-            type="button"
-            variant="oauth"
-            fullWidth
-            isLoading={isLoading && loadingType === '42'}
-            onClick={handle42Login}
-            leftIcon={<span className="forty-two-logo">42</span>}
-          >
-            Continue with 42 Intra
-          </Button>
-        </form>
+        )}
       </div>
     </AuthContainerLayout>
   );
