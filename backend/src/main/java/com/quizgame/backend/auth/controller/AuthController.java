@@ -84,21 +84,36 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("Verification code sent. Please check your email."));
 	}
 
-	@Operation(summary = "Login with email and password", description = "Authenticates a user and sets authentication tokens in HttpOnly cookies.")
+	@Operation(summary = "Login with email and password", description = "Authenticates a user and sets authentication tokens in HttpOnly cookies if 2FA is not required.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login successful, tokens set in HttpOnly cookies", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Login successful or 2FA required", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid credentials", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Email not verified", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
 	@PostMapping("/login")
-	public ResponseEntity<ApiResponse<String>> login(
+	public ResponseEntity<ApiResponse<LoginResponse>> login(
 			@Valid @RequestBody LoginRequest request,
 			HttpServletResponse response) {
+		LoginResponse loginResponse = authService.login(request);
+		if (!loginResponse.isRequires2fa())
+			cookieUtils.addTokenCookies(response, loginResponse.getAccessToken(), loginResponse.getRefreshToken());
+		return ResponseEntity.ok(ApiResponse.success(loginResponse));
+	}
 
-		TokenResponse tokens = authService.login(request);
+	@Operation(summary = "Verify 2FA TOTP code during login", description = "Submits the 6-digit TOTP code and pre-auth token to complete login when 2FA is enabled.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "2FA verified, tokens set in HttpOnly cookies"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Invalid 2FA code or pre-auth token", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
+	@SecurityRequirements
+	@PostMapping("/login/verify")
+	public ResponseEntity<ApiResponse<String>> verifyLogin(
+			@Valid @RequestBody LoginVerifyRequest request,
+			HttpServletResponse response) {
+		TokenResponse tokens = authService.verify2faLogin(request);
 		cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
-		return ResponseEntity.ok(ApiResponse.success("Login successful."));
+		return ResponseEntity.ok(ApiResponse.success("2FA verification successful."));
 	}
 
 	@Operation(summary = "Refresh authentication tokens", description = "Reads the HttpOnly refresh token cookie and issues new tokens in HttpOnly cookies.")

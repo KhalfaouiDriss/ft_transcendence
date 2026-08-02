@@ -1,6 +1,8 @@
 package com.quizgame.backend.auth.service;
 
 import com.quizgame.backend.auth.dto.LoginRequest;
+import com.quizgame.backend.auth.dto.LoginResponse;
+import com.quizgame.backend.auth.dto.LoginVerifyRequest;
 import com.quizgame.backend.auth.dto.RegisterRequest;
 import com.quizgame.backend.auth.dto.TokenResponse;
 import com.quizgame.backend.auth.entity.EmailVerificationToken;
@@ -47,6 +49,7 @@ public class AuthService {
 	private final JwtUtils jwtUtils;
 	private final AppProperties appProperties;
 	private final EmailService emailService;
+	private final TwoFactorService twoFactorService;
 
 	public AuthService(UserRepository userRepository,
 			RefreshTokenRepository refreshTokenRepository,
@@ -55,7 +58,8 @@ public class AuthService {
 			PasswordEncoder passwordEncoder,
 			JwtUtils jwtUtils,
 			AppProperties appProperties,
-			EmailService emailService) {
+			EmailService emailService,
+			TwoFactorService twoFactorService) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
@@ -64,6 +68,7 @@ public class AuthService {
 		this.jwtUtils = jwtUtils;
 		this.appProperties = appProperties;
 		this.emailService = emailService;
+		this.twoFactorService = twoFactorService;
 	}
 
 	@Transactional
@@ -127,10 +132,8 @@ public class AuthService {
 				.findByUserIdAndCodeAndUsedFalse(user.getId(), code)
 				.orElseThrow(() -> new BadCredentialsException("Invalid verification code"));
 
-		if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+		if (token.getExpiresAt().isBefore(LocalDateTime.now()))
 			throw new BadCredentialsException("Verification code has expired. Request a new one.");
-		}
-
 		token.setUsed(true);
 		verificationTokenRepository.save(token);
 		user.setEmailVerified(true);
@@ -146,22 +149,38 @@ public class AuthService {
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 		if (user.getEmailVerified())
 			throw new DuplicateResourceException("Email is already verified");
-
 		sendVerificationCode(user);
 	}
 
 	@Transactional
-	public TokenResponse login(LoginRequest request) {
+	public LoginResponse login(LoginRequest request) {
 		User user = userRepository.findByEmail(request.getEmail())
 				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
-
 		if (user.getPasswordHash() == null ||
 				!passwordEncoder.matches(request.getPassword(), user.getPasswordHash()))
 			throw new BadCredentialsException("Invalid email or password");
 		if (!user.getEmailVerified())
 			throw new EmailNotVerifiedException(
 					"Please verify your email before logging in. Check your inbox for a verification code.");
+		if (Boolean.TRUE.equals(user.getIs2faEnabled())) {
+			String preAuthToken = jwtUtils.generate2faPreAuthToken(user.getId(), user.getEmail());
+			log.info("2FA required for user login: {}", user.getEmail());
+			return LoginResponse.requires2fa(preAuthToken);
+		}
+		TokenResponse tokens = generateTokens(user);
+		return LoginResponse.success(tokens);
+	}
 
+	@Transactional
+	public TokenResponse verify2faLogin(LoginVerifyRequest request) {
+		UUID userId = jwtUtils.validate2faPreAuthToken(request.getPreAuthToken());
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
+		if (!Boolean.TRUE.equals(user.getIs2faEnabled()))
+			throw new BadCredentialsException("2FA is not enabled for this account");
+		if (request.getCode() == null || !twoFactorService.validateCode(userId, request.getCode()))
+			throw new BadCredentialsException("Invalid 2FA code");
+		log.info("2FA login verified successfully for user {}", user.getEmail());
 		return generateTokens(user);
 	}
 

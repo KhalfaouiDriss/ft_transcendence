@@ -54,6 +54,34 @@ public class JwtUtils {
 		}
 	}
 
+	public String generate2faPreAuthToken(UUID userId, String email) {
+		Date now = new Date();
+		Date expiry = new Date(now.getTime() + 300_000L); // 5 minutes
+
+		return Jwts.builder()
+				.subject(userId.toString())
+				.claim("email", email)
+				.claim("type", "2FA_PRE_AUTH")
+				.issuedAt(now)
+				.expiration(expiry)
+				.signWith(key)
+				.compact();
+	}
+
+	public UUID validate2faPreAuthToken(String token) {
+		try {
+			Claims claims = parseToken(token);
+			String type = claims.get("type", String.class);
+			if (!"2FA_PRE_AUTH".equals(type)) {
+				throw new org.springframework.security.authentication.BadCredentialsException("Invalid 2FA token type");
+			}
+			return UUID.fromString(claims.getSubject());
+		} catch (JwtException | IllegalArgumentException e) {
+			log.warn("Invalid 2FA pre-auth token: {}", e.getMessage());
+			throw new org.springframework.security.authentication.BadCredentialsException("Invalid or expired 2FA session");
+		}
+	}
+
 	private Claims parseToken(String token) {
 		return Jwts.parser()
 				.verifyWith(key)

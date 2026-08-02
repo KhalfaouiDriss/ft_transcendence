@@ -98,6 +98,20 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 			userRepository.save(user);
 		}
 
+		if (Boolean.TRUE.equals(user.getIs2faEnabled())) {
+			String preAuthToken = jwtUtils.generate2faPreAuthToken(user.getId(), user.getEmail());
+			String frontendUrl = appProperties.getOauth().getFrontendRedirectUrl();
+			String redirectUrl;
+			if (frontendUrl.contains("/home")) {
+				redirectUrl = frontendUrl.replace("/home", "/login") + "?requires2fa=true&preAuthToken=" + preAuthToken;
+			} else {
+				redirectUrl = frontendUrl + (frontendUrl.contains("?") ? "&" : "?") + "requires2fa=true&preAuthToken=" + preAuthToken;
+			}
+			log.info("2FA required for OAuth login of user {}. Redirecting to {}", user.getEmail(), redirectUrl);
+			response.sendRedirect(redirectUrl);
+			return;
+		}
+
 		String accessToken = jwtUtils.generateAccessToken(user.getId(), user.getEmail());
 		String rawRefreshToken = UUID.randomUUID().toString();
 		String refreshTokenHash = hashToken(rawRefreshToken);
