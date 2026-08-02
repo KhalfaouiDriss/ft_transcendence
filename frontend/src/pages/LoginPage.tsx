@@ -14,6 +14,7 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [loadingType, setLoadingType] = useState<'local' | '42' | null>(null);
 
   const validate = () => {
     const errs: { email?: string; password?: string } = {};
@@ -30,6 +31,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    setLoadingType('local');
 
     try {
       await login(email, password);
@@ -37,10 +39,12 @@ export const LoginPage: React.FC = () => {
       navigate('/home');
     } catch (err: any) {
       showToast(err.message || 'Failed to sign in. Check your credentials.', 'error');
+      setLoadingType(null);
     }
   };
 
   const handle42Login = async () => {
+    setLoadingType('42');
     await loginWith42();
     showToast('Welcome back to Aitquiz!', 'success');
     navigate('/home');
@@ -93,7 +97,7 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div style={{ marginTop: 20 }}>
-            <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+            <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
               Login to Aitquiz →
             </Button>
           </div>
@@ -104,6 +108,7 @@ export const LoginPage: React.FC = () => {
             type="button"
             variant="oauth"
             fullWidth
+            isLoading={isLoading && loadingType === '42'}
             onClick={handle42Login}
             leftIcon={<span className="forty-two-logo">42</span>}
           >

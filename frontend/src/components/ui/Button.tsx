@@ -36,7 +36,10 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button className={classNames} disabled={disabled || isLoading} {...props}>
       {isLoading ? (
-        <span className="btn-spinner" />
+        <>
+          <span className="btn-spinner" />
+          <span className="btn-text">Loading...</span>
+        </>
       ) : (
         <>
           {leftIcon && <span className="btn-icon left-icon">{leftIcon}</span>}

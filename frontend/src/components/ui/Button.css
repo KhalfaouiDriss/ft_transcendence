@@ -118,6 +118,7 @@
 
 /* Spinner */
 .btn-spinner {
+  display: inline-block;
   width: 18px;
   height: 18px;
   border: 2px solid rgba(0, 0, 0, 0.2);

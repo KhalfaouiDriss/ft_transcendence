@@ -25,6 +25,7 @@ export const SignupPage: React.FC = () => {
   const [otpCode, setOtpCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(60);
+  const [loadingType, setLoadingType] = useState<'local' | '42' | null>(null);
 
   useEffect(() => {
     let timerId: ReturnType<typeof setTimeout>;
@@ -84,6 +85,7 @@ export const SignupPage: React.FC = () => {
     e.preventDefault();
 
     if (!validate()) return;
+    setLoadingType('local');
 
     try {
       console.log("Before signup");
@@ -117,6 +119,7 @@ export const SignupPage: React.FC = () => {
         "Signup failed",
         "error"
       );
+      setLoadingType(null);
     }
   };
 
@@ -130,6 +133,8 @@ export const SignupPage: React.FC = () => {
       }));
       return;
     }
+
+    setLoadingType('local');
 
     try {
       await verifyOTP(formData.email, otpCode.trim());
@@ -153,10 +158,12 @@ export const SignupPage: React.FC = () => {
         "Invalid verification code.",
         "error"
       );
+      setLoadingType(null);
     }
   };
 
   const handle42Login = async () => {
+    setLoadingType('42');
     await loginWith42();
     showToast('Welcome back to Aitquiz!', 'success');
     navigate('/home');
@@ -267,7 +274,7 @@ export const SignupPage: React.FC = () => {
               </span>
             )}
 
-            <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+            <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
               Create Aitquiz Account →
             </Button>
 
@@ -277,6 +284,7 @@ export const SignupPage: React.FC = () => {
               type="button"
               variant="oauth"
               fullWidth
+              isLoading={isLoading && loadingType === '42'}
               onClick={handle42Login}
               leftIcon={<span className="forty-two-logo">42</span>}
             >
@@ -304,7 +312,7 @@ export const SignupPage: React.FC = () => {
             />
 
             <div style={{ marginTop: 20 }}>
-              <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+              <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
                 Verify & Create Account →
               </Button>
             </div>
