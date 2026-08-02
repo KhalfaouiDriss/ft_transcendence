@@ -161,7 +161,7 @@ export const GamePage: React.FC = () => {
       const isFinalScore = data.isFinal ?? data.final ?? false;
       if (isFinalScore) {
         showToast('Game finished! Loading match summary...', 'success');
-        setTimeout(() => navigate(`/game/${gameId}/results`), 3000);
+        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players } }), 3000);
       }
     });
 
@@ -169,7 +169,7 @@ export const GamePage: React.FC = () => {
     const unsubscribeState = wsService.on('room:state', (event: any) => {
       if (event.type === 'GAME_FINISHED') {
         showToast('Game finished! Loading match summary...', 'success');
-        setTimeout(() => navigate(`/game/${gameId}/results`), 3000);
+        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players } }), 3000);
       }
     });
 
@@ -237,40 +237,39 @@ export const GamePage: React.FC = () => {
       <BackgroundDecoration />
 
       <div className="game-app">
-        {/* TOP BAR */}
+        {/* TOP BAR: ONLY QUESTION COUNTER */}
         <div className="game-topbar">
-          <div className="brand">
-            <div className="brand-mark">A</div>
-            Aitquiz
-          </div>
-
-          <div className="game-info">
-            <span className="room-name">Cyberpunk Trivia Arena</span>
-            <span className="question-counter">
-              Question {currentQuestion.number} of {currentQuestion.totalQuestions}
-            </span>
+          <div className="question-counter-badge">
+            Question {currentQuestion.number} of {currentQuestion.totalQuestions}
           </div>
         </div>
 
-        {/* LIVE SCOREBOARD HEADER */}
-        <div className="scoreboard">
-          {sortedPlayers.map((player, idx) => (
-            <div
-              key={player.id}
-              className={`player-score-card ${player.id === user?.id ? 'current-player' : ''}`}
-            >
-              <span className="rank-badge">#{idx + 1}</span>
-              <Avatar src={player.avatarUrl} name={player.nickname} size="md" />
-              <div className="player-score-info">
-                <div className="player-name">{player.nickname}</div>
-                <div className="player-points">{player.score.toLocaleString()} PTS</div>
-              </div>
+        {/* MAIN GAME CONTENT GRID (SIDEBAR RANKING + QUESTION CARD) */}
+        <div className="game-main-content">
+          {/* SIDEBAR SCOREBOARD CONTAINER */}
+          <aside className="sidebar-scoreboard-container">
+            <div className="sidebar-scoreboard-header">
+              <span className="sidebar-title">Live Ranking ({sortedPlayers.length})</span>
             </div>
-          ))}
-        </div>
+            <div className="sidebar-player-list">
+              {sortedPlayers.map((player, idx) => (
+                <div
+                  key={player.id}
+                  className={`player-score-card ${player.id === user?.id ? 'current-player' : ''}`}
+                >
+                  <span className="rank-badge">#{idx + 1}</span>
+                  <Avatar src={player.avatarUrl} name={player.nickname} size="md" />
+                  <div className="player-score-info">
+                    <div className="player-name">{player.nickname}</div>
+                    <div className="player-points">{player.score.toLocaleString()} PTS</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </aside>
 
-        {/* MAIN QUESTION CONTAINER */}
-        <Card variant="default" hoverable={false} className="question-card">
+          {/* MAIN QUESTION CONTAINER */}
+          <Card variant="default" hoverable={false} className="question-card">
           <div className="question-header">
             <div className="category-hint-row">
               <Badge variant="yellow">{currentQuestion.category}</Badge>
@@ -327,6 +326,7 @@ export const GamePage: React.FC = () => {
             ))}
           </div>
         </Card>
+      </div>
       </div>
 
       {/* HINT WARNING CONFIRMATION MODAL */}

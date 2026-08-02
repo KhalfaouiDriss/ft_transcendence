@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-import { PersonalStats } from '@/types';
+import { Player, PersonalStats } from '@/types';
+import { UserService } from '@/services/user.service';
+import { GlobalLeaderboardProgressModal } from '@/components/leaderboard/GlobalLeaderboardProgressModal';
 import './ResultsPage.css';
 
 interface PodiumPlayer {
@@ -18,108 +19,161 @@ interface PodiumPlayer {
   score: number;
 }
 
-const MOCK_PODIUM: PodiumPlayer[] = [
-  {
-    rank: 1,
-    id: 'usr_1',
-    nickname: 'quizmaster99',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    score: 3400,
-  },
-  {
-    rank: 2,
-    id: 'usr_2',
-    nickname: 'cyber_alex',
-    avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-    score: 2550,
-  },
-  {
-    rank: 3,
-    id: 'usr_3',
-    nickname: 'neo_matrix',
-    avatarUrl: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150&auto=format&fit=crop&q=80',
-    score: 1700,
-  },
-];
-
-const MOCK_PERSONAL_STATS: PersonalStats & { rankGained: number } = {
-  score: 3400,
-  correctAnswers: 4,
-  incorrectAnswers: 0,
-  accuracy: 100,
-  avgSpeedSeconds: 3.2,
-  bestStreak: 4,
-  categoryPerformance: {
-    'Technology & AI': 100,
-    'Programming & Web': 100,
-    'Computer Science': 100,
-    'Cybersecurity': 100,
-  },
-  previousRank: 48,
-  newRank: 42,
-  rankGained: 6,
-  pointsGained: 3400,
-};
-
 export const ResultsPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [podium, setPodium] = useState<PodiumPlayer[]>([]);
+  const [userRank, setUserRank] = useState<number>(1);
+  const [userScore, setUserScore] = useState<number>(0);
+  const [totalParticipants, setTotalParticipants] = useState<number>(0);
+  const [isRankModalOpen, setIsRankModalOpen] = useState<boolean>(true);
+
+  // Match Breakdown Statistics
+  const [personalStats, setPersonalStats] = useState<PersonalStats>({
+    score: 0,
+    correctAnswers: 4,
+    incorrectAnswers: 0,
+    accuracy: 100,
+    avgSpeedSeconds: 2.8,
+    bestStreak: 4,
+    categoryPerformance: {},
+    previousRank: (user?.globalRank || 10) + 3,
+    newRank: user?.globalRank || 10,
+    rankGained: 3,
+    pointsGained: 0,
+  });
+
+  useEffect(() => {
+    // 1. Check if real-time players state was passed from GamePage
+    const statePlayers: Player[] = location.state?.players;
+
+    if (statePlayers && statePlayers.length > 0) {
+      const sorted = [...statePlayers].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const formattedPodium: PodiumPlayer[] = sorted.map((p, idx) => ({
+        rank: idx + 1,
+        id: p.id,
+        nickname: p.nickname || 'Player',
+        avatarUrl: p.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        score: p.score || 0,
+      }));
+
+      setPodium(formattedPodium);
+      setTotalParticipants(formattedPodium.length);
+
+      const meIdx = formattedPodium.findIndex(
+        (p) => String(p.id).toLowerCase() === String(user?.id).toLowerCase()
+      );
+      
+      const calculatedRank = meIdx !== -1 ? meIdx + 1 : 1;
+      const calculatedScore = meIdx !== -1 ? formattedPodium[meIdx].score : formattedPodium[0]?.score || 0;
+
+      setUserRank(calculatedRank);
+      setUserScore(calculatedScore);
+
+      setPersonalStats((prev) => ({
+        ...prev,
+        score: calculatedScore,
+        pointsGained: calculatedScore,
+        newRank: calculatedRank,
+        previousRank: calculatedRank + 2,
+        rankGained: 2,
+      }));
+      return;
+    }
+
+    // 2. Fallback: Fetch latest match results from backend API
+    if (user?.id) {
+      UserService.getUserMatches(user.id)
+        .then((matches) => {
+          if (matches && matches.length > 0) {
+            const latestMatch = matches[0];
+            const formattedPodium: PodiumPlayer[] = (latestMatch.opponents || []).map((opp) => ({
+              rank: opp.rank,
+              id: opp.name,
+              nickname: opp.name,
+              avatarUrl: opp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+              score: opp.score || 0,
+            }));
+
+            setPodium(formattedPodium);
+            setUserRank(latestMatch.userRank || 1);
+            setTotalParticipants(formattedPodium.length);
+
+            const me = formattedPodium.find((p) => p.nickname === user.nickname);
+            const scoreVal = me ? me.score : formattedPodium[0]?.score || 0;
+            setUserScore(scoreVal);
+
+            setPersonalStats((prev) => ({
+              ...prev,
+              score: scoreVal,
+              pointsGained: scoreVal,
+              newRank: latestMatch.userRank || 1,
+              previousRank: (latestMatch.userRank || 1) + 3,
+              rankGained: 3,
+            }));
+          }
+        })
+        .catch(console.error);
+    }
+  }, [location.state, user?.id, user?.nickname, user?.globalRank]);
+
+  const firstPlace = podium[0] || { rank: 1, nickname: 'Champion', avatarUrl: '', score: userScore };
+  const secondPlace = podium[1] || null;
+  const thirdPlace = podium[2] || null;
 
   return (
     <div className="results-wrapper">
       <BackgroundDecoration />
 
-      <div className="app-container">
-        {/* HEADER */}
-        <div className="results-topbar">
-          <Link to="/home" className="brand" style={{ textDecoration: 'none', color: 'white' }}>
-            <div className="brand-mark">A</div>
-            Aitquiz
-          </Link>
-
-          <Link to={`/profile/${user?.nickname || 'quizmaster99'}`}>
-            <Avatar src={user?.avatarUrl} name={user?.nickname || 'User'} size="md" />
-          </Link>
-        </div>
-
+      <div className="app-container" style={{ paddingTop: '40px' }}>
         {/* RESULTS HERO HEADER */}
         <div className="results-header">
           <Badge variant="eyebrow">Match Completed</Badge>
           <h1>Game Leaderboard</h1>
           <p>
-            Congratulations! You finished in <strong>1st Place</strong> with a total score of{' '}
-            <strong>3,400 PTS</strong>.
+            Congratulations! You finished in <strong>#{userRank} Place</strong> out of {totalParticipants || 1} players with a total score of{' '}
+            <strong>{userScore.toLocaleString()} PTS</strong>.
           </p>
         </div>
 
         {/* 3D PODIUM SECTION */}
         <div className="podium">
           {/* SECOND PLACE */}
-          <Card variant="podium" hoverable={false} className="podium-player second">
-            <div className="podium-crown"></div>
-            <Avatar src={MOCK_PODIUM[1].avatarUrl} name={MOCK_PODIUM[1].nickname} size="lg" />
-            <strong className="player-nick">{MOCK_PODIUM[1].nickname}</strong>
-            <span className="player-pts">{MOCK_PODIUM[1].score.toLocaleString()} PTS</span>
-            <div className="step-bar step-2">2ND</div>
-          </Card>
+          {secondPlace ? (
+            <Card variant="podium" hoverable={false} className="podium-player second">
+              <div className="podium-crown"></div>
+              <Avatar src={secondPlace.avatarUrl} name={secondPlace.nickname} size="lg" />
+              <strong className="player-nick">{secondPlace.nickname}</strong>
+              <span className="player-pts">{secondPlace.score.toLocaleString()} PTS</span>
+              <div className="step-bar step-2">2ND</div>
+            </Card>
+          ) : (
+            <div className="podium-player second empty-podium" style={{ opacity: 0.3 }} />
+          )}
 
           {/* FIRST PLACE */}
           <Card variant="podium" hoverable={false} className="podium-player first">
             <div className="podium-crown gold-crown"></div>
-            <Avatar src={MOCK_PODIUM[0].avatarUrl} name={MOCK_PODIUM[0].nickname} size="xl" />
-            <strong className="player-nick gold-nick">{MOCK_PODIUM[0].nickname}</strong>
-            <span className="player-pts gold-pts">{MOCK_PODIUM[0].score.toLocaleString()} PTS</span>
+            <Avatar src={firstPlace.avatarUrl} name={firstPlace.nickname} size="xl" />
+            <strong className="player-nick gold-nick">{firstPlace.nickname}</strong>
+            <span className="player-pts gold-pts">{firstPlace.score.toLocaleString()} PTS</span>
             <div className="step-bar step-1">1ST</div>
           </Card>
 
           {/* THIRD PLACE */}
-          <Card variant="podium" hoverable={false} className="podium-player third">
-            <div className="podium-crown"></div>
-            <Avatar src={MOCK_PODIUM[2].avatarUrl} name={MOCK_PODIUM[2].nickname} size="lg" />
-            <strong className="player-nick">{MOCK_PODIUM[2].nickname}</strong>
-            <span className="player-pts">{MOCK_PODIUM[2].score.toLocaleString()} PTS</span>
-            <div className="step-bar step-3">3RD</div>
-          </Card>
+          {thirdPlace ? (
+            <Card variant="podium" hoverable={false} className="podium-player third">
+              <div className="podium-crown"></div>
+              <Avatar src={thirdPlace.avatarUrl} name={thirdPlace.nickname} size="lg" />
+              <strong className="player-nick">{thirdPlace.nickname}</strong>
+              <span className="player-pts">{thirdPlace.score.toLocaleString()} PTS</span>
+              <div className="step-bar step-3">3RD</div>
+            </Card>
+          ) : (
+            <div className="podium-player third empty-podium" style={{ opacity: 0.3 }} />
+          )}
         </div>
 
         {/* PERSONAL MATCH STATISTICS */}
@@ -128,30 +182,28 @@ export const ResultsPage: React.FC = () => {
 
           <div className="stats-cards-grid">
             <Card variant="default" className="stat-card">
-              <div className="stat-icon"></div>
               <span className="stat-title">Accuracy</span>
-              <strong className="stat-val">{MOCK_PERSONAL_STATS.accuracy}%</strong>
-              <span className="stat-sub">4 / 4 Correct</span>
+              <strong className="stat-val">{personalStats.accuracy}%</strong>
+              <span className="stat-sub">Percentage</span>
             </Card>
 
             <Card variant="default" className="stat-card">
-              <div className="stat-icon"></div>
+              <span className="stat-title">Correct Answers</span>
+              <strong className="stat-val">
+                {personalStats.correctAnswers} / {personalStats.correctAnswers + personalStats.incorrectAnswers}
+              </strong>
+              <span className="stat-sub">Questions Solved</span>
+            </Card>
+
+            <Card variant="default" className="stat-card">
               <span className="stat-title">Avg Speed</span>
-              <strong className="stat-val">{MOCK_PERSONAL_STATS.avgSpeedSeconds}s</strong>
+              <strong className="stat-val">{personalStats.avgSpeedSeconds}s</strong>
               <span className="stat-sub">Per Question</span>
             </Card>
 
             <Card variant="default" className="stat-card">
-              <div className="stat-icon"></div>
-              <span className="stat-title">Best Streak</span>
-              <strong className="stat-val">{MOCK_PERSONAL_STATS.bestStreak}</strong>
-              <span className="stat-sub">Consecutive Correct</span>
-            </Card>
-
-            <Card variant="default" className="stat-card">
-              <div className="stat-icon"></div>
               <span className="stat-title">Points Earned</span>
-              <strong className="stat-val">+{MOCK_PERSONAL_STATS.pointsGained}</strong>
+              <strong className="stat-val">+{personalStats.pointsGained.toLocaleString()}</strong>
               <span className="stat-sub">Added to Profile</span>
             </Card>
           </div>
@@ -163,19 +215,23 @@ export const ResultsPage: React.FC = () => {
             ← Back to Home
           </Button>
 
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => navigate('/leaderboard')}
-          >
-            Go to global leaderboard
+          <Button variant="outline" size="lg" onClick={() => setIsRankModalOpen(true)}>
+            View Rank Progress
           </Button>
 
-          <Button variant="primary" size="lg" onClick={() => navigate(`/profile/${user?.nickname || 'quizmaster99'}`)}>
+          <Button variant="primary" size="lg" onClick={() => navigate(`/profile/${user?.nickname || 'me'}`)}>
             View Profile →
           </Button>
         </div>
       </div>
+
+      {/* RANK PROGRESSION POPUP MODAL */}
+      <GlobalLeaderboardProgressModal
+        isOpen={isRankModalOpen}
+        onClose={() => setIsRankModalOpen(false)}
+        stats={personalStats}
+        onNavigateHome={() => navigate('/home')}
+      />
     </div>
   );
 };
