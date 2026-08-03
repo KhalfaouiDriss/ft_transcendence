@@ -82,7 +82,6 @@ app:
 
   ai:
     base-url: ${AI_SERVICE_URL:http://localhost:8001}
-    internal-secret: ${INTERNAL_SECRET:change-me-in-production}
 
   game:
     questions-per-game: 4

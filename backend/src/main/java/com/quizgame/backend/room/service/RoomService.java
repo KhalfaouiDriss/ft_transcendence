@@ -62,7 +62,7 @@ public class RoomService {
 
 		int maxPlayers = request.getMaxPlayers() != null ? request.getMaxPlayers() : 10;
 		if (maxPlayers < 2)
-			throw new IllegalArgumentException("Rooms require min_players >= 2");
+			throw new IllegalArgumentException("Rooms require at least 2 players");
 
 		String roomName = request.getName() != null && !request.getName().isBlank() ? request.getName() : "Quiz Room";
 		Boolean isPrivate = Boolean.TRUE.equals(request.getIsPrivate());
@@ -88,7 +88,7 @@ public class RoomService {
 				.status(RoomStatus.WAITING)
 				.isPublic(isPublic)
 				.isPrivate(isPrivate)
-				.minPlayers(2)
+				.minPlayers(1)
 				.maxPlayers(maxPlayers)
 				.questionCount(questionCount)
 				.category(categoryName)

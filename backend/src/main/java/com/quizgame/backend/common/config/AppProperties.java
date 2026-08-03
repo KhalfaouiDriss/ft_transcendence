@@ -43,7 +43,6 @@ public class AppProperties {
     @Setter
     public static class Ai {
         private String baseUrl;
-        private String internalSecret;
     }
 
     @Getter

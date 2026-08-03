@@ -96,7 +96,14 @@ public class GameService {
 				? appProperties.getGame().getAnswerTimeLimitSeconds()
 				: 30;
 
-		List<Question> selectedQuestions = questionService.getRandomQuestions(room.getCategoryEntity(), questionsCount);
+		String subcategory = room.getSubcategories() != null && !room.getSubcategories().isEmpty()
+				? room.getSubcategories().get(0)
+				: null;
+		String categoryName = room.getCategory() != null ? room.getCategory() :
+				(room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : "General");
+
+		List<Question> selectedQuestions = questionService.generateAndStoreQuestions(
+				room.getCategoryEntity(), categoryName, subcategory, questionsCount);
 
 		Game game = Game.builder()
 				.room(room)
