@@ -51,7 +51,8 @@ tmp/
 git_commit_strategy.md
 
 
-# file
+# files
 backend_integration_guide.md
 backend_source_of_truth.md
 endpoints.pdf
+.agents
