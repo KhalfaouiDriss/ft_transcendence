@@ -11,38 +11,61 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionConnectEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.security.Principal;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ScheduledFuture;
 
 @Component
 public class StompEventListener {
 
 	private static final Logger log = LoggerFactory.getLogger(StompEventListener.class);
 
+	private static final int DISCONNECT_GRACE_PERIOD_SECONDS = 5;
+
 	private final RoomService roomService;
 	private final RoomRepository roomRepository;
 	private final GameEventPublisher eventPublisher;
+	private final ThreadPoolTaskScheduler gameScheduler;
+	private final Map<UUID, ScheduledFuture<?>> pendingDisconnects = new ConcurrentHashMap<>();
 
 	public StompEventListener(RoomService roomService,
 			RoomRepository roomRepository,
-			GameEventPublisher eventPublisher) {
+			GameEventPublisher eventPublisher,
+			ThreadPoolTaskScheduler gameScheduler) {
 		this.roomService = roomService;
 		this.roomRepository = roomRepository;
 		this.eventPublisher = eventPublisher;
+		this.gameScheduler = gameScheduler;
 	}
 
 	@EventListener
 	public void handleSessionConnect(SessionConnectEvent event) {
 		StompHeaderAccessor accessor = StompHeaderAccessor.wrap(event.getMessage());
 		Principal user = accessor.getUser();
-		if (user != null)
+		if (user != null) {
 			log.info("STOMP session connected for user: {} (Session ID: {})", user.getName(), accessor.getSessionId());
+
+			try {
+				UUID userId = UUID.fromString(user.getName());
+				ScheduledFuture<?> pending = pendingDisconnects.remove(userId);
+				if (pending != null && !pending.isDone()) {
+					pending.cancel(false);
+					log.info("Cancelled pending disconnect cleanup for user {} (page refresh detected)", userId);
+				}
+			} catch (IllegalArgumentException ignored) {
+				// Not a UUID principal — skip
+			}
+		}
 	}
 
 	@EventListener
@@ -55,7 +78,6 @@ public class StompEventListener {
 				UUID userId = UUID.fromString(user.getName());
 				log.info("STOMP session disconnected for user: {}", userId);
 
-				// Handle room disconnect cleanup
 				Optional<Room> activeRoom = roomRepository.findActiveRoomByUserId(
 						userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS));
 
@@ -64,15 +86,27 @@ public class StompEventListener {
 					String roomCode = room.getCode();
 
 					if (room.getStatus() == RoomStatus.WAITING) {
-						log.info("Removing disconnected user {} from WAITING room {}", userId, roomCode);
-						roomService.leaveRoom(roomCode, userId);
+						log.info("Scheduling delayed disconnect cleanup for user {} from WAITING room {} ({}s grace period)",
+								userId, roomCode, DISCONNECT_GRACE_PERIOD_SECONDS);
 
-						RoomDto updatedRoom = roomService.getRoomDetails(roomCode);
-						if ("DISBANDED".equalsIgnoreCase(updatedRoom.getStatus())) {
-							eventPublisher.publishRoomState(roomCode, GameEventType.ROOM_DISBANDED, updatedRoom);
-						} else {
-							eventPublisher.publishRoomState(roomCode, GameEventType.PLAYER_LEFT, updatedRoom);
-						}
+						ScheduledFuture<?> task = gameScheduler.schedule(() -> {
+							pendingDisconnects.remove(userId);
+							try {
+								log.info("Grace period expired — removing disconnected user {} from WAITING room {}", userId, roomCode);
+								roomService.leaveRoom(roomCode, userId);
+
+								RoomDto updatedRoom = roomService.getRoomDetails(roomCode);
+								if ("DISBANDED".equalsIgnoreCase(updatedRoom.getStatus())) {
+									eventPublisher.publishRoomState(roomCode, GameEventType.ROOM_DISBANDED, updatedRoom);
+								} else {
+									eventPublisher.publishRoomState(roomCode, GameEventType.PLAYER_LEFT, updatedRoom);
+								}
+							} catch (Exception e) {
+								log.warn("Error during delayed disconnect cleanup for user {}: {}", userId, e.getMessage());
+							}
+						}, Instant.now().plusSeconds(DISCONNECT_GRACE_PERIOD_SECONDS));
+
+						pendingDisconnects.put(userId, task);
 					}
 				}
 			} catch (Exception e) {

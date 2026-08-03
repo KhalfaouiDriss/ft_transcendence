@@ -223,8 +223,6 @@ public class RoomService {
 		room = roomRepository.save(room);
 		gameService.createGameForRoom(room);
 		log.info("Room {} started by host {}", room.getCode(), userId);
-
-		eventPublisher.publishRoomState(room.getCode(), GameEventType.GAME_STARTED, null);
 		if (Boolean.TRUE.equals(room.getIsPublic()))
 			eventPublisher.publishPublicRoomsUpdate();
 		return toDto(room);

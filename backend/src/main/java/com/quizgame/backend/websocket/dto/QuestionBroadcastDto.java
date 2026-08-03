@@ -15,4 +15,6 @@ public class QuestionBroadcastDto {
     private int totalQuestions;
     private QuestionDto question;
     private int timeRemainingSeconds;
+    private int timeLimitSeconds;
+    private long questionStartedAtEpochMs;
 }

@@ -47,6 +47,7 @@ public class GameService {
 	private final PlayerStatsService playerStatsService;
 	private final AppProperties appProperties;
 	private final CategoryRepository categoryRepository;
+	private final GameOrchestrator gameOrchestrator;
 
 	public GameService(GameRepository gameRepository,
 			GameQuestionRepository gameQuestionRepository,
@@ -58,7 +59,7 @@ public class GameService {
 			PlayerStatsService playerStatsService,
 			AppProperties appProperties) {
 		this(gameRepository, gameQuestionRepository, gameAnswerRepository, answerRepository, userRepository,
-				roomRepository, questionService, playerStatsService, appProperties, null);
+				roomRepository, questionService, playerStatsService, appProperties, null, null);
 	}
 
 	@org.springframework.beans.factory.annotation.Autowired
@@ -71,7 +72,8 @@ public class GameService {
 			QuestionService questionService,
 			PlayerStatsService playerStatsService,
 			AppProperties appProperties,
-			CategoryRepository categoryRepository) {
+			CategoryRepository categoryRepository,
+			@org.springframework.context.annotation.Lazy GameOrchestrator gameOrchestrator) {
 		this.gameRepository = gameRepository;
 		this.gameQuestionRepository = gameQuestionRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
@@ -82,6 +84,7 @@ public class GameService {
 		this.playerStatsService = playerStatsService;
 		this.appProperties = appProperties;
 		this.categoryRepository = categoryRepository;
+		this.gameOrchestrator = gameOrchestrator;
 	}
 
 	@Transactional
@@ -133,17 +136,23 @@ public class GameService {
 
 		List<GameQuestion> questions = gameQuestionRepository.findByGameIdOrderByOrderIndexAsc(game.getId());
 		int totalQuestions = questions.size();
-		int currentQuestionIndex = calculateCurrentQuestionIndex(game, questions);
+		Integer activeIndex = (gameOrchestrator != null) ? gameOrchestrator.getActiveQuestionIndex(roomCode) : null;
+		int currentQuestionIndex = (activeIndex != null) ? activeIndex : calculateCurrentQuestionIndex(game, questions);
 
 		GameQuestion currentGq = (currentQuestionIndex < totalQuestions) ? questions.get(currentQuestionIndex) : null;
 		QuestionDto questionDto = null;
 		boolean hasAnsweredCurrent = false;
+		UUID userSelectedAnswerId = null;
 		Integer timeRemaining = null;
 
 		if (currentGq != null && game.getStatus() == GameStatus.IN_PROGRESS) {
 			questionDto = toQuestionDto(currentGq.getQuestion());
-			hasAnsweredCurrent = gameAnswerRepository.findByGameQuestionIdAndUserId(currentGq.getId(), userId)
-					.isPresent();
+			Optional<GameAnswer> existingAnswerOpt = gameAnswerRepository.findByGameQuestionIdAndUserId(currentGq.getId(), userId);
+			if (existingAnswerOpt.isPresent()) {
+				hasAnsweredCurrent = true;
+				if (existingAnswerOpt.get().getAnswer() != null)
+					userSelectedAnswerId = existingAnswerOpt.get().getAnswer().getId();
+			}
 			timeRemaining = calculateTimeRemaining(game, currentGq, currentQuestionIndex);
 		}
 
@@ -158,6 +167,7 @@ public class GameService {
 				.currentQuestion(questionDto)
 				.timeRemainingSeconds(timeRemaining)
 				.hasUserAnsweredCurrentQuestion(hasAnsweredCurrent)
+				.userSelectedAnswerId(userSelectedAnswerId)
 				.playerScores(playerScores)
 				.startedAt(game.getStartedAt())
 				.endedAt(game.getEndedAt())

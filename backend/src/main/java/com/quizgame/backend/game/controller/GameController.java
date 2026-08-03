@@ -4,7 +4,9 @@ import com.quizgame.backend.common.dto.ApiResponse;
 import com.quizgame.backend.game.dto.AnswerSubmissionRequest;
 import com.quizgame.backend.game.dto.AnswerSubmissionResponse;
 import com.quizgame.backend.game.dto.GameStateDto;
+import com.quizgame.backend.game.service.GameOrchestrator;
 import com.quizgame.backend.game.service.GameService;
+import com.quizgame.backend.websocket.dto.QuestionBroadcastDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,9 +26,11 @@ import java.util.UUID;
 public class GameController {
 
     private final GameService gameService;
+    private final GameOrchestrator gameOrchestrator;
 
-    public GameController(GameService gameService) {
+    public GameController(GameService gameService, GameOrchestrator gameOrchestrator) {
         this.gameService = gameService;
+        this.gameOrchestrator = gameOrchestrator;
     }
 
     @Operation(summary = "Get current game state", description = "Returns the current state of the game in the room, active question, time remaining, and scores.")
@@ -42,6 +46,15 @@ public class GameController {
         UUID userId = UUID.fromString(userDetails.getUsername());
         GameStateDto gameState = gameService.getGameState(code, userId);
         return ResponseEntity.ok(ApiResponse.success(gameState));
+    }
+
+    @Operation(summary = "Get live orchestrator state", description = "Returns the current question and accurate remaining time from the in-memory game orchestrator. Used for page-refresh recovery during an active game.")
+    @GetMapping("/{code}/game/live")
+    public ResponseEntity<ApiResponse<QuestionBroadcastDto>> getLiveGameState(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @PathVariable String code) {
+        QuestionBroadcastDto liveState = gameOrchestrator.getCurrentState(code);
+        return ResponseEntity.ok(ApiResponse.success(liveState));
     }
 
     @Operation(summary = "Submit answer for current question", description = "Submits an answer choice for the active question. Answer correctness and points are backend-authoritative.")

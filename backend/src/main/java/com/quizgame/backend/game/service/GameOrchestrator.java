@@ -125,11 +125,17 @@ public class GameOrchestrator {
 			GameQuestion gq = questions.get(questionIndex);
 			int timeLimit = gq.getTimeLimitSecs();
 			QuestionDto questionDto = toQuestionDto(gq);
+			long nowMs = System.currentTimeMillis();
+			session.setQuestionStartedAtEpochMs(nowMs);
+			session.setCurrentTimeLimitSecs(timeLimit);
+
 			QuestionBroadcastDto broadcastDto = QuestionBroadcastDto.builder()
 					.questionIndex(questionIndex)
 					.totalQuestions(session.getTotalQuestions())
 					.question(questionDto)
 					.timeRemainingSeconds(timeLimit)
+					.timeLimitSeconds(timeLimit)
+					.questionStartedAtEpochMs(nowMs)
 					.build();
 
 			eventPublisher.publishQuestion(roomCode, broadcastDto);
@@ -256,6 +262,44 @@ public class GameOrchestrator {
 		eventPublisher.publishPublicRoomsUpdate();
 	}
 
+	public Integer getActiveQuestionIndex(String roomCode) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		return session != null ? session.getCurrentQuestionIndex() : null;
+	}
+
+	/**
+	 * Returns the current live game state for a room from the in-memory session.
+	 * Used by the REST /game endpoint so that clients can rejoin mid-game
+	 * (e.g. after page refresh) and see the correct question + timer.
+	 */
+	@Transactional(readOnly = true)
+	public QuestionBroadcastDto getCurrentState(String roomCode) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		if (session == null) return null;
+
+		synchronized (session) {
+			int idx = session.getCurrentQuestionIndex();
+			List<GameQuestion> questions = gameQuestionRepository
+					.findByGameIdWithQuestionsAndAnswers(session.getGameId());
+			if (idx >= questions.size()) return null;
+
+			GameQuestion gq = questions.get(idx);
+			QuestionDto questionDto = toQuestionDto(gq);
+
+			long elapsedMs = System.currentTimeMillis() - session.getQuestionStartedAtEpochMs();
+			int remaining = Math.max(0, session.getCurrentTimeLimitSecs() - (int)(elapsedMs / 1000));
+
+			return QuestionBroadcastDto.builder()
+					.questionIndex(idx)
+					.totalQuestions(session.getTotalQuestions())
+					.question(questionDto)
+					.timeRemainingSeconds(remaining)
+					.timeLimitSeconds(session.getCurrentTimeLimitSecs())
+					.questionStartedAtEpochMs(session.getQuestionStartedAtEpochMs())
+					.build();
+		}
+	}
+
 	private QuestionDto toQuestionDto(GameQuestion gq) {
 		List<com.quizgame.backend.question.dto.AnswerOptionDto> answerOptions = gq.getQuestion().getAnswers().stream()
 				.map(a -> com.quizgame.backend.question.dto.AnswerOptionDto.builder()
@@ -278,6 +322,8 @@ public class GameOrchestrator {
 		private boolean questionActive = false;
 		private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
 		private ScheduledFuture<?> scheduledTimer;
+		private long questionStartedAtEpochMs = 0;
+		private int currentTimeLimitSecs = 30;
 
 		public ActiveGameSession(String roomCode, UUID gameId, int totalQuestions) {
 			this.roomCode = roomCode;
@@ -326,6 +372,22 @@ public class GameOrchestrator {
 			if (scheduledTimer != null && !scheduledTimer.isDone()) {
 				scheduledTimer.cancel(false);
 			}
+		}
+
+		public long getQuestionStartedAtEpochMs() {
+			return questionStartedAtEpochMs;
+		}
+
+		public void setQuestionStartedAtEpochMs(long questionStartedAtEpochMs) {
+			this.questionStartedAtEpochMs = questionStartedAtEpochMs;
+		}
+
+		public int getCurrentTimeLimitSecs() {
+			return currentTimeLimitSecs;
+		}
+
+		public void setCurrentTimeLimitSecs(int currentTimeLimitSecs) {
+			this.currentTimeLimitSecs = currentTimeLimitSecs;
 		}
 	}
 }
