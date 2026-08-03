@@ -91,7 +91,6 @@ public class LeaderboardService {
 					: userAnswers.stream().mapToLong(ga -> ga.getPointsEarned() != null ? ga.getPointsEarned() : 0).sum();
 
 			int totalWins = (stats != null && stats.getTotalWins() != null) ? stats.getTotalWins() : 0;
-
 			int gamesPlayed = (stats != null && stats.getTotalRooms() != null && stats.getTotalRooms() > 0)
 					? stats.getTotalRooms()
 					: (int) userAnswers.stream()
@@ -109,7 +108,7 @@ public class LeaderboardService {
 			}
 
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(rank)
+					.rank(0L) // Will be set after sorting
 					.id(user.getId())
 					.nickname(user.getNickname())
 					.avatarUrl(user.getAvatarUrl())
@@ -122,6 +121,15 @@ public class LeaderboardService {
 					.build();
 			entries.add(entry);
 		}
+
+		if ("games".equals(sort))
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		else if ("accuracy".equals(sort))
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
+		else
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed());
+		for (int i = 0; i < entries.size(); i++)
+			entries.get(i).setRank(startRank + i);
 		return new PageImpl<>(entries, pageable, usersPage.getTotalElements());
 	}
 
@@ -144,11 +152,10 @@ public class LeaderboardService {
 		Page<PlayerCategoryStats> statsPage;
 		String sort = sortBy != null ? sortBy.toLowerCase().trim() : "score";
 
-		if ("games".equals(sort)) {
+		if ("games".equals(sort))
 			statsPage = playerCategoryStatsRepository.findByCategoryLeaderboardByGames(categoryId, search, pageable);
-		} else {
+		else
 			statsPage = playerCategoryStatsRepository.findByCategoryLeaderboardByScore(categoryId, search, pageable);
-		}
 		List<LeaderboardEntryDto> entries = new ArrayList<>();
 		long startRank = (long) pageable.getPageNumber() * pageable.getPageSize() + 1;
 		List<PlayerCategoryStats> content = statsPage.getContent();
@@ -168,7 +175,7 @@ public class LeaderboardService {
 			}
 
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(rank)
+					.rank(0L) // Will be set after sorting
 					.id(uId)
 					.nickname(stats.getUser() != null ? stats.getUser().getNickname() : null)
 					.avatarUrl(stats.getUser() != null ? stats.getUser().getAvatarUrl() : null)
@@ -181,6 +188,15 @@ public class LeaderboardService {
 					.build();
 			entries.add(entry);
 		}
+
+		if ("games".equals(sort)) {
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		} else if ("accuracy".equals(sort))
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
+		else
+			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed());
+		for (int i = 0; i < entries.size(); i++)
+			entries.get(i).setRank(startRank + i);
 		return new PageImpl<>(entries, pageable, statsPage.getTotalElements());
 	}
 }
