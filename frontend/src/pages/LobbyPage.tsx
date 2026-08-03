@@ -30,6 +30,20 @@ export const LobbyPage: React.FC = () => {
     if (roomId) {
       RoomService.getRoomDetails(roomId)
         .then((r) => {
+          // If the game is already in progress, redirect to the game page
+          const statusLower = (r.status || '').toLowerCase();
+          if (statusLower === 'in_game' || statusLower === 'in_progress') {
+            showToast('Game is already in progress! Joining...', 'info');
+            navigate(`/game/${r.code || roomId}`, { replace: true });
+            return;
+          }
+          // If the room is disbanded or finished, redirect home
+          if (statusLower === 'disbanded' || statusLower === 'finished') {
+            showToast('This room is no longer available.', 'warning');
+            navigate('/home', { replace: true });
+            return;
+          }
+
           setRoom(r);
           const mappedPlayers = r.players.map((p: any) => ({
             id: p.userId || p.id,
@@ -40,6 +54,30 @@ export const LobbyPage: React.FC = () => {
             isHost: (p.userId || p.id) === r.hostId,
           }));
           setPlayers(mappedPlayers);
+
+          // Check if current user is in the room, if not try to re-join (handles refresh)
+          const isParticipant = mappedPlayers.some(
+            (p: Player) => user?.id && String(p.id).toLowerCase() === String(user.id).toLowerCase()
+          );
+          if (!isParticipant && user?.id) {
+            RoomService.joinRoom(roomId)
+              .then((joinedRoom) => {
+                setRoom(joinedRoom);
+                const rejoinedPlayers = joinedRoom.players.map((p: any) => ({
+                  id: p.userId || p.id,
+                  nickname: p.nickname,
+                  avatarUrl: p.avatarUrl || '',
+                  score: p.score || 0,
+                  isReady: p.isReady ?? p.ready ?? false,
+                  isHost: (p.userId || p.id) === joinedRoom.hostId,
+                }));
+                setPlayers(rejoinedPlayers);
+              })
+              .catch((joinErr) => {
+                console.warn('Could not re-join room:', joinErr);
+              });
+          }
+
           setIsLoading(false);
         })
         .catch((e) => {
