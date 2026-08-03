@@ -25,6 +25,8 @@ export const LobbyPage: React.FC = () => {
   const [players, setPlayers] = useState<Player[]>([]);
   const [isLoading, setIsLoading] = useState(!stateRoomData);
   const [isSelfReady, setIsSelfReady] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [showRulesOverlay, setShowRulesOverlay] = useState(false);
 
   useEffect(() => {
     if (roomId) {
@@ -170,8 +172,11 @@ export const LobbyPage: React.FC = () => {
 
     const unsubscribeStart = wsService.on('room:started', () => {
       const activeCode = room?.code || roomId;
-      showToast('Game started! Transitioning all players to arena...', 'success');
-      navigate(`/game/${activeCode}`, { state: { room, players } });
+      setShowRulesOverlay(true);
+      // Give players time to read rules while AI generation happens in the background (mocked by delay)
+      setTimeout(() => {
+        navigate(`/game/${activeCode}`, { state: { room, players } });
+      }, 5000);
     });
 
     const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
@@ -203,9 +208,10 @@ export const LobbyPage: React.FC = () => {
     const targetCode = room?.code || roomId;
     if (!targetCode) return;
 
+    setIsStarting(true);
     // Send STOMP start — the backend GameOrchestrator handles game creation,
     // broadcasts GAME_STARTED to all subscribers, and begins question scheduling.
-    // The room:started listener above navigates ALL clients (including the host) to the game page.
+    // The room:started listener above handles showing the rules overlay and navigating.
     wsService.send('room:started', { roomCode: targetCode });
   };
 
@@ -229,6 +235,7 @@ export const LobbyPage: React.FC = () => {
   const currentUserPlayer = players.find((p) => p.id === user?.id);
   const isHost = currentUserPlayer?.isHost ?? false;
   const emptySlotsCount = room ? Math.max(0, room.maxPlayers - players.length) : 0;
+  const isAllReady = players.filter((p) => !p.isHost).every((p) => p.isReady);
 
   if (isLoading || !room) {
     return (
@@ -288,9 +295,15 @@ export const LobbyPage: React.FC = () => {
               >
                 <div className="slot-header">
                   <Avatar src={p.avatarUrl} name={p.nickname} size="lg" isHost={p.isHost} />
-                  <Badge variant={p.isReady ? 'green' : 'outline'} size="sm">
-                    {p.isReady ? '✓ Ready' : 'Waiting...'}
-                  </Badge>
+                  {!p.isHost ? (
+                    <Badge variant={p.isReady ? 'green' : 'outline'} size="sm">
+                      {p.isReady ? '✓ Ready' : 'Waiting...'}
+                    </Badge>
+                  ) : (
+                    <Badge variant="purple" size="sm">
+                      ★ Host
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="slot-user-info">
@@ -317,22 +330,45 @@ export const LobbyPage: React.FC = () => {
           </Button>
 
           <div className="main-controls">
-            <Button
-              variant={isSelfReady ? 'secondary' : 'primary'}
-              size="lg"
-              onClick={handleToggleReady}
-            >
-              {isSelfReady ? '✕ Set Not Ready' : '✓ Ready Up'}
-            </Button>
+            {!isHost && (
+              <Button
+                variant={isSelfReady ? 'secondary' : 'primary'}
+                size="lg"
+                onClick={handleToggleReady}
+              >
+                {isSelfReady ? '✕ Set Not Ready' : '✓ Ready Up'}
+              </Button>
+            )}
 
             {isHost && (
-              <Button variant="primary" size="lg" onClick={handleStartGame}>
-                Start Game →
+              <Button 
+                variant="primary" 
+                size="lg" 
+                onClick={handleStartGame}
+                disabled={!isAllReady || isStarting}
+                title={!isAllReady ? "All players must be ready to start" : ""}
+              >
+                {isStarting ? "Starting..." : "Start Game →"}
               </Button>
             )}
           </div>
         </div>
       </div>
+
+      {showRulesOverlay && (
+        <div className="rules-overlay">
+          <div className="rules-content">
+            <h2>Generating Arena...</h2>
+            <h3>Rules of the Game</h3>
+            <ul className="rules-list">
+              <li>1 - You <strong>can't undo</strong> your answer once submitted.</li>
+              <li>2 - Using <strong>hints</strong> will deduct points from your final score.</li>
+              <li>3 - <strong>Think</strong>, <strong>Master</strong>, <strong>Enjoy!</strong></li>
+            </ul>
+            <div className="rules-spinner"></div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
