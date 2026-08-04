@@ -4,6 +4,7 @@ import com.quizgame.backend.category.entity.Category;
 import com.quizgame.backend.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.domain.Persistable;
 
 @Entity
 @Table(name = "player_category_stats")
@@ -12,7 +13,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PlayerCategoryStats {
+public class PlayerCategoryStats implements Persistable<PlayerCategoryStatsId> {
 
     @EmbeddedId
     private PlayerCategoryStatsId id;
@@ -34,4 +35,24 @@ public class PlayerCategoryStats {
     @Column(name = "total_games", nullable = false)
     @Builder.Default
     private Integer totalGames = 0;
+
+    @Transient
+    @Builder.Default
+    private boolean isNewRecord = true;
+
+    @Override
+    public PlayerCategoryStatsId getId() {
+        return id;
+    }
+
+    @Override
+    public boolean isNew() {
+        return isNewRecord;
+    }
+
+    @PrePersist
+    @PostLoad
+    void markNotNew() {
+        this.isNewRecord = false;
+    }
 }

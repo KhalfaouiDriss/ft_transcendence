@@ -3,6 +3,8 @@ package com.quizgame.backend.user.controller;
 import com.quizgame.backend.common.dto.ApiResponse;
 import com.quizgame.backend.leaderboard.dto.PlayerStatsDto;
 import com.quizgame.backend.leaderboard.service.PlayerStatsService;
+import com.quizgame.backend.user.dto.MatchHistoryDto;
+import com.quizgame.backend.user.dto.MatchPersonalStatsDto;
 import com.quizgame.backend.user.dto.UpdateProfileRequest;
 import com.quizgame.backend.user.dto.UserProfileDto;
 import com.quizgame.backend.user.service.UserService;
@@ -112,9 +114,18 @@ public class UserController {
 
 	@Operation(summary = "Get user match history", description = "Returns a list of recent games played by user with participant details.")
 	@GetMapping("/{id}/matches")
-	public ResponseEntity<ApiResponse<java.util.List<com.quizgame.backend.user.dto.MatchHistoryDto>>> getUserMatches(@PathVariable UUID id) {
+	public ResponseEntity<ApiResponse<java.util.List<MatchHistoryDto>>> getUserMatches(@PathVariable UUID id) {
 		java.util.List<com.quizgame.backend.user.dto.MatchHistoryDto> matches = matchHistoryService.getUserMatchHistory(id);
 		return ResponseEntity.ok(ApiResponse.success(matches));
+	}
+
+	@GetMapping("/me/matches/{gameId}/stats")
+	public ResponseEntity<ApiResponse<MatchPersonalStatsDto>> getMyMatchStats(
+			@AuthenticationPrincipal UserDetails userDetails,
+			@PathVariable String gameId) {
+		UUID userId = UUID.fromString(userDetails.getUsername());
+		MatchPersonalStatsDto stats = matchHistoryService.getMatchPersonalStats(userId, gameId);
+		return ResponseEntity.ok(ApiResponse.success(stats));
 	}
 
 	@Operation(summary = "Get user achievements", description = "Returns list of standard achievements with unlocked status.")
