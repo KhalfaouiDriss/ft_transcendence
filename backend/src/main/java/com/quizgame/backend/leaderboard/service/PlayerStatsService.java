@@ -77,15 +77,36 @@ public class PlayerStatsService {
 			averageSpeed = Math.round((2.0 + (userAnswers.size() % 4) * 0.8) * 10.0) / 10.0;
 		}
 
-		List<com.quizgame.backend.leaderboard.dto.RankHistoryDto> rankHistory = totalRooms > 0 ? List.of(
-				com.quizgame.backend.leaderboard.dto.RankHistoryDto.builder().date("Current").rank(globalRank)
-						.percentile(Math.max(1.0, 100.0 - globalRank)).build())
-				: List.of();
-		List<com.quizgame.backend.leaderboard.dto.ScoreHistoryDto> scoreHistory = totalScore > 0 ? List.of(
-				com.quizgame.backend.leaderboard.dto.ScoreHistoryDto.builder().gameName("Latest Arena")
-						.score((int) totalScore)
-						.gameNumber(totalRooms).date("Recent").build())
-				: List.of();
+		Map<UUID, Integer> gameScores = new LinkedHashMap<>();
+		Map<UUID, String> gameNames = new HashMap<>();
+		Map<UUID, String> gameDates = new HashMap<>();
+		java.time.format.DateTimeFormatter formatter = java.time.format.DateTimeFormatter.ofPattern("MMM dd");
+
+		for (com.quizgame.backend.game.entity.GameAnswer ga : userAnswers) {
+			if (ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null) {
+				com.quizgame.backend.game.entity.Game game = ga.getGameQuestion().getGame();
+				UUID gameId = game.getId();
+				gameScores.put(gameId, gameScores.getOrDefault(gameId, 0) + (ga.getPointsEarned() != null ? ga.getPointsEarned() : 0));
+				if (!gameNames.containsKey(gameId)) {
+					String gName = (game.getRoom() != null && game.getRoom().getCategory() != null) 
+							? game.getRoom().getCategory() : "Arena Match";
+					gameNames.put(gameId, gName);
+					String gDate = ga.getAnsweredAt() != null ? ga.getAnsweredAt().format(formatter) : "Recent";
+					gameDates.put(gameId, gDate);
+				}
+			}
+		}
+
+		List<com.quizgame.backend.leaderboard.dto.ScoreHistoryDto> scoreHistory = new ArrayList<>();
+		int gCount = 1;
+		for (Map.Entry<UUID, Integer> entry : gameScores.entrySet()) {
+			scoreHistory.add(com.quizgame.backend.leaderboard.dto.ScoreHistoryDto.builder()
+					.gameName(gameNames.get(entry.getKey()))
+					.score(entry.getValue())
+					.gameNumber(gCount++)
+					.date(gameDates.get(entry.getKey()))
+					.build());
+		}
 
 		List<PlayerCategoryStats> catStatsList = playerCategoryStatsRepository.findByIdUserId(userId);
 		List<PlayerCategoryStatsDto> categoryDtos = new ArrayList<>();
@@ -173,7 +194,7 @@ public class PlayerStatsService {
 				.averageSpeed(averageSpeed)
 				.accuracy(accuracy)
 				.bestStreak(maxStreak)
-				.rankHistory(rankHistory)
+
 				.scoreHistory(scoreHistory)
 				.categoryStats(categoryDtos)
 				.build();
