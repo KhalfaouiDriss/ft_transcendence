@@ -66,7 +66,7 @@ export const ResultsPage: React.FC = () => {
       const meIdx = formattedPodium.findIndex(
         (p) => String(p.id).toLowerCase() === String(user?.id).toLowerCase()
       );
-      
+
       const calculatedRank = meIdx !== -1 ? meIdx + 1 : 1;
       const calculatedScore = meIdx !== -1 ? formattedPodium[meIdx].score : formattedPodium[0]?.score || 0;
 

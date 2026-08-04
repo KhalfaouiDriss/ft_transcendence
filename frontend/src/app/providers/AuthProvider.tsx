@@ -79,6 +79,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadUser();
   }, []);
 
+  // Periodic silent token refresh to prevent session and WebSocket disconnects
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    // Refresh token every 14 minutes (840000 ms) since the access token expires in 15 mins
+    const interval = setInterval(() => {
+      ApiClient.post("/auth/refresh").catch(() => {
+        // If refresh fails in the background (e.g. refresh token expired), clear user state
+        setUser(null);
+        localStorage.removeItem('aitquiz_user');
+      });
+    }, 840000);
+
+    return () => clearInterval(interval);
+  }, [isAuthenticated]);
+
   const login = async (email: string, password: string) => {
     try {
       setIsLoading(true);

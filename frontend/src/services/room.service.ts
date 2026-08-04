@@ -58,6 +58,15 @@ export const RoomService = {
     return res.data;
   },
 
+  async getActiveRoom(): Promise<QuizRoom | null> {
+    try {
+      const res = await ApiClient.get<ApiResponse<QuizRoom>>('/rooms/active');
+      return res.data || null;
+    } catch (e) {
+      return null;
+    }
+  },
+
   async disbandRoom(code: string): Promise<void> {
     await ApiClient.delete<ApiResponse<void>>(`/rooms/${code}`);
   }
