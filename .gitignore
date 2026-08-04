@@ -11,7 +11,10 @@ build/
 out/
 .vite/
 frontend/.vite/
+
+# folders
 backend/
+ai_service/
 
 # Environment files
 .env

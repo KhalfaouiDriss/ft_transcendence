@@ -313,7 +313,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
                 <div className="chart-container" style={{ width: '100%', height: '300px' }}>
                   {(() => {
-                    const displayHistory = stats?.scoreHistory || [];
+                    const displayHistory = (stats?.scoreHistory || []).slice(-5);
                     if (displayHistory.length === 0) {
                       return (
                         <div className="empty-history-text" style={{ padding: '20px', color: 'var(--text-secondary)', textAlign: 'center', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -331,7 +331,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                             </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255, 255, 255, 0.1)" />
-                          <XAxis dataKey="date" stroke="rgba(255,255,255,0.3)" tick={{fill: 'rgba(255,255,255,0.5)'}} />
+                          <XAxis dataKey="gameName" stroke="rgba(255,255,255,0.3)" tick={{fill: 'rgba(255,255,255,0.5)'}} />
                           <YAxis stroke="rgba(255,255,255,0.3)" tick={{fill: 'rgba(255,255,255,0.5)'}} />
                           <Tooltip 
                             contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px' }} 
