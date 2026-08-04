@@ -24,7 +24,6 @@ public class PlayerStatsDto {
     private Double averageSpeed;
     private Double accuracy;
     private Integer bestStreak;
-    private List<RankHistoryDto> rankHistory;
     private List<ScoreHistoryDto> scoreHistory;
     private List<PlayerCategoryStatsDto> categoryStats;
 }
