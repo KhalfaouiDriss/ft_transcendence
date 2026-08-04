@@ -44,4 +44,9 @@ export const UserService = {
     const res = await ApiClient.get<ApiResponse<Achievement[]>>(`/users/${userId}/achievements`);
     return res.data;
   },
+
+  async getMatchPersonalStats(gameId: string): Promise<any> {
+    const res = await ApiClient.get<ApiResponse<any>>(`/users/me/matches/${gameId}/stats`);
+    return res.data;
+  },
 };

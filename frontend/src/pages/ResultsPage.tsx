@@ -23,6 +23,7 @@ export const ResultsPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { gameId } = useParams<{ gameId: string }>();
 
   const [podium, setPodium] = useState<PodiumPlayer[]>([]);
   const [userRank, setUserRank] = useState<number>(1);
@@ -72,14 +73,34 @@ export const ResultsPage: React.FC = () => {
       setUserRank(calculatedRank);
       setUserScore(calculatedScore);
 
-      setPersonalStats((prev) => ({
-        ...prev,
-        score: calculatedScore,
-        pointsGained: calculatedScore,
-        newRank: calculatedRank,
-        previousRank: calculatedRank + 2,
-        rankGained: 2,
-      }));
+      if (gameId) {
+        UserService.getMatchPersonalStats(gameId)
+          .then((stats) => {
+            setPersonalStats((prev) => ({
+              ...prev,
+              score: calculatedScore,
+              pointsGained: calculatedScore,
+              newRank: calculatedRank,
+              previousRank: calculatedRank + (stats.rankGained || 0),
+              rankGained: stats.rankGained || 0,
+              correctAnswers: stats.correctAnswers || 0,
+              incorrectAnswers: stats.incorrectAnswers || 0,
+              accuracy: stats.accuracy || 0,
+              avgSpeedSeconds: stats.avgSpeedSeconds || 0,
+              bestStreak: stats.bestStreak || 0,
+            }));
+          })
+          .catch(console.error);
+      } else {
+        setPersonalStats((prev) => ({
+          ...prev,
+          score: calculatedScore,
+          pointsGained: calculatedScore,
+          newRank: calculatedRank,
+          previousRank: calculatedRank + 2,
+          rankGained: 2,
+        }));
+      }
       return;
     }
 
@@ -105,14 +126,34 @@ export const ResultsPage: React.FC = () => {
             const scoreVal = me ? me.score : formattedPodium[0]?.score || 0;
             setUserScore(scoreVal);
 
-            setPersonalStats((prev) => ({
-              ...prev,
-              score: scoreVal,
-              pointsGained: scoreVal,
-              newRank: latestMatch.userRank || 1,
-              previousRank: (latestMatch.userRank || 1) + 3,
-              rankGained: 3,
-            }));
+            if (gameId) {
+              UserService.getMatchPersonalStats(gameId)
+                .then((stats) => {
+                  setPersonalStats((prev) => ({
+                    ...prev,
+                    score: scoreVal,
+                    pointsGained: scoreVal,
+                    newRank: latestMatch.userRank || 1,
+                    previousRank: (latestMatch.userRank || 1) + (stats.rankGained || 0),
+                    rankGained: stats.rankGained || 0,
+                    correctAnswers: stats.correctAnswers || 0,
+                    incorrectAnswers: stats.incorrectAnswers || 0,
+                    accuracy: stats.accuracy || 0,
+                    avgSpeedSeconds: stats.avgSpeedSeconds || 0,
+                    bestStreak: stats.bestStreak || 0,
+                  }));
+                })
+                .catch(console.error);
+            } else {
+              setPersonalStats((prev) => ({
+                ...prev,
+                score: scoreVal,
+                pointsGained: scoreVal,
+                newRank: latestMatch.userRank || 1,
+                previousRank: (latestMatch.userRank || 1) + 3,
+                rankGained: 3,
+              }));
+            }
           }
         })
         .catch(console.error);
