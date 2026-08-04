@@ -235,46 +235,6 @@
   font-size: 0.65rem;
 }
 
-/* RANK HISTORY */
-.rank-history {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  flex: 1;
-  justify-content: space-evenly;
-}
-
-.rank-row {
-  display: grid;
-  grid-template-columns: 80px 1fr 55px;
-  align-items: center;
-  gap: 12px;
-}
-
-.rank-date {
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
-.rank-progress {
-  height: 8px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.rank-progress div {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--purple);
-}
-
-.rank-number {
-  color: var(--yellow);
-  font-size: 0.75rem;
-  font-weight: 900;
-  text-align: right;
-}
 
 /* ANALYTICS GRID CARDS */
 .analytics-grid {

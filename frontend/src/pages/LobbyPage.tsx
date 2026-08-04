@@ -358,7 +358,7 @@ export const LobbyPage: React.FC = () => {
       {showRulesOverlay && (
         <div className="rules-overlay">
           <div className="rules-content">
-            <h2>Generating Arena...</h2>
+            <h2>Get Ready!</h2>
             <h3>Rules of the Game</h3>
             <ul className="rules-list">
               <li>1 - You <strong>can't undo</strong> your answer once submitted.</li>

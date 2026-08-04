@@ -302,8 +302,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         {/* ANALYTICS SECTION */}
         {activeTab === 'analytics' && (
           <section id="analytics" className="analytics-section">
-            {/* ROW 1: PLAYER PROGRESS & RANK HISTORY */}
-            <div className="dashboard-grid">
+            {/* ROW 1: PLAYER PROGRESS */}
+            <div style={{ width: '100%', marginBottom: '20px' }}>
               {/* PLAYER PROGRESS SVG LINE CHART */}
               <div className="dashboard-card">
                 <div className="card-title">
@@ -313,17 +313,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
                 <div className="chart-container" style={{ width: '100%', height: '300px' }}>
                   {(() => {
-                    const displayHistory = (stats?.scoreHistory && stats.scoreHistory.length > 1) 
-                      ? stats.scoreHistory 
-                      : [
-                          { date: 'Mon', score: 120 },
-                          { date: 'Tue', score: 250 },
-                          { date: 'Wed', score: 180 },
-                          { date: 'Thu', score: 450 },
-                          { date: 'Fri', score: 400 },
-                          { date: 'Sat', score: 750 },
-                          { date: 'Sun', score: Math.max(800, stats?.totalScore || 0) },
-                        ];
+                    const displayHistory = stats?.scoreHistory || [];
+                    if (displayHistory.length === 0) {
+                      return (
+                        <div className="empty-history-text" style={{ padding: '20px', color: 'var(--text-secondary)', textAlign: 'center', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          No score history recorded yet. Play games to track progress!
+                        </div>
+                      );
+                    }
                     return (
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={displayHistory} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
@@ -353,30 +350,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 </div>
               </div>
 
-              {/* RANK HISTORY */}
-              <div className="dashboard-card">
-                <div className="card-title">
-                  <h2>Rank History</h2>
-                </div>
 
-                <div className="rank-history">
-                  {stats?.rankHistory && stats.rankHistory.length > 0 ? (
-                    stats.rankHistory.map((item, idx) => (
-                      <div key={idx} className="rank-row">
-                        <div className="rank-date">{item.date}</div>
-                        <div className="rank-progress">
-                          <div style={{ width: `${Math.max(10, Math.min(100, 100 - item.rank))}%` }}></div>
-                        </div>
-                        <div className="rank-number">#{item.rank}</div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="empty-history-text" style={{ padding: '20px', color: 'var(--text-secondary)' }}>
-                      No rank history recorded yet. Play games to track progress!
-                    </div>
-                  )}
-                </div>
-              </div>
             </div>
 
             {/* ROW 2: 4 METRIC ANALYTICS CARDS */}

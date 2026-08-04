@@ -134,11 +134,6 @@ export interface PlayerCategoryStats {
   accuracy?: number;
 }
 
-export interface RankHistoryEntry {
-  date: string;
-  rank: number;
-}
-
 export interface ScoreHistoryEntry {
   date: string;
   score: number;
@@ -156,7 +151,6 @@ export interface PlayerStats {
   averageSpeed: number;
   accuracy: number;
   bestStreak: number;
-  rankHistory?: RankHistoryEntry[];
   scoreHistory?: ScoreHistoryEntry[];
   categoryStats?: PlayerCategoryStats[];
 }
