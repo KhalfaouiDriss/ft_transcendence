@@ -8,6 +8,7 @@ import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { UserService } from '@/services/user.service';
 import { stompService } from '@/services/stomp.service';
 import firstBloodImg from '@/assets/first_blod.png';
@@ -50,6 +51,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [matches, setMatches] = useState<MatchHistory[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAllMatchesModalOpen, setIsAllMatchesModalOpen] = useState(false);
 
   // Keep form fields synced if user context updates
   useEffect(() => {
@@ -421,22 +423,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
                 <div className="recent-games">
                   {matches && matches.length > 0 ? (
-                    matches.map((game) => (
-                      <div 
-                        key={game.id} 
-                        className="game-row clickable-row"
-                        style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
-                        onClick={() => setSelectedGame(game)}
-                      >
-                        <div className="game-info">
-                          <div>
-                            <div className="game-name">{game.name}</div>
-                            <div className="game-date">{game.date}</div>
+                    <>
+                      {matches.slice(0, 4).map((game) => (
+                        <div 
+                          key={game.id} 
+                          className="game-row clickable-row"
+                          style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
+                          onClick={() => setSelectedGame(game)}
+                        >
+                          <div className="game-info">
+                            <div>
+                              <div className="game-name">{game.name}</div>
+                              <div className="game-date">{game.date}</div>
+                            </div>
                           </div>
+                          <div className="game-score">#{game.userRank}</div>
                         </div>
-                        <div className="game-score">#{game.userRank}</div>
-                      </div>
-                    ))
+                      ))}
+                      {matches.length > 4 && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => setIsAllMatchesModalOpen(true)}
+                          style={{ width: '100%', marginTop: '10px' }}
+                        >
+                          View All
+                        </Button>
+                      )}
+                    </>
                   ) : (
                     <div style={{ padding: '20px', color: 'var(--text-secondary)' }}>
                       No recent matches played yet.
@@ -671,6 +685,35 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         onClose={() => setIsDisable2FAModalOpen(false)}
         onConfirm={handleConfirmDisable2FA}
       />
+
+      {/* All Matches Modal */}
+      <Modal
+        isOpen={isAllMatchesModalOpen}
+        onClose={() => setIsAllMatchesModalOpen(false)}
+        title="All Recent Games"
+      >
+        <div style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: '10px' }}>
+          {matches.map((game) => (
+            <div 
+              key={game.id} 
+              className="game-row clickable-row"
+              style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
+              onClick={() => {
+                setIsAllMatchesModalOpen(false);
+                setSelectedGame(game);
+              }}
+            >
+              <div className="game-info">
+                <div>
+                  <div className="game-name">{game.name}</div>
+                  <div className="game-date">{game.date}</div>
+                </div>
+              </div>
+              <div className="game-score">#{game.userRank}</div>
+            </div>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 };

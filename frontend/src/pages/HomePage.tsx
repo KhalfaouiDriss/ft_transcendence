@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Navbar } from '@/components/layout/Navbar';
@@ -19,10 +19,13 @@ import quickPlayBgImg from '@/assets/quick_play_bg.png';
 import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
 import { RoomService } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
+import { LeaderboardAPI } from '@/services/leaderboard.service';
+import { UserService } from '@/services/user.service';
 import './HomePage.css';
 
 export const HomePage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
+  // const { user } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -30,6 +33,23 @@ export const HomePage: React.FC = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
+  const [topScore, setTopScore] = useState<number>(0);
+
+  useEffect(() => {
+    UserService.getMe()
+      .then(me => {
+        if (me) updateUser(me);
+      })
+      .catch(console.error);
+
+    LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
+      .then(res => {
+        if (res.data && res.data.length > 0) {
+          setTopScore(res.data[0].score);
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   React.useEffect(() => {
     const fetchRooms = () => {
@@ -116,7 +136,12 @@ export const HomePage: React.FC = () => {
               <span className="rank-number">#{user?.globalRank || -999}</span>
             </div>
             <div className="rank-label">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
-            <ProgressBar progress={user?.score ?? -999} color="yellow" height={6} className="rank-bar" />
+            <ProgressBar 
+              progress={topScore > 0 ? Math.min(100, ((user?.score || 0) / topScore) * 100) : 0} 
+              color="yellow" 
+              height={6} 
+              className="rank-bar" 
+            />
           </Card>
         </div>
 
