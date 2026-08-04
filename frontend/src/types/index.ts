@@ -109,6 +109,7 @@ export interface PersonalStats {
   newRank: number;
   rankGained?: number;
   pointsGained: number;
+  currentTotalScore?: number;
 }
 
 export interface LeaderboardPlayer {

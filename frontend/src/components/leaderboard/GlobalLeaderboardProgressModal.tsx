@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PersonalStats } from '@/types';
+import { LeaderboardAPI } from '@/services/leaderboard.service';
 import './GlobalLeaderboardProgressModal.css';
 
 interface GlobalLeaderboardProgressModalProps {
@@ -19,6 +20,35 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
   stats,
   onNavigateHome,
 }) => {
+  const [topScore, setTopScore] = useState<number>(0);
+
+  useEffect(() => {
+    if (isOpen) {
+      LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
+        .then((res) => {
+          if (res.data && res.data.length > 0) {
+            setTopScore(res.data[0].score);
+          }
+        })
+        .catch(console.error);
+    }
+  }, [isOpen]);
+
+  const rankChange = stats.rankGained ?? 0;
+  const currentScore = stats.currentTotalScore ?? 0;
+  const progressPercent = topScore > 0 ? Math.min(100, (currentScore / topScore) * 100) : 0;
+
+  // Determine badge variant and label based on rank change direction
+  let badgeVariant: 'yellow' | 'red' | 'outline' = 'outline';
+  let badgeLabel = 'Rank Maintained';
+  if (rankChange > 0) {
+    badgeVariant = 'yellow';
+    badgeLabel = `+${rankChange} Rank${rankChange > 1 ? 's' : ''} Elevated!`;
+  } else if (rankChange < 0) {
+    badgeVariant = 'red';
+    badgeLabel = `${Math.abs(rankChange)} Rank${Math.abs(rankChange) > 1 ? 's' : ''} Dropped`;
+  }
+
   return (
     <Modal
       isOpen={isOpen}
@@ -29,8 +59,8 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
     >
       <div className="rank-progress-modal-body">
         <div className="rank-badge-banner">
-          <Badge variant="yellow" size="md">
-            +{stats.rankGained || 6} Ranks Elevated!
+          <Badge variant={badgeVariant} size="md">
+            {badgeLabel}
           </Badge>
         </div>
 
@@ -55,10 +85,10 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
 
         <div className="progress-section">
           <div className="progress-label">
-            <span>Progress to Rank #{Math.max(1, stats.newRank - 1)}</span>
-            <span>72%</span>
+            <span>Progress to Rank #1</span>
+            <span>{Math.round(progressPercent)}%</span>
           </div>
-          <ProgressBar progress={72} color="yellow" height={8} />
+          <ProgressBar progress={progressPercent} color="yellow" height={8} />
         </div>
 
         <div className="modal-actions" style={{ marginTop: 24 }}>
@@ -73,3 +103,4 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
     </Modal>
   );
 };
+

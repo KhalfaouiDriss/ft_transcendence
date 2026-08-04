@@ -34,15 +34,15 @@ export const ResultsPage: React.FC = () => {
   // Match Breakdown Statistics
   const [personalStats, setPersonalStats] = useState<PersonalStats>({
     score: 0,
-    correctAnswers: 4,
+    correctAnswers: 0,
     incorrectAnswers: 0,
-    accuracy: 100,
-    avgSpeedSeconds: 2.8,
-    bestStreak: 4,
+    accuracy: 0,
+    avgSpeedSeconds: 0,
+    bestStreak: 0,
     categoryPerformance: {},
-    previousRank: (user?.globalRank || 10) + 3,
-    newRank: user?.globalRank || 10,
-    rankGained: 3,
+    previousRank: user?.globalRank || 1,
+    newRank: user?.globalRank || 1,
+    rankGained: 0,
     pointsGained: 0,
   });
 
@@ -76,13 +76,20 @@ export const ResultsPage: React.FC = () => {
       if (gameId) {
         UserService.getMatchPersonalStats(gameId)
           .then((stats) => {
+            const newRankVal = stats.newRank || calculatedRank;
+            const prevRankVal = user?.globalRank && user.globalRank !== newRankVal
+              ? user.globalRank
+              : (stats.previousRank || newRankVal);
+            const rankGainedVal = prevRankVal - newRankVal;
+
             setPersonalStats((prev) => ({
               ...prev,
               score: calculatedScore,
-              pointsGained: calculatedScore,
-              newRank: calculatedRank,
-              previousRank: calculatedRank + (stats.rankGained || 0),
-              rankGained: stats.rankGained || 0,
+              pointsGained: stats.pointsGained || calculatedScore,
+              newRank: newRankVal,
+              previousRank: prevRankVal,
+              rankGained: rankGainedVal,
+              currentTotalScore: stats.currentTotalScore || 0,
               correctAnswers: stats.correctAnswers || 0,
               incorrectAnswers: stats.incorrectAnswers || 0,
               accuracy: stats.accuracy || 0,
@@ -97,8 +104,8 @@ export const ResultsPage: React.FC = () => {
           score: calculatedScore,
           pointsGained: calculatedScore,
           newRank: calculatedRank,
-          previousRank: calculatedRank + 2,
-          rankGained: 2,
+          previousRank: user?.globalRank || calculatedRank,
+          rankGained: (user?.globalRank || calculatedRank) - calculatedRank,
         }));
       }
       return;
@@ -129,13 +136,20 @@ export const ResultsPage: React.FC = () => {
             if (gameId) {
               UserService.getMatchPersonalStats(gameId)
                 .then((stats) => {
+                  const newRankVal = stats.newRank || latestMatch.userRank || 1;
+                  const prevRankVal = user?.globalRank && user.globalRank !== newRankVal
+                    ? user.globalRank
+                    : (stats.previousRank || newRankVal);
+                  const rankGainedVal = prevRankVal - newRankVal;
+
                   setPersonalStats((prev) => ({
                     ...prev,
                     score: scoreVal,
-                    pointsGained: scoreVal,
-                    newRank: latestMatch.userRank || 1,
-                    previousRank: (latestMatch.userRank || 1) + (stats.rankGained || 0),
-                    rankGained: stats.rankGained || 0,
+                    pointsGained: stats.pointsGained || scoreVal,
+                    newRank: newRankVal,
+                    previousRank: prevRankVal,
+                    rankGained: rankGainedVal,
+                    currentTotalScore: stats.currentTotalScore || 0,
                     correctAnswers: stats.correctAnswers || 0,
                     incorrectAnswers: stats.incorrectAnswers || 0,
                     accuracy: stats.accuracy || 0,
@@ -150,8 +164,8 @@ export const ResultsPage: React.FC = () => {
                 score: scoreVal,
                 pointsGained: scoreVal,
                 newRank: latestMatch.userRank || 1,
-                previousRank: (latestMatch.userRank || 1) + 3,
-                rankGained: 3,
+                previousRank: user?.globalRank || latestMatch.userRank || 1,
+                rankGained: (user?.globalRank || latestMatch.userRank || 1) - (latestMatch.userRank || 1),
               }));
             }
           }
