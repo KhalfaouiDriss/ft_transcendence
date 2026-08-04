@@ -40,11 +40,20 @@ public class MatchHistoryService {
 							ga -> ga.getUser().getId(),
 							Collectors.summingInt(GameAnswer::getPointsEarned)));
 
-			List<RoomParticipant> participants = game.getRoom() != null ? game.getRoom().getParticipants()
-					: new ArrayList<>();
+			Set<User> participantsSet = new LinkedHashSet<>();
+			if (answers != null)
+				answers.stream()
+						.map(GameAnswer::getUser)
+						.filter(Objects::nonNull)
+						.forEach(participantsSet::add);
+			if (game.getRoom() != null && game.getRoom().getParticipants() != null)
+				game.getRoom().getParticipants().stream()
+						.map(RoomParticipant::getUser)
+						.filter(Objects::nonNull)
+						.forEach(participantsSet::add);
 
-			List<PlayerGameResult> results = participants.stream()
-					.map(p -> new PlayerGameResult(p.getUser(), scoreByUser.getOrDefault(p.getUser().getId(), 0)))
+			List<PlayerGameResult> results = participantsSet.stream()
+					.map(u -> new PlayerGameResult(u, scoreByUser.getOrDefault(u.getId(), 0)))
 					.sorted(Comparator.comparingInt(PlayerGameResult::score).reversed())
 					.toList();
 
@@ -56,7 +65,8 @@ public class MatchHistoryService {
 				if (res.user().getId().equals(userId))
 					userRank = rank;
 				opponents.add(MatchOpponentDto.builder()
-						.name(res.user().getNickname() != null ? res.user().getNickname() : "Player")
+						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank() 
+								? res.user().getNickname() : "Player")
 						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "")
 						.rank(rank)
 						.score(res.score())

@@ -19,6 +19,12 @@ public interface GameRepository extends JpaRepository<Game, UUID> {
 
     Optional<Game> findByRoomId(UUID roomId);
 
-    @Query("SELECT DISTINCT g FROM Game g JOIN g.room r JOIN r.participants p WHERE p.user.id = :userId AND g.status = com.quizgame.backend.game.entity.GameStatus.FINISHED ORDER BY g.startedAt DESC")
+    @Query("SELECT DISTINCT g FROM Game g " +
+           "LEFT JOIN g.gameQuestions gq " +
+           "LEFT JOIN gq.answers ga " +
+           "LEFT JOIN g.room r " +
+           "LEFT JOIN r.participants p " +
+           "WHERE (ga.user.id = :userId OR p.user.id = :userId) " +
+           "ORDER BY g.startedAt DESC")
     List<Game> findRecentFinishedGamesByUserId(@Param("userId") UUID userId, Pageable pageable);
 }

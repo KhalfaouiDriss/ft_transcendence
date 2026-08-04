@@ -16,9 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PlayerStatsService {
@@ -89,33 +88,78 @@ public class PlayerStatsService {
 				: List.of();
 
 		List<PlayerCategoryStats> catStatsList = playerCategoryStatsRepository.findByIdUserId(userId);
-		List<PlayerCategoryStatsDto> categoryDtos = catStatsList.stream()
-				.map(cat -> {
-					double catAccuracy = 0.0;
-					if (cat.getCategory() != null) {
-						List<com.quizgame.backend.game.entity.GameAnswer> catAns = gameAnswerRepository
-								.findByUserIdAndCategoryId(userId, cat.getCategory().getId());
-						if (!catAns.isEmpty()) {
-							long cCorrect = catAns.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect()))
-									.count();
-							catAccuracy = Math.round(((double) cCorrect / catAns.size() * 100.0) * 10.0) / 10.0;
+		List<PlayerCategoryStatsDto> categoryDtos = new ArrayList<>();
+
+		if (catStatsList != null && !catStatsList.isEmpty()) {
+			categoryDtos = catStatsList.stream()
+					.map(cat -> {
+						double catAccuracy = 0.0;
+						String name = cat.getCategory() != null ? cat.getCategory().getName() : "General";
+						if (cat.getCategory() != null) {
+							List<com.quizgame.backend.game.entity.GameAnswer> catAns = gameAnswerRepository
+									.findByUserIdAndCategoryId(userId, cat.getCategory().getId());
+							if (!catAns.isEmpty()) {
+								long cCorrect = catAns.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect()))
+										.count();
+								catAccuracy = Math.round(((double) cCorrect / catAns.size() * 100.0) * 10.0) / 10.0;
+							}
 						}
-					}
-					double catWinRate = cat.getTotalGames() != null && cat.getTotalGames() > 0
-							? Math.round(((double) cat.getTotalScore() / (cat.getTotalGames() * 100) * 100.0) * 10.0)
-									/ 10.0
-							: 0.0;
-					return PlayerCategoryStatsDto.builder()
-							.categoryId(cat.getCategory() != null ? cat.getCategory().getId() : null)
-							.categoryName(cat.getCategory() != null ? cat.getCategory().getName() : null)
-							.categorySlug(cat.getCategory() != null ? cat.getCategory().getSlug() : null)
-							.totalScore(cat.getTotalScore())
-							.totalGames(cat.getTotalGames())
-							.accuracy(catAccuracy)
-							.winRate(catWinRate)
-							.build();
-				})
-				.toList();
+						double catWinRate = cat.getTotalGames() != null && cat.getTotalGames() > 0
+								? Math.round(((double) cat.getTotalScore() / (cat.getTotalGames() * 100) * 100.0) * 10.0)
+										/ 10.0
+								: catAccuracy;
+						return PlayerCategoryStatsDto.builder()
+								.category(name)
+								.categoryId(cat.getCategory() != null ? cat.getCategory().getId() : null)
+								.categoryName(name)
+								.categorySlug(cat.getCategory() != null ? cat.getCategory().getSlug() : null)
+								.totalScore(cat.getTotalScore())
+								.totalGames(cat.getTotalGames())
+								.accuracy(catAccuracy)
+								.winRate(catWinRate)
+								.build();
+					})
+					.collect(Collectors.toList());
+		}
+
+		if (categoryDtos.isEmpty() && !userAnswers.isEmpty()) {
+			Map<String, List<com.quizgame.backend.game.entity.GameAnswer>> answersByCategory = userAnswers.stream()
+					.collect(Collectors.groupingBy(ga -> {
+						if (ga.getGameQuestion() != null && ga.getGameQuestion().getQuestion() != null
+								&& ga.getGameQuestion().getQuestion().getCategory() != null) {
+							return ga.getGameQuestion().getQuestion().getCategory().getName();
+						}
+						if (ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null
+								&& ga.getGameQuestion().getGame().getRoom() != null) {
+							String roomCat = ga.getGameQuestion().getGame().getRoom().getCategory();
+							if (roomCat != null && !roomCat.isBlank()) return roomCat;
+						}
+						return "General";
+					}));
+
+			categoryDtos = answersByCategory.entrySet().stream().map(entry -> {
+				String catName = entry.getKey();
+				List<com.quizgame.backend.game.entity.GameAnswer> ansList = entry.getValue();
+				long correctCount = ansList.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
+				double catAccuracy = Math.round(((double) correctCount / ansList.size() * 100.0) * 10.0) / 10.0;
+				long totalScoreCat = ansList.stream().mapToLong(ga -> ga.getPointsEarned() != null ? ga.getPointsEarned() : 0).sum();
+				long distinctGames = ansList.stream()
+						.map(ga -> ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null ? ga.getGameQuestion().getGame().getId() : null)
+						.filter(Objects::nonNull)
+						.distinct()
+						.count();
+
+				return PlayerCategoryStatsDto.builder()
+						.category(catName)
+						.categoryName(catName)
+						.categorySlug(catName.toLowerCase().replace(" ", "-"))
+						.totalScore(totalScoreCat)
+						.totalGames((int) Math.max(1, distinctGames))
+						.accuracy(catAccuracy)
+						.winRate(catAccuracy)
+						.build();
+			}).collect(Collectors.toList());
+		}
 
 		return PlayerStatsDto.builder()
 				.userId(user.getId())

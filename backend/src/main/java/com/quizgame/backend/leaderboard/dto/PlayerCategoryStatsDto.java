@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PlayerCategoryStatsDto {
+    private String category;
     private Long categoryId;
     private String categoryName;
     private String categorySlug;

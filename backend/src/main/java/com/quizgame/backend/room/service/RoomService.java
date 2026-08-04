@@ -76,8 +76,17 @@ public class RoomService {
 		String categoryName = request.getCategory();
 		com.quizgame.backend.category.entity.Category categoryEntity = null;
 		if (categoryName != null && !categoryName.isBlank()) {
+			String cleanCat = categoryName.trim();
+			String slugCat = cleanCat.toLowerCase().replace(" ", "-");
 			categoryEntity = categoryRepository
-					.findBySlugIgnoreCaseOrNameIgnoreCase(categoryName.trim(), categoryName.trim())
+					.findBySlugIgnoreCaseOrNameIgnoreCase(cleanCat, cleanCat)
+					.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugCat, slugCat))
+					.or(() -> categoryRepository.findAll().stream()
+							.filter(c -> c.getName().equalsIgnoreCase(cleanCat) ||
+										 c.getSlug().equalsIgnoreCase(slugCat) ||
+										 c.getName().toLowerCase().contains(cleanCat.toLowerCase()) ||
+										 cleanCat.toLowerCase().contains(c.getName().toLowerCase()))
+							.findFirst())
 					.orElse(null);
 		}
 

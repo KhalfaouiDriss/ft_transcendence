@@ -89,9 +89,9 @@ public class GameService {
 
 	@Transactional
 	public Game createGameForRoom(Room room) {
-		int questionsCount = appProperties.getGame().getQuestionsPerGame() > 0
-				? appProperties.getGame().getQuestionsPerGame()
-				: 4;
+		int questionsCount = room.getQuestionCount() != null && room.getQuestionCount() > 0
+				? room.getQuestionCount()
+				: (appProperties.getGame().getQuestionsPerGame() > 0 ? appProperties.getGame().getQuestionsPerGame() : 4);
 		int timeLimit = appProperties.getGame().getAnswerTimeLimitSeconds() > 0
 				? appProperties.getGame().getAnswerTimeLimitSeconds()
 				: 30;
@@ -281,18 +281,33 @@ public class GameService {
 		gameRepository.save(game);
 		roomRepository.save(game.getRoom());
 
-		// Update player stats
 		List<RoomParticipant> participants = game.getRoom().getParticipants();
 		Map<User, Integer> scoresMap = new HashMap<>();
-		for (RoomParticipant p : participants) {
-			int score = calculateUserTotalScore(game.getId(), p.getUser().getId());
-			scoresMap.put(p.getUser(), score);
+		
+		if (participants != null) {
+			for (RoomParticipant p : participants) {
+				if (p.getUser() != null) scoresMap.put(p.getUser(), 0);
+			}
 		}
-
+		List<GameAnswer> allAnswers = gameAnswerRepository.findByGameId(game.getId());
+		if (allAnswers != null) {
+			for (GameAnswer ga : allAnswers) {
+				if (ga.getUser() != null) scoresMap.merge(ga.getUser(), ga.getPointsEarned(), Integer::sum);
+			}
+		}
 		Category categoryEntity = game.getRoom().getCategoryEntity();
 		if (categoryEntity == null && game.getRoom().getCategory() != null && categoryRepository != null) {
-			categoryEntity = categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(
-					game.getRoom().getCategory().trim(), game.getRoom().getCategory().trim()).orElse(null);
+			String catStr = game.getRoom().getCategory().trim();
+			String slugCat = catStr.toLowerCase().replace(" ", "-");
+			categoryEntity = categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(catStr, catStr)
+					.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugCat, slugCat))
+					.or(() -> categoryRepository.findAll().stream()
+							.filter(c -> c.getName().equalsIgnoreCase(catStr) ||
+										 c.getSlug().equalsIgnoreCase(slugCat) ||
+										 c.getName().toLowerCase().contains(catStr.toLowerCase()) ||
+										 catStr.toLowerCase().contains(c.getName().toLowerCase()))
+							.findFirst())
+					.orElse(null);
 		}
 
 		playerStatsService.recordGameResults(scoresMap, categoryEntity);

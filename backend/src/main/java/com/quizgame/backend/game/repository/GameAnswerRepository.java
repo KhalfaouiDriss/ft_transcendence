@@ -15,13 +15,20 @@ public interface GameAnswerRepository extends JpaRepository<GameAnswer, UUID> {
     Optional<GameAnswer> findByGameQuestionIdAndUserId(UUID gameQuestionId, UUID userId);
     List<GameAnswer> findByGameQuestionId(UUID gameQuestionId);
     
-    @Query("SELECT ga FROM GameAnswer ga JOIN ga.gameQuestion gq WHERE gq.game.id = :gameId")
+    @Query("SELECT ga FROM GameAnswer ga JOIN FETCH ga.user JOIN ga.gameQuestion gq WHERE gq.game.id = :gameId")
     List<GameAnswer> findByGameId(@Param("gameId") UUID gameId);
 
     @Query("SELECT ga FROM GameAnswer ga JOIN ga.gameQuestion gq WHERE gq.game.id = :gameId AND ga.user.id = :userId")
     List<GameAnswer> findByGameIdAndUserId(@Param("gameId") UUID gameId, @Param("userId") UUID userId);
 
-    List<GameAnswer> findByUserIdOrderByAnsweredAtAsc(UUID userId);
+    @Query("SELECT ga FROM GameAnswer ga " +
+           "JOIN FETCH ga.gameQuestion gq " +
+           "JOIN FETCH gq.game " +
+           "JOIN FETCH gq.question q " +
+           "LEFT JOIN FETCH q.category " +
+           "WHERE ga.user.id = :userId " +
+           "ORDER BY ga.answeredAt ASC")
+    List<GameAnswer> findByUserIdOrderByAnsweredAtAsc(@Param("userId") UUID userId);
 
     @Query("SELECT ga FROM GameAnswer ga JOIN ga.gameQuestion gq JOIN gq.question q WHERE ga.user.id = :userId AND q.category.id = :categoryId")
     List<GameAnswer> findByUserIdAndCategoryId(@Param("userId") UUID userId, @Param("categoryId") Long categoryId);
