@@ -113,4 +113,12 @@ public class RoomController {
         roomService.disbandRoom(code, userId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
+    @Operation(summary = "Get active room", description = "Returns the user's current active room (WAITING or IN_PROGRESS), if any.")
+    @GetMapping("/active")
+    public ResponseEntity<ApiResponse<RoomDto>> getActiveRoom(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        UUID userId = UUID.fromString(userDetails.getUsername());
+        RoomDto room = roomService.getActiveRoom(userId);
+        return ResponseEntity.ok(ApiResponse.success(room));
+    }
 }

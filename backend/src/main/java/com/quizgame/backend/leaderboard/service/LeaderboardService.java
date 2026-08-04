@@ -108,7 +108,7 @@ public class LeaderboardService {
 			}
 
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(0L) // Will be set after sorting
+					.rank(0L)
 					.id(user.getId())
 					.nickname(user.getNickname())
 					.avatarUrl(user.getAvatarUrl())
@@ -118,18 +118,47 @@ public class LeaderboardService {
 					.accuracy(accuracy)
 					.movementType("same")
 					.movementValue(0)
+					.createdAt(user.getCreatedAt())
 					.build();
 			entries.add(entry);
 		}
 
-		if ("games".equals(sort))
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
-		else if ("accuracy".equals(sort))
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
-		else
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed());
-		for (int i = 0; i < entries.size(); i++)
-			entries.get(i).setRank(startRank + i);
+		java.util.Comparator<LeaderboardEntryDto> comp;
+		if ("games".equals(sort)) {
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
+		} else if ("accuracy".equals(sort)) {
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		} else {
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		}
+		
+		comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : java.time.LocalDateTime.MAX);
+		entries.sort(comp);
+
+		long currentRank = startRank;
+		for (int i = 0; i < entries.size(); i++) {
+			if (i > 0) {
+				LeaderboardEntryDto prev = entries.get(i - 1);
+				LeaderboardEntryDto curr = entries.get(i);
+				// Check if they are exactly tied on all displayed metrics
+				boolean tied = prev.getScore().equals(curr.getScore()) &&
+							   prev.getAccuracy().equals(curr.getAccuracy()) &&
+							   prev.getGamesPlayed().equals(curr.getGamesPlayed());
+				if (tied && (prev.getCreatedAt() == null || prev.getCreatedAt().equals(curr.getCreatedAt()))) {
+					curr.setRank(prev.getRank());
+				} else {
+					curr.setRank(startRank + i);
+				}
+			} else {
+				entries.get(i).setRank(startRank + i);
+			}
+		}
 		return new PageImpl<>(entries, pageable, usersPage.getTotalElements());
 	}
 
@@ -185,18 +214,46 @@ public class LeaderboardService {
 					.accuracy(catAccuracy)
 					.movementType("same")
 					.movementValue(0)
+					.createdAt(stats.getUser() != null ? stats.getUser().getCreatedAt() : null)
 					.build();
 			entries.add(entry);
 		}
 
+		java.util.Comparator<LeaderboardEntryDto> comp;
 		if ("games".equals(sort)) {
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
-		} else if ("accuracy".equals(sort))
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
-		else
-			entries.sort(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed());
-		for (int i = 0; i < entries.size(); i++)
-			entries.get(i).setRank(startRank + i);
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
+		} else if ("accuracy".equals(sort)) {
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		} else {
+			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed()
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed())
+					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+		}
+
+		comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : java.time.LocalDateTime.MAX);
+		entries.sort(comp);
+
+		long currentRank = startRank;
+		for (int i = 0; i < entries.size(); i++) {
+			if (i > 0) {
+				LeaderboardEntryDto prev = entries.get(i - 1);
+				LeaderboardEntryDto curr = entries.get(i);
+				boolean tied = prev.getScore().equals(curr.getScore()) &&
+							   prev.getAccuracy().equals(curr.getAccuracy()) &&
+							   prev.getGamesPlayed().equals(curr.getGamesPlayed());
+				if (tied && (prev.getCreatedAt() == null || prev.getCreatedAt().equals(curr.getCreatedAt()))) {
+					curr.setRank(prev.getRank());
+				} else {
+					curr.setRank(startRank + i);
+				}
+			} else {
+				entries.get(i).setRank(startRank + i);
+			}
+		}
 		return new PageImpl<>(entries, pageable, statsPage.getTotalElements());
 	}
 }

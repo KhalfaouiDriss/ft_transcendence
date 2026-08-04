@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -21,6 +22,7 @@ public class LeaderboardEntryDto {
 	private Integer totalWins;
 	private Integer gamesPlayed;
 	private Double accuracy;
+	private LocalDateTime createdAt;
 
 	@Builder.Default
 	private String movementType = "same";

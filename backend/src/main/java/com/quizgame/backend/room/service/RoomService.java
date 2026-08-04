@@ -132,6 +132,13 @@ public class RoomService {
 		return toDto(room);
 	}
 
+	@Transactional(readOnly = true)
+	public RoomDto getActiveRoom(UUID userId) {
+		return roomRepository.findActiveRoomByUserId(userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
+				.map(this::toDto)
+				.orElse(null);
+	}
+
 	@Transactional
 	public RoomDto joinRoom(String code, UUID userId) {
 		User user = findUser(userId);
@@ -176,12 +183,20 @@ public class RoomService {
 			log.info("Host {} left room {}. Disbanding room.", userId, room.getCode());
 			room.setStatus(RoomStatus.DISBANDED);
 			eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+			if (gameService != null) gameService.finishGameByRoomCode(code);
 		} else {
 			room.getParticipants().remove(participant);
 			log.info("User {} left room {}", userId, room.getCode());
 
 			RoomParticipantDto participantDto = toParticipantDto(participant, room.getHost().getId());
 			eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_LEFT, participantDto);
+
+			if (room.getParticipants().isEmpty() && room.getStatus() == RoomStatus.IN_PROGRESS) {
+				log.info("All players left room {}. Disbanding room and finishing game.", room.getCode());
+				room.setStatus(RoomStatus.DISBANDED);
+				eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+				if (gameService != null) gameService.finishGameByRoomCode(code);
+			}
 		}
 		roomRepository.save(room);
 		if (Boolean.TRUE.equals(room.getIsPublic()))
@@ -251,6 +266,7 @@ public class RoomService {
 		log.info("Room {} disbanded by host {}", code, userId);
 
 		eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+		if (gameService != null) gameService.finishGameByRoomCode(code);
 		if (Boolean.TRUE.equals(room.getIsPublic()))
 			eventPublisher.publishPublicRoomsUpdate();
 	}
@@ -316,10 +332,18 @@ public class RoomService {
 				room.setStatus(RoomStatus.DISBANDED);
 				roomRepository.save(room);
 				eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+				if (gameService != null) gameService.finishGameByRoomCode(room.getCode());
 			} else {
 				log.info("Auto-removing user {} from active room {}", userId, room.getCode());
 				if (room.getParticipants() != null)
 					room.getParticipants().removeIf(p -> p.getUser() != null && p.getUser().getId().equals(userId));
+				
+				if (room.getParticipants() != null && room.getParticipants().isEmpty() && room.getStatus() == RoomStatus.IN_PROGRESS) {
+					room.setStatus(RoomStatus.DISBANDED);
+					eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
+					if (gameService != null) gameService.finishGameByRoomCode(room.getCode());
+				}
+				
 				roomRepository.save(room);
 				RoomParticipantDto pDto = RoomParticipantDto.builder().id(userId).build();
 				eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_LEFT, pDto);
