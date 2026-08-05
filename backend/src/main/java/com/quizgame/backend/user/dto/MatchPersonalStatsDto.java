@@ -23,4 +23,5 @@ public class MatchPersonalStatsDto {
     private int newRank;
     private int rankGained;
     private int pointsGained;
+    private long currentTotalScore;
 }

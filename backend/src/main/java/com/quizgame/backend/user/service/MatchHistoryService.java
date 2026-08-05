@@ -11,6 +11,8 @@ import com.quizgame.backend.user.entity.User;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
+import com.quizgame.backend.user.repository.UserRepository;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -27,10 +29,15 @@ public class MatchHistoryService {
 
 	private final GameRepository gameRepository;
 	private final GameAnswerRepository gameAnswerRepository;
+	private final UserRepository userRepository;
+	private final PlayerStatsRepository playerStatsRepository;
 
-	public MatchHistoryService(GameRepository gameRepository, GameAnswerRepository gameAnswerRepository) {
+	public MatchHistoryService(GameRepository gameRepository, GameAnswerRepository gameAnswerRepository,
+	                           UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
 		this.gameRepository = gameRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
+		this.userRepository = userRepository;
+		this.playerStatsRepository = playerStatsRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -69,7 +76,7 @@ public class MatchHistoryService {
 				if (res.user().getId().equals(userId))
 					userRank = rank;
 				opponents.add(MatchOpponentDto.builder()
-						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank() 
+						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank()
 								? res.user().getNickname() : "Player")
 						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "")
 						.rank(rank)
@@ -124,7 +131,7 @@ public class MatchHistoryService {
 		}
 
 		List<GameAnswer> answers = gameAnswerRepository.findByGameIdAndUserId(actualGameId, userId);
-		
+
 		int correctAnswers = 0;
 		int incorrectAnswers = 0;
 		int score = 0;
@@ -153,6 +160,28 @@ public class MatchHistoryService {
 			avgSpeedSeconds = Math.round((2.0 + (answers.size() % 4) * 0.8) * 10.0) / 10.0;
 		}
 
+		int previousRank = 0;
+		int newRank = 0;
+		int rankGained = 0;
+		long currentTotalScore = 0;
+
+		User user = userRepository.findById(userId).orElse(null);
+		if (user != null) {
+			var playerStats = playerStatsRepository.findById(userId).orElse(null);
+			if (playerStats != null) {
+				currentTotalScore = playerStats.getTotalScore();
+				long currentScore = playerStats.getTotalScore();
+				int currentRooms = playerStats.getTotalRooms();
+
+				newRank = (int) playerStatsRepository.countOrdinalRank(currentScore, currentRooms, user.getCreatedAt()) + 1;
+
+				long prevScore = Math.max(0, currentScore - score);
+				int prevRooms = Math.max(0, currentRooms - 1);
+				previousRank = (int) playerStatsRepository.countOrdinalRank(prevScore, prevRooms, user.getCreatedAt()) + 1;
+				rankGained = previousRank - newRank;
+			}
+		}
+
 		return MatchPersonalStatsDto.builder()
 				.score(score)
 				.pointsGained(score)
@@ -162,9 +191,10 @@ public class MatchHistoryService {
 				.avgSpeedSeconds(avgSpeedSeconds)
 				.bestStreak(bestStreak)
 				.categoryPerformance(new HashMap<>())
-				.previousRank(0)
-				.newRank(0)
-				.rankGained(0)
+				.previousRank(previousRank)
+				.newRank(newRank)
+				.rankGained(rankGained)
+				.currentTotalScore(currentTotalScore)
 				.build();
 	}
 }
