@@ -33,7 +33,7 @@ public class MatchHistoryService {
 	private final PlayerStatsRepository playerStatsRepository;
 
 	public MatchHistoryService(GameRepository gameRepository, GameAnswerRepository gameAnswerRepository,
-	                           UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
+			UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
 		this.gameRepository = gameRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
 		this.userRepository = userRepository;
@@ -76,7 +76,7 @@ public class MatchHistoryService {
 				if (res.user().getId().equals(userId))
 					userRank = rank;
 				opponents.add(MatchOpponentDto.builder()
-						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank()
+						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank() 
 								? res.user().getNickname() : "Player")
 						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "")
 						.rank(rank)
@@ -131,7 +131,7 @@ public class MatchHistoryService {
 		}
 
 		List<GameAnswer> answers = gameAnswerRepository.findByGameIdAndUserId(actualGameId, userId);
-
+		
 		int correctAnswers = 0;
 		int incorrectAnswers = 0;
 		int score = 0;
@@ -160,6 +160,7 @@ public class MatchHistoryService {
 			avgSpeedSeconds = Math.round((2.0 + (answers.size() % 4) * 0.8) * 10.0) / 10.0;
 		}
 
+		// Calculate real global ranks
 		int previousRank = 0;
 		int newRank = 0;
 		int rankGained = 0;
@@ -173,11 +174,15 @@ public class MatchHistoryService {
 				long currentScore = playerStats.getTotalScore();
 				int currentRooms = playerStats.getTotalRooms();
 
-				newRank = (int) playerStatsRepository.countOrdinalRank(currentScore, currentRooms, user.getCreatedAt()) + 1;
+				// Current (new) rank
+				newRank = (int) playerStatsRepository.countOrdinalRank(currentScore, currentRooms, user.getCreatedAt(), userId) + 1;
 
+				// Previous rank: simulate what the rank was before this match's score was added
 				long prevScore = Math.max(0, currentScore - score);
 				int prevRooms = Math.max(0, currentRooms - 1);
-				previousRank = (int) playerStatsRepository.countOrdinalRank(prevScore, prevRooms, user.getCreatedAt()) + 1;
+				previousRank = (int) playerStatsRepository.countOrdinalRank(prevScore, prevRooms, user.getCreatedAt(), userId) + 1;
+
+				// Positive = climbed, negative = dropped, zero = stayed
 				rankGained = previousRank - newRank;
 			}
 		}

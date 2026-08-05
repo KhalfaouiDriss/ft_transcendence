@@ -1,0 +1,12 @@
+.join-room-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.join-room-form .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}

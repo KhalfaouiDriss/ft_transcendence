@@ -36,11 +36,12 @@ public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> 
             "  COALESCE(ps.total_score, 0) > :score " +
             "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) < :rooms) " +
             "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) = :rooms AND u.created_at < :createdAt)" +
-            ")",
+            ") AND CAST(u.id AS varchar) != CAST(:userId AS varchar)",
             nativeQuery = true)
     long countOrdinalRank(@Param("score") long score,
                           @Param("rooms") int rooms,
-                          @Param("createdAt") LocalDateTime createdAt);
+                          @Param("createdAt") LocalDateTime createdAt,
+                          @Param("userId") java.util.UUID userId);
 
     @Query(value = "SELECT u FROM User u LEFT JOIN FETCH u.playerStats ps " +
            "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%'))) " +

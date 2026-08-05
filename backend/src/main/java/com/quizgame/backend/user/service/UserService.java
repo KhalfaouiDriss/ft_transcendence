@@ -104,7 +104,7 @@ public class UserService {
 		PlayerStats stats = playerStatsRepository.findById(user.getId()).orElse(null);
 		long score = stats != null ? stats.getTotalScore() : 0L;
 		int rooms = stats != null ? stats.getTotalRooms() : 0;
-		long globalRank = playerStatsRepository.countOrdinalRank(score, rooms, user.getCreatedAt()) + 1;
+		long globalRank = playerStatsRepository.countOrdinalRank(score, rooms, user.getCreatedAt(), user.getId()) + 1;
 
 		return UserProfileDto.builder()
 				.id(user.getId())

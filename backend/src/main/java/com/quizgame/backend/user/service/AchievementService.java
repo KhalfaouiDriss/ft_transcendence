@@ -43,8 +43,7 @@ public class AchievementService {
 
 		long globalRank = 9999;
 		if (stats != null)
-			globalRank = playerStatsRepository.countOrdinalRank(totalScore, totalRooms, stats.getUser().getCreatedAt())
-					+ 1;
+			globalRank = playerStatsRepository.countOrdinalRank(totalScore, totalRooms, stats.getUser().getCreatedAt(), userId) + 1;
 
 		checkAndUnlock(userId, "1", totalWins >= 1, unlockedMap);
 		checkAndUnlock(userId, "3", totalWins >= 3, unlockedMap);

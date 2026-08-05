@@ -1,0 +1,113 @@
+.question-option-card {
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  transition: all 0.25s ease;
+  position: relative;
+  outline: none;
+}
+
+.question-option-card:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(250, 204, 21, 0.4);
+  transform: translateY(-3px);
+}
+
+.option-letter-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  font-weight: 900;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.question-option-card.selected {
+  border-color: var(--yellow);
+  background: rgba(250, 204, 21, 0.12);
+  box-shadow: 0 0 25px rgba(250, 204, 21, 0.2);
+}
+
+.question-option-card.selected .option-letter-badge {
+  background: var(--yellow);
+  color: #111;
+}
+
+.question-option-card.correct {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.15);
+  box-shadow: 0 0 25px rgba(34, 197, 94, 0.25);
+}
+
+.question-option-card.correct .option-letter-badge {
+  background: var(--green);
+  color: #111;
+}
+
+.question-option-card.incorrect {
+  border-color: var(--red);
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.question-option-card.incorrect .option-letter-badge {
+  background: var(--red);
+  color: white;
+}
+
+.option-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.option-voters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.voter-avatar {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.reveal-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-left: auto;
+}
+
+.correct-badge {
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--green);
+}
+
+.wrong-badge {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--red);
+}
