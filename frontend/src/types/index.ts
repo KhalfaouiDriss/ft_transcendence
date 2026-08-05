@@ -84,7 +84,6 @@ export interface Question {
   options: QuestionOption[];
   timeLimitSeconds: number;
   correctOptionId?: string; // Server authoritative
-  hint?: string;
 }
 
 export interface GameState {

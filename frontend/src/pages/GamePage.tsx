@@ -75,8 +75,6 @@ export const GamePage: React.FC = () => {
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
-  const [isHintModalOpen, setIsHintModalOpen] = useState(false);
-  const [usedHints, setUsedHints] = useState<Record<string, boolean>>({});
   const [voterSelections, setVoterSelections] = useState<Record<string, Player[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [hasAnsweredCurrent, setHasAnsweredCurrent] = useState(false);
@@ -102,7 +100,6 @@ export const GamePage: React.FC = () => {
       totalQuestions: data.totalQuestions || 5,
       category: qData.category || 'General Knowledge',
       text: qData.content,
-      hint: qData.hint || 'Focus on key terms in the question.',
       timeLimitSeconds: data.timeRemainingSeconds || 15,
       correctOptionId: '',
       options: (qData.answers || []).map((ans: any) => ({
@@ -305,32 +302,6 @@ export const GamePage: React.FC = () => {
     showToast('Answer submitted! Waiting for question countdown...', 'info');
   };
 
-  // Open hint modal with warning
-  const handleRequestHint = () => {
-    if (!liveQuestion || usedHints[liveQuestion.id]) return;
-    if (currentUserPlayer && currentUserPlayer.score < 10) {
-      showToast('You need at least 10 points to request a hint!', 'warning');
-      return;
-    }
-    setIsHintModalOpen(true);
-  };
-
-  // Confirm hint & deduct 10 points
-  const handleConfirmHint = () => {
-    if (!liveQuestion) return;
-    setIsHintModalOpen(false);
-    setUsedHints((prev) => ({ ...prev, [liveQuestion.id]: true }));
-
-    // Deduct 10 points from user score (local optimistic update)
-    if (currentUserPlayer) {
-      setPlayers((prev) =>
-        prev.map((p) => (String(p.id).toLowerCase() === String(currentUserPlayer.id).toLowerCase() ? { ...p, score: Math.max(0, p.score - 10) } : p))
-      );
-    }
-
-    showToast('AI Hint revealed! -10 PTS deducted.', 'warning');
-  };
-
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
   // Loading state — shown until we receive real data from REST or WebSocket
@@ -389,18 +360,7 @@ export const GamePage: React.FC = () => {
           {/* MAIN QUESTION CONTAINER */}
           <Card variant="default" hoverable={false} className="question-card">
           <div className="question-header">
-            <div className="category-hint-row">
-              <Badge variant="yellow">{currentQuestion.category}</Badge>
-              <Button
-                variant={usedHints[currentQuestion.id] ? 'secondary' : 'outline'}
-                size="sm"
-                onClick={handleRequestHint}
-                disabled={usedHints[currentQuestion.id] || isRevealed}
-                className="hint-trigger-btn"
-              >
-                {usedHints[currentQuestion.id] ? '✓ Hint Unlocked' : '💡 Get Hint (-10 PTS)'}
-              </Button>
-            </div>
+            <Badge variant="yellow">{currentQuestion.category}</Badge>
 
             <div className={`timer-ring ${timerSeconds <= 3 ? 'timer-warning' : ''}`}>
               <span>{timerSeconds}s</span>
@@ -415,17 +375,6 @@ export const GamePage: React.FC = () => {
           />
 
           <h2 className="question-text">{currentQuestion.text}</h2>
-
-          {/* REVEALED HINT BANNER */}
-          {usedHints[currentQuestion.id] && (
-            <div className="hint-banner">
-              <span className="hint-icon">💡</span>
-              <div className="hint-content">
-                <strong>AI HINT (-10 PTS DEDUCTED):</strong>
-                <p>{currentQuestion.hint}</p>
-              </div>
-            </div>
-          )}
 
           {/* ANSWER OPTIONS GRID */}
           <div className="options-grid">
@@ -446,40 +395,6 @@ export const GamePage: React.FC = () => {
         </Card>
       </div>
       </div>
-
-      {/* HINT WARNING CONFIRMATION MODAL */}
-      <Modal
-        isOpen={isHintModalOpen}
-        onClose={() => setIsHintModalOpen(false)}
-        title="💡 Request AI Question Hint"
-        subtitle="Point deduction warning"
-      >
-        <div className="hint-warning-body">
-          <p className="hint-warning-text">
-            Using an AI hint will cost <strong>10 Points (-10 PTS)</strong> from your current match score.
-          </p>
-
-          <div className="hint-cost-badge">
-            <div className="cost-row">
-              <span>CURRENT SCORE:</span>
-              <strong>{currentUserPlayer?.score?.toLocaleString() || 0} PTS</strong>
-            </div>
-            <div className="cost-row penalty">
-              <span>AFTER HINT:</span>
-              <strong>{Math.max(0, (currentUserPlayer?.score || 0) - 10).toLocaleString()} PTS</strong>
-            </div>
-          </div>
-
-          <div className="hint-modal-actions">
-            <Button variant="secondary" size="md" onClick={() => setIsHintModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" size="md" onClick={handleConfirmHint}>
-              Reveal Hint (-10 PTS)
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 };

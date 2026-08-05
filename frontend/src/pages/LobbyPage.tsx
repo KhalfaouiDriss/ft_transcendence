@@ -362,8 +362,7 @@ export const LobbyPage: React.FC = () => {
             <h3>Rules of the Game</h3>
             <ul className="rules-list">
               <li>1 - You <strong>can't undo</strong> your answer once submitted.</li>
-              <li>2 - Using <strong>hints</strong> will deduct points from your final score.</li>
-              <li>3 - <strong>Think</strong>, <strong>Master</strong>, <strong>Enjoy!</strong></li>
+              <li>2 - <strong>Think</strong>, <strong>Master</strong>, <strong>Enjoy!</strong></li>
             </ul>
             <div className="rules-spinner"></div>
           </div>
