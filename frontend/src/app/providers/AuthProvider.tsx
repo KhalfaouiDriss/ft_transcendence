@@ -198,7 +198,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWith42 = async () => {
     setIsLoading(true);
     await new Promise((resolve) => setTimeout(resolve, 800));
-    window.location.href = 'http://localhost:8080/api/v1/auth/oauth/forty-two';
+    const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
+    const protocol = typeof window !== 'undefined' && window.location.protocol ? window.location.protocol : 'http:';
+    window.location.href = `${protocol}//${hostname}:8080/api/v1/auth/oauth/forty-two`;
   };
 
   const verifyOTP = async (email: string, otp: string) => {

@@ -4,8 +4,16 @@ import axios from "axios";
  * Enforces authoritative backend communication contract
  */
 
-const BASE_URL = 'http://localhost:8080/api/v1';
-// const BASE_URL = 'http://10.122.80.186:8080/api/v1';
+const getBackendApiUrl = (): string => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
+  const protocol = typeof window !== 'undefined' && window.location.protocol ? window.location.protocol : 'http:';
+  return `${protocol}//${hostname}:8080/api/v1`;
+};
+
+const BASE_URL = getBackendApiUrl();
 
 
 const api = axios.create({
