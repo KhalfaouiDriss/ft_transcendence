@@ -8,9 +8,13 @@ const getBackendApiUrl = (): string => {
   if (import.meta.env.VITE_API_URL) {
     return import.meta.env.VITE_API_URL;
   }
-  const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-  const protocol = typeof window !== 'undefined' && window.location.protocol ? window.location.protocol : 'http:';
-  return `${protocol}//${hostname}:8080/api/v1`;
+  if (typeof window !== 'undefined' && window.location.hostname) {
+    if (window.location.port === '3000' || window.location.port === '443' || window.location.port === '') {
+      return `${window.location.protocol}//${window.location.host}/api/v1`;
+    }
+    return `${window.location.protocol}//${window.location.hostname}:8080/api/v1`;
+  }
+  return 'https://localhost:3000/api/v1';
 };
 
 const BASE_URL = getBackendApiUrl();

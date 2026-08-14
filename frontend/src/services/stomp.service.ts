@@ -74,9 +74,14 @@ export class QuizStompService {
       if (import.meta.env.VITE_WS_URL) {
         return import.meta.env.VITE_WS_URL;
       }
-      const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-      const protocol = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      return `${protocol}//${hostname}:8080/ws`;
+      if (typeof window !== 'undefined' && window.location.hostname) {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        if (window.location.port === '3000' || window.location.port === '443' || window.location.port === '') {
+          return `${protocol}//${window.location.host}/ws`;
+        }
+        return `${protocol}//${window.location.hostname}:8080/ws`;
+      }
+      return 'wss://localhost:3000/ws';
     };
 
     const wsUrl = getWsUrl();
