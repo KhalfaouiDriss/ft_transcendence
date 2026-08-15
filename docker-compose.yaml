@@ -48,6 +48,9 @@ services:
     restart: always
     ports:
       - "8080:8080"
+    env_file:
+      - path: ./backend/.env
+        required: true
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
