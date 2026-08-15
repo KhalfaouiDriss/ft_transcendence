@@ -1,10 +1,10 @@
 package com.quizgame.backend.auth.service;
 
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.quizgame.backend.common.config.AppProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -17,14 +17,23 @@ public class EmailService {
 
 	private final JavaMailSender mailSender;
 	private final String fromAddress;
+	private final String mailUsername;
 
-	public EmailService(JavaMailSender mailSender, AppProperties appProperties) {
+	public EmailService(JavaMailSender mailSender,
+			AppProperties appProperties,
+			@Value("${spring.mail.username:}") String mailUsername) {
 		this.mailSender = mailSender;
 		this.fromAddress = appProperties.getMail().getFromAddress();
+		this.mailUsername = mailUsername;
 	}
 
 	@Async
 	public void sendVerificationEmail(String to, String firstName, String code) {
+		if (mailUsername == null || mailUsername.isBlank()) {
+			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			return;
+		}
+
 		String subject = "Quiz Game — Verify your email";
 		String body = buildVerificationHtml(firstName, code);
 
@@ -37,7 +46,7 @@ public class EmailService {
 			helper.setText(body, true);
 			mailSender.send(message);
 			log.info("Verification email sent to {}", to);
-		} catch (MessagingException e) {
+		} catch (Exception e) {
 			log.error("Failed to send verification email to {}: {}", to, e.getMessage());
 		}
 	}
@@ -63,6 +72,11 @@ public class EmailService {
 
 	@Async
 	public void sendPasswordResetEmail(String to, String firstName, String code) {
+		if (mailUsername == null || mailUsername.isBlank()) {
+			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			return;
+		}
+
 		String subject = "Quiz Game — Reset your password";
 		String body = buildPasswordResetHtml(firstName, code);
 
@@ -75,7 +89,7 @@ public class EmailService {
 			helper.setText(body, true);
 			mailSender.send(message);
 			log.info("Password reset email sent to {}", to);
-		} catch (MessagingException e) {
+		} catch (Exception e) {
 			log.error("Failed to send password reset email to {}: {}", to, e.getMessage());
 		}
 	}
@@ -101,6 +115,11 @@ public class EmailService {
 
 	@Async
 	public void sendPasswordChangedAlertEmail(String to, String firstName) {
+		if (mailUsername == null || mailUsername.isBlank()) {
+			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			return;
+		}
+
 		String subject = "Quiz Game — Password Changed Alert";
 		String body = buildPasswordChangedAlertHtml(firstName);
 
@@ -113,7 +132,7 @@ public class EmailService {
 			helper.setText(body, true);
 			mailSender.send(message);
 			log.info("Password changed alert email sent to {}", to);
-		} catch (MessagingException e) {
+		} catch (Exception e) {
 			log.error("Failed to send password changed alert email to {}: {}", to, e.getMessage());
 		}
 	}
