@@ -12,7 +12,7 @@ all: up
 # Build and start all containers
 up:
 	@echo "Starting ft_transcendence application stack..."
-	docker compose -f $(COMPOSE_FILE) up --build -d
+	docker compose -f $(COMPOSE_FILE) up --build -d --wait --wait-timeout 180
 
 # Stop and remove containers and network
 down:
@@ -32,7 +32,7 @@ stop:
 # Restart all containers
 restart:
 	@echo "Restarting containers..."
-	docker compose -f $(COMPOSE_FILE) restart
+	docker compose -f $(COMPOSE_FILE) up -d --force-recreate --wait --wait-timeout 180
 
 # Stream container logs
 logs:
