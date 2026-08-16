@@ -70,7 +70,21 @@ export class QuizStompService {
       return;
     }
 
-    const wsUrl = import.meta.env.VITE_WS_URL || 'ws://localhost:8080/ws';
+    const getWsUrl = (): string => {
+      if (import.meta.env.VITE_WS_URL) {
+        return import.meta.env.VITE_WS_URL;
+      }
+      if (typeof window !== 'undefined' && window.location.hostname) {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        if (window.location.port === '3000' || window.location.port === '443' || window.location.port === '') {
+          return `${protocol}//${window.location.host}/ws`;
+        }
+        return `${protocol}//${window.location.hostname}:8080/ws`;
+      }
+      return 'wss://localhost:3000/ws';
+    };
+
+    const wsUrl = getWsUrl();
     const isSockJs = wsUrl.startsWith('http');
 
     this.client = new Client({

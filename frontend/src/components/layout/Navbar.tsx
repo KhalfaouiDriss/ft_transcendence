@@ -120,6 +120,20 @@ export const Navbar: React.FC = () => {
 
             {isMenuOpen && (
               <div className="profile-menu active">
+                {/* Mobile Navigation Links */}
+                <div className="mobile-nav-links">
+                  <Link to="/home" className="menu-item" onClick={() => setIsMenuOpen(false)}>
+                    Home
+                  </Link>
+                  <Link to="/leaderboard" className="menu-item" onClick={() => setIsMenuOpen(false)}>
+                    Leaderboard
+                  </Link>
+                  <Link to={user ? `/profile/${user.nickname}` : '/login'} className="menu-item" onClick={() => setIsMenuOpen(false)}>
+                    Profile
+                  </Link>
+                  <div className="menu-divider"></div>
+                </div>
+
                 <button className="menu-item logout" onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <img src={logoutImg} alt="Log Out" style={{ width: '16px', height: '16px' }} /> Log Out
                 </button>
