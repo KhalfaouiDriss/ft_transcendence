@@ -18,6 +18,8 @@ import com.quizgame.backend.auth.security.CookieUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * Authentication endpoints: register, verify email, login, refresh, logout,
@@ -133,6 +135,30 @@ public class AuthController {
 		TokenResponse tokens = authService.refreshTokens(refreshToken);
 		cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
 		return ResponseEntity.ok(ApiResponse.success("Token refreshed successfully."));
+	}
+
+	@Operation(summary = "Restore the current authentication session", description = "Returns whether a valid cookie session exists, refreshing it when possible. Logged-out and expired sessions return HTTP 200 with false.")
+	@SecurityRequirements
+	@PostMapping("/session")
+	public ResponseEntity<ApiResponse<Boolean>> session(
+			@AuthenticationPrincipal UserDetails userDetails,
+			HttpServletRequest request,
+			HttpServletResponse response) {
+		if (userDetails != null)
+			return ResponseEntity.ok(ApiResponse.success(true));
+
+		String refreshToken = CookieUtils.getCookieValue(request, CookieUtils.REFRESH_TOKEN_COOKIE_NAME)
+				.orElse(null);
+		if (refreshToken == null || refreshToken.isBlank())
+			return ResponseEntity.ok(ApiResponse.success(false));
+		try {
+			TokenResponse tokens = authService.refreshTokens(refreshToken);
+			cookieUtils.addTokenCookies(response, tokens.getAccessToken(), tokens.getRefreshToken());
+			return ResponseEntity.ok(ApiResponse.success(true));
+		} catch (BadCredentialsException exception) {
+			cookieUtils.clearTokenCookies(response);
+			return ResponseEntity.ok(ApiResponse.success(false));
+		}
 	}
 
 	@Operation(summary = "Logout user", description = "Revokes the refresh token and clears HttpOnly authentication cookies.")

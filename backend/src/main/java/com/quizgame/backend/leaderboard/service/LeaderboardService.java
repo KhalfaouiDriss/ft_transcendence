@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Service
 public class LeaderboardService {
@@ -33,9 +34,9 @@ public class LeaderboardService {
 
 	@Autowired
 	public LeaderboardService(PlayerStatsRepository playerStatsRepository,
-			PlayerCategoryStatsRepository playerCategoryStatsRepository,
-			CategoryRepository categoryRepository,
-			GameAnswerRepository gameAnswerRepository) {
+							  PlayerCategoryStatsRepository playerCategoryStatsRepository,
+							  CategoryRepository categoryRepository,
+							  GameAnswerRepository gameAnswerRepository) {
 		this.playerStatsRepository = playerStatsRepository;
 		this.playerCategoryStatsRepository = playerCategoryStatsRepository;
 		this.categoryRepository = categoryRepository;
@@ -73,12 +74,10 @@ public class LeaderboardService {
 		}
 
 		List<LeaderboardEntryDto> entries = new ArrayList<>();
-		long startRank = (long) pageable.getPageNumber() * pageable.getPageSize() + 1;
 		List<com.quizgame.backend.user.entity.User> content = usersPage.getContent();
 
 		for (int i = 0; i < content.size(); i++) {
 			com.quizgame.backend.user.entity.User user = content.get(i);
-			long rank = startRank + i;
 			PlayerStats stats = playerStatsRepository.findById(user.getId())
 					.orElse(user.getPlayerStats());
 
@@ -94,10 +93,10 @@ public class LeaderboardService {
 			int gamesPlayed = (stats != null && stats.getTotalRooms() != null && stats.getTotalRooms() > 0)
 					? stats.getTotalRooms()
 					: (int) userAnswers.stream()
-							.filter(ga -> ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null)
-							.map(ga -> ga.getGameQuestion().getGame().getId())
-							.distinct()
-							.count();
+					.filter(ga -> ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null)
+					.map(ga -> ga.getGameQuestion().getGame().getId())
+					.distinct()
+					.count();
 
 			double accuracy = 0.0;
 			if (!userAnswers.isEmpty()) {
@@ -108,7 +107,7 @@ public class LeaderboardService {
 			}
 
 			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(0L)
+					.rank(calculateCanonicalGlobalRank(score, gamesPlayed, user))
 					.id(user.getId())
 					.nickname(user.getNickname())
 					.avatarUrl(user.getAvatarUrl())
@@ -134,36 +133,24 @@ public class LeaderboardService {
 					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
 		} else {
 			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
+					.thenComparing(LeaderboardEntryDto::getGamesPlayed)
+					.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : LocalDateTime.MAX);
 		}
-		
-		comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : java.time.LocalDateTime.MAX);
+
+		if (!"score".equals(sort))
+			comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : LocalDateTime.MAX);
 		entries.sort(comp);
 
-		long currentRank = startRank;
-		for (int i = 0; i < entries.size(); i++) {
-			if (i > 0) {
-				LeaderboardEntryDto prev = entries.get(i - 1);
-				LeaderboardEntryDto curr = entries.get(i);
-				// Check if they are exactly tied on all displayed metrics
-				boolean tied = prev.getScore().equals(curr.getScore()) &&
-							   prev.getAccuracy().equals(curr.getAccuracy()) &&
-							   prev.getGamesPlayed().equals(curr.getGamesPlayed());
-				if (tied && (prev.getCreatedAt() == null || prev.getCreatedAt().equals(curr.getCreatedAt()))) {
-					curr.setRank(prev.getRank());
-				} else {
-					curr.setRank(startRank + i);
-				}
-			} else {
-				entries.get(i).setRank(startRank + i);
-			}
-		}
 		return new PageImpl<>(entries, pageable, usersPage.getTotalElements());
 	}
 
+	private long calculateCanonicalGlobalRank(long score, int gamesPlayed, com.quizgame.backend.user.entity.User user) {
+		LocalDateTime createdAt = user.getCreatedAt() != null ? user.getCreatedAt() : LocalDateTime.MAX;
+		return playerStatsRepository.countOrdinalRank(score, gamesPlayed, createdAt, user.getId()) + 1;
+	}
+
 	private Page<LeaderboardEntryDto> getCategoryLeaderboard(String search, String category, String sortBy,
-			Pageable pageable) {
+															 Pageable pageable) {
 		Long categoryId = null;
 		try {
 			categoryId = Long.parseLong(category);
@@ -243,8 +230,8 @@ public class LeaderboardService {
 				LeaderboardEntryDto prev = entries.get(i - 1);
 				LeaderboardEntryDto curr = entries.get(i);
 				boolean tied = prev.getScore().equals(curr.getScore()) &&
-							   prev.getAccuracy().equals(curr.getAccuracy()) &&
-							   prev.getGamesPlayed().equals(curr.getGamesPlayed());
+						prev.getAccuracy().equals(curr.getAccuracy()) &&
+						prev.getGamesPlayed().equals(curr.getGamesPlayed());
 				if (tied && (prev.getCreatedAt() == null || prev.getCreatedAt().equals(curr.getCreatedAt()))) {
 					curr.setRank(prev.getRank());
 				} else {

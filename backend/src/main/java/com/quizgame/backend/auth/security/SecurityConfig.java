@@ -1,9 +1,13 @@
 package com.quizgame.backend.auth.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quizgame.backend.auth.oauth.FortyTwoOAuthHandler;
 import com.quizgame.backend.auth.oauth.InMemoryOAuth2AuthorizationRequestRepository;
+import com.quizgame.backend.common.dto.ApiResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -34,8 +38,8 @@ public class SecurityConfig {
 	private final InMemoryOAuth2AuthorizationRequestRepository authorizationRequestRepository;
 
 	public SecurityConfig(FortyTwoOAuthHandler fortyTwoOAuthHandler,
-			JwtAuthenticationProvider jwtAuthenticationProvider,
-			InMemoryOAuth2AuthorizationRequestRepository authorizationRequestRepository) {
+						  JwtAuthenticationProvider jwtAuthenticationProvider,
+						  InMemoryOAuth2AuthorizationRequestRepository authorizationRequestRepository) {
 		this.fortyTwoOAuthHandler = fortyTwoOAuthHandler;
 		this.jwtAuthenticationProvider = jwtAuthenticationProvider;
 		this.authorizationRequestRepository = authorizationRequestRepository;
@@ -47,11 +51,19 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
 		http
 				.cors(cors -> cors.configurationSource(corsConfigurationSource()))
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.exceptionHandling(exceptions -> exceptions
+						.defaultAuthenticationEntryPointFor((request, response, authException) -> {
+							response.setStatus(HttpStatus.UNAUTHORIZED.value());
+							response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+							objectMapper.writeValue(response.getWriter(),
+									ApiResponse.error("UNAUTHORIZED", "Authentication required"));
+						}, request -> request.getRequestURI().startsWith("/api/v1/")
+								&& !request.getRequestURI().startsWith("/api/v1/auth/oauth/")))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(
 								"/api/v1/auth/register",
@@ -61,6 +73,7 @@ public class SecurityConfig {
 								"/api/v1/auth/resend-verification",
 								"/api/v1/auth/forgot-password",
 								"/api/v1/auth/reset-password",
+								"/api/v1/auth/session",
 								"/api/v1/auth/refresh",
 								"/api/v1/auth/logout",
 								"/api/v1/auth/oauth/**",
