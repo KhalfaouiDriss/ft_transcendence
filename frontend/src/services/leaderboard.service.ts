@@ -72,8 +72,7 @@ export const LeaderboardAPI = {
         data: transformedPlayers, 
         totalPages: res.data.totalPages === 0 ? 1 : res.data.totalPages 
       };
-    } catch (error) {
-      console.error("Failed to fetch leaderboard:", error);
+    } catch {
       return { data: [], totalPages: 1 };
     }
   },

@@ -103,18 +103,15 @@ export class QuizStompService {
       },
       onConnect: () => {
         this.isConnected = true;
-        console.log('Successfully connected to STOMP Broker');
         const callbacks = [...this.onConnectCallbacks];
         this.onConnectCallbacks = [];
         callbacks.forEach((cb) => cb());
       },
       onStompError: (frame) => {
-        console.error('STOMP Error:', frame.headers['message'], frame.body);
         if (onError) onError(frame);
       },
       onWebSocketClose: () => {
         this.isConnected = false;
-        console.warn('STOMP WebSocket connection closed');
       },
     });
 
@@ -139,8 +136,8 @@ export class QuizStompService {
             try {
               const data: RoomStateEvent = JSON.parse(msg.body);
               callbacks.onStateUpdate!(data);
-            } catch (e) {
-              console.error('Error parsing state update:', e);
+            } catch {
+              callbacks.onError?.('Received an invalid room state update.');
             }
           })
         );
@@ -153,8 +150,8 @@ export class QuizStompService {
             try {
               const data: QuestionBroadcastEvent = JSON.parse(msg.body);
               callbacks.onQuestion!(data);
-            } catch (e) {
-              console.error('Error parsing question event:', e);
+            } catch {
+              callbacks.onError?.('Received an invalid question update.');
             }
           })
         );
@@ -167,8 +164,8 @@ export class QuizStompService {
             try {
               const data: ScoreboardBroadcastEvent = JSON.parse(msg.body);
               callbacks.onScores!(data);
-            } catch (e) {
-              console.error('Error parsing scores event:', e);
+            } catch {
+              callbacks.onError?.('Received an invalid score update.');
             }
           })
         );
@@ -181,8 +178,8 @@ export class QuizStompService {
             try {
               const data: AnswerReceiptEvent = JSON.parse(msg.body);
               callbacks.onAnswerReceipt!(data);
-            } catch (e) {
-              console.error('Error parsing answer receipt:', e);
+            } catch {
+              callbacks.onError?.('Received an invalid answer receipt.');
             }
           })
         );
@@ -260,7 +257,6 @@ export class QuizStompService {
 
   private publish(destination: string, body: any) {
     if (!this.client || !this.isConnected) {
-      console.error(`Failed to publish to ${destination}: STOMP client is not connected`);
       return;
     }
 
@@ -280,5 +276,4 @@ export class QuizStompService {
 }
 
 export const stompService = new QuizStompService();
-
 

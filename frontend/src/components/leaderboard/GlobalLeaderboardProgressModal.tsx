@@ -30,7 +30,9 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
             setTopScore(res.data[0].score);
           }
         })
-        .catch(console.error);
+        .catch(() => {
+          setTopScore(0);
+        });
     }
   }, [isOpen]);
 
@@ -103,4 +105,3 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
     </Modal>
   );
 };
-

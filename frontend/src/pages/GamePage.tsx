@@ -11,7 +11,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { QuestionOptionCard } from '@/components/game/QuestionOptionCard';
 import { Player, Question } from '@/types';
 import { wsService } from '@/services/websocket.service';
-import { ApiClient } from '@/services/api';
+import { ApiClient, getApiErrorMessage } from '@/services/api';
 import { useToast } from '@/components/ui/Toast';
 import './GamePage.css';
 
@@ -182,8 +182,8 @@ export const GamePage: React.FC = () => {
             setSelectedOptionId(gameState.userSelectedAnswerId);
           }
         }
-      } catch (err) {
-        console.error('Error fetching live game state:', err);
+      } catch (err: unknown) {
+        showToast(getApiErrorMessage(err, 'Could not load the live game state.'), 'error');
         // If game doesn't exist, the user might have arrived at a stale URL
       } finally {
         setIsLoading(false);
@@ -191,7 +191,7 @@ export const GamePage: React.FC = () => {
     };
 
     fetchLiveState();
-  }, [gameId, navigate, formatQuestion]);
+  }, [gameId, navigate, formatQuestion, showToast]);
 
   // Subscribe to real-time game events over WebSockets
   useEffect(() => {

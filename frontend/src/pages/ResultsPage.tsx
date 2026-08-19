@@ -97,7 +97,9 @@ export const ResultsPage: React.FC = () => {
               bestStreak: stats.bestStreak || 0,
             }));
           })
-          .catch(console.error);
+          .catch(() => {
+            // Keep the derived scoreboard visible if detailed stats are unavailable.
+          });
       } else {
         setPersonalStats((prev) => ({
           ...prev,
@@ -157,7 +159,9 @@ export const ResultsPage: React.FC = () => {
                     bestStreak: stats.bestStreak || 0,
                   }));
                 })
-                .catch(console.error);
+                .catch(() => {
+                  // Keep the fallback match summary visible if detailed stats are unavailable.
+                });
             } else {
               setPersonalStats((prev) => ({
                 ...prev,
@@ -170,7 +174,9 @@ export const ResultsPage: React.FC = () => {
             }
           }
         })
-        .catch(console.error);
+        .catch(() => {
+          // Results can still render with the current user's fallback values.
+        });
     }
   }, [location.state, user?.id, user?.nickname, user?.globalRank]);
 

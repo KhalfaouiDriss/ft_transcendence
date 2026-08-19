@@ -4,24 +4,92 @@ import axios from "axios";
  * Enforces authoritative backend communication contract
  */
 
-const getBackendApiUrl = (): string => {
-  if (import.meta.env.VITE_API_URL) {
-    return import.meta.env.VITE_API_URL;
+const normalizeApiBaseUrl = (configuredUrl?: string): string => {
+  const apiBaseUrl = (configuredUrl || '/api/v1').replace(/\/+$/, '');
+
+  if (typeof window === 'undefined') {
+    return apiBaseUrl;
   }
-  if (typeof window !== 'undefined' && window.location.hostname) {
-    if (window.location.port === '3000' || window.location.port === '443' || window.location.port === '') {
-      return `${window.location.protocol}//${window.location.host}/api/v1`;
+
+  try {
+    const parsedUrl = new URL(apiBaseUrl, window.location.origin);
+
+    if (
+      parsedUrl.hostname === 'localhost' &&
+      parsedUrl.port === '' &&
+      parsedUrl.pathname === '/api/v1'
+    ) {
+      return '/api/v1';
     }
-    return `${window.location.protocol}//${window.location.hostname}:8080/api/v1`;
+  } catch {
+    return '/api/v1';
   }
-  return 'https://localhost:3000/api/v1';
+
+  return apiBaseUrl;
 };
 
-const BASE_URL = getBackendApiUrl();
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+export interface ApiError extends Error {
+  status?: number;
+  code?: string;
+  cause?: unknown;
+}
+
+export const getApiErrorMessage = (error: unknown, fallbackMessage: string): string => {
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data as any;
+    return (
+      responseData?.error?.message ||
+      responseData?.message ||
+      error.message ||
+      fallbackMessage
+    );
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallbackMessage;
+};
+
+export const getApiErrorStatus = (error: unknown): number | undefined => {
+  if (axios.isAxiosError(error)) {
+    return error.response?.status;
+  }
+
+  if (error instanceof Error && "status" in error && typeof (error as ApiError).status === "number") {
+    return (error as ApiError).status;
+  }
+
+  return undefined;
+};
+
+export const getApiErrorCode = (error: unknown): string | undefined => {
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data as any;
+    return responseData?.error?.code;
+  }
+
+  if (error instanceof Error && "code" in error && typeof (error as ApiError).code === "string") {
+    return (error as ApiError).code;
+  }
+
+  return undefined;
+};
+
+export const toApiError = (error: unknown, fallbackMessage: string): ApiError => {
+  const apiError = new Error(getApiErrorMessage(error, fallbackMessage)) as ApiError;
+  apiError.status = getApiErrorStatus(error);
+  apiError.code = getApiErrorCode(error);
+  apiError.cause = error;
+  return apiError;
+};
 
 
 const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: API_BASE_URL,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -29,6 +97,7 @@ const api = axios.create({
 });
 
 let isRefreshing = false;
+let authenticationActive = false;
 let failedQueue: Array<{ resolve: (value?: unknown) => void; reject: (reason?: any) => void }> = [];
 
 const processQueue = (error: any, token: string | null = null) => {
@@ -47,7 +116,7 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/login') && !originalRequest.url?.includes('/auth/refresh')) {
+    if (authenticationActive && error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/login') && !originalRequest.url?.includes('/auth/logout') && !originalRequest.url?.includes('/auth/refresh')) {
       if (isRefreshing) {
         return new Promise(function(resolve, reject) {
           failedQueue.push({ resolve, reject });
@@ -62,12 +131,13 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axios.post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true });
+        await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
         isRefreshing = false;
         processQueue(null);
         return api(originalRequest);
       } catch (err) {
         isRefreshing = false;
+        authenticationActive = false;
         processQueue(err);
         // If refresh fails (e.g., refresh token expired), clear state and redirect to login
         localStorage.removeItem('aitquiz_user');
@@ -83,19 +153,17 @@ api.interceptors.response.use(
 );
 
 export class ApiClient {
-  private static async request<T>(endpoint: string, config = {}): Promise<T> {
-    try {
-      const response = await api.request<T>({
-        url: endpoint,
-        ...config,
-      });
+  static setAuthenticationActive(active: boolean): void {
+    authenticationActive = active;
+  }
 
-      return response.data;
-    } catch (error: any) {
-      // console.log(error.response?.status);
-      // console.log(error.response?.data);
-      throw error;
-    }
+  private static async request<T>(endpoint: string, config = {}): Promise<T> {
+    const response = await api.request<T>({
+      url: endpoint,
+      ...config,
+    });
+
+    return response.data;
   }
 
   static get<T>(endpoint: string): Promise<T> {

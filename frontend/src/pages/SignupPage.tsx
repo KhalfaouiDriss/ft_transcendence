@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
+import { getApiErrorMessage, getApiErrorStatus } from '@/services/api';
 
 export const SignupPage: React.FC = () => {
   const navigate = useNavigate();
@@ -43,8 +44,8 @@ export const SignupPage: React.FC = () => {
       await resendVerification(formData.email);
       setTimeLeft(60);
       showToast('Verification code resent successfully.', 'success');
-    } catch (err: any) {
-      showToast(err.response?.data?.error?.message || 'Failed to resend code.', 'error');
+    } catch (err: unknown) {
+      showToast(getApiErrorMessage(err, 'Failed to resend code.'), 'error');
     }
   };
 
@@ -88,8 +89,6 @@ export const SignupPage: React.FC = () => {
     setLoadingType('local');
 
     try {
-      console.log("Before signup");
-
       await signup({
         firstName: formData.firstName,
         lastName: formData.lastName,
@@ -98,27 +97,21 @@ export const SignupPage: React.FC = () => {
         password: formData.password,
       });
 
-      console.log("Signup success");
-
       setStep("otp");
-
-      setTimeout(() => {
-        console.log("After timeout");
-        setStep("otp");
-      }, 100);
-
-      console.log("Step changed");
-
       showToast("Verification code sent to your email.", "success");
-    } catch (err: any) {
-      console.log(err);
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, "Signup failed");
 
-      showToast(
-        err.response?.data?.error?.message ||
-        err.message ||
-        "Signup failed",
-        "error"
-      );
+      if (getApiErrorStatus(err) === 409) {
+        const lowerMessage = message.toLowerCase();
+        if (lowerMessage.includes("email")) {
+          setErrors((prev) => ({ ...prev, email: message }));
+        } else if (lowerMessage.includes("nickname")) {
+          setErrors((prev) => ({ ...prev, nickname: message }));
+        }
+      }
+
+      showToast(message, "error");
       setLoadingType(null);
     }
   };
@@ -144,20 +137,15 @@ export const SignupPage: React.FC = () => {
         "success"
       );
       navigate("/home");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, "Invalid verification code.");
+
       setErrors((prev) => ({
         ...prev,
-        otp:
-          err.response?.data?.error?.message ||
-          "Invalid verification code",
+        otp: message,
       }));
 
-      showToast(
-        err.response?.data?.error?.message ||
-        err.message ||
-        "Invalid verification code.",
-        "error"
-      );
+      showToast(message, "error");
       setLoadingType(null);
     }
   };
@@ -168,7 +156,7 @@ export const SignupPage: React.FC = () => {
     showToast('Welcome back to Aitquiz!', 'success');
     navigate('/home');
   };
-  console.log("Current step:", step);
+
   return (
     <AuthContainerLayout mode="signup">
       <div className="auth-tabs">

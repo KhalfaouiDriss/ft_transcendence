@@ -20,12 +20,11 @@ import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
 import { RoomService } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
-import { UserService } from '@/services/user.service';
+import { getApiErrorMessage } from '@/services/api';
 import './HomePage.css';
 
 export const HomePage: React.FC = () => {
-  const { user, updateUser } = useAuth();
-  // const { user } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -36,24 +35,24 @@ export const HomePage: React.FC = () => {
   const [topScore, setTopScore] = useState<number>(0);
 
   useEffect(() => {
-    UserService.getMe()
-      .then(me => {
-        if (me) updateUser(me);
-      })
-      .catch(console.error);
-
     LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
       .then(res => {
         if (res.data && res.data.length > 0) {
           setTopScore(res.data[0].score);
         }
       })
-      .catch(console.error);
+      .catch(() => {
+        setTopScore(0);
+      });
   }, []);
 
   React.useEffect(() => {
     const fetchRooms = () => {
-      RoomService.getPublicRooms(0, 50).then(setRooms).catch(console.error);
+      RoomService.getPublicRooms(0, 50)
+        .then(setRooms)
+        .catch(() => {
+          setRooms([]);
+        });
     };
     fetchRooms();
 
@@ -75,8 +74,8 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.createRoom(roomData);
       showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: true } });
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to create room', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to create room'), 'error');
     }
   };
 
@@ -85,8 +84,8 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.joinRoom(code);
       showToast(`Joined private room! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to join room', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to join room'), 'error');
     }
   };
 
@@ -95,8 +94,8 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.joinRoom(roomToJoin.code!);
       showToast(`Joining ${room.name}...`, 'info');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to join room', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to join room'), 'error');
     }
   };
 

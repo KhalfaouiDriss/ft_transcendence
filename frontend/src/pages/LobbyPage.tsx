@@ -11,6 +11,7 @@ import { Player, QuizRoom } from '@/types';
 import { useToast } from '@/components/ui/Toast';
 import { wsService } from '@/services/websocket.service';
 import { RoomService } from '@/services/room.service';
+import { getApiErrorMessage } from '@/services/api';
 import './LobbyPage.css';
 export const LobbyPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>();
@@ -75,16 +76,15 @@ export const LobbyPage: React.FC = () => {
                 }));
                 setPlayers(rejoinedPlayers);
               })
-              .catch((joinErr) => {
-                console.warn('Could not re-join room:', joinErr);
+              .catch(() => {
+                showToast('Could not re-join this room automatically.', 'warning');
               });
           }
 
           setIsLoading(false);
         })
-        .catch((e) => {
-          console.error(e);
-          showToast('Failed to load room details', 'error');
+        .catch((e: unknown) => {
+          showToast(getApiErrorMessage(e, 'Failed to load room details'), 'error');
           navigate('/home');
         });
     }
@@ -226,8 +226,8 @@ export const LobbyPage: React.FC = () => {
       wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
       showToast('Left the lobby', 'info');
       navigate('/home');
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to leave room', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to leave room'), 'error');
       navigate('/home');
     }
   };

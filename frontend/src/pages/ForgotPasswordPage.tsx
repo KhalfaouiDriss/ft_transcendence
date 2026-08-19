@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/app/providers/AuthProvider';
-import { ApiClient } from '@/services/api';
+import { ApiClient, getApiErrorMessage } from '@/services/api';
 
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -42,8 +42,8 @@ export const ForgotPasswordPage: React.FC = () => {
       await ApiClient.post('/auth/forgot-password', { email });
       setTimeLeft(60);
       showToast('Reset code resent successfully.', 'success');
-    } catch (err: any) {
-      showToast(err.response?.data?.error?.message || 'Failed to resend code.', 'error');
+    } catch (err: unknown) {
+      showToast(getApiErrorMessage(err, 'Failed to resend code.'), 'error');
     } finally {
       setIsLoading(false);
     }
@@ -114,9 +114,9 @@ export const ForgotPasswordPage: React.FC = () => {
     setIsLoading(false);
     
     setIsResetModalOpen(false);
-    logout(); // Log the user out as requested
+    await logout(); // Log the user out as requested
     showToast('Password reset successfully! Please login again.', 'success');
-    navigate('/login');
+    navigate('/login', { replace: true });
   };
 
   return (

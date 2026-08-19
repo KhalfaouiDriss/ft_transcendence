@@ -4,6 +4,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { RoomService } from '@/services/room.service';
 import { QuizRoom } from '@/types';
+import { useToast } from '@/components/ui/Toast';
+import { getApiErrorMessage } from '@/services/api';
 
 export const ActiveRoomModal: React.FC = () => {
   const [activeRoom, setActiveRoom] = useState<QuizRoom | null>(null);
@@ -11,6 +13,7 @@ export const ActiveRoomModal: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { showToast } = useToast();
 
   useEffect(() => {
     // Prevent showing modal if we are already in the specific room or game
@@ -47,8 +50,8 @@ export const ActiveRoomModal: React.FC = () => {
       await RoomService.leaveRoom(activeRoom.code);
       setIsOpen(false);
       setActiveRoom(null);
-    } catch (error) {
-      console.error('Failed to leave room', error);
+    } catch (error: unknown) {
+      showToast(getApiErrorMessage(error, 'Failed to leave room'), 'error');
     } finally {
       setIsLoading(false);
     }

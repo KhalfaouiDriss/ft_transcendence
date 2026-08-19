@@ -20,6 +20,7 @@ import speedImg from '@/assets/speed.png';
 import './ProfilePage.css';
 import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
 import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
+import { getApiErrorMessage } from '@/services/api';
 
 interface ProfilePageProps {
   initialTab?: 'analytics' | 'settings';
@@ -123,17 +124,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       const updatedUser = await UserService.updateMe({ nickname, email });
       updateUser(updatedUser);
       showToast('Account information updated successfully!', 'success');
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to update profile', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to update profile'), 'error');
     }
   };
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentPassword) {
+
+    if (!currentPassword.trim()) {
       showToast('Please enter your current password', 'warning');
       return;
     }
+
+    if (!newPassword.trim()) {
+      showToast('Please enter a new password', 'warning');
+      return;
+    }
+
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      showToast('New password must be between 8 and 128 characters', 'error');
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      showToast('New password cannot be the same as current password.', 'error');
+      return;
+    }
+
     if (newPassword !== confirmPassword) {
       showToast('New password and confirmation do not match', 'error');
       return;
@@ -145,8 +163,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (e: any) {
-      showToast(e.response?.data?.error?.message || 'Failed to update password', 'error');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to update password'), 'error');
     }
   };
 
@@ -190,8 +208,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         showToast('Account deleted successfully.', 'info');
         await logout();
         navigate('/login');
-      } catch (e: any) {
-        showToast(e.response?.data?.error?.message || 'Failed to delete account', 'error');
+      } catch (e: unknown) {
+        showToast(getApiErrorMessage(e, 'Failed to delete account'), 'error');
       }
     }
   };
