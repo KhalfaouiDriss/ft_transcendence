@@ -4,17 +4,16 @@ import com.quizgame.backend.category.entity.Category;
 import com.quizgame.backend.question.entity.Question;
 import com.quizgame.backend.question.entity.QuestionSource;
 import com.quizgame.backend.question.repository.QuestionRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Slf4j
 public class QuestionService {
 
-    private static final Logger log = LoggerFactory.getLogger(QuestionService.class);
     private final QuestionRepository questionRepository;
     private final com.quizgame.backend.ai.port.AiQuestionPort aiQuestionPort;
     private final com.quizgame.backend.question.repository.AnswerRepository answerRepository;

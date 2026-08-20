@@ -4,17 +4,16 @@ import com.quizgame.backend.websocket.dto.GameEventDto;
 import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.websocket.dto.QuestionBroadcastDto;
 import com.quizgame.backend.websocket.dto.ScoreboardBroadcastDto;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
 @Component
+@Slf4j
 public class GameEventPublisher {
 
-	private static final Logger log = LoggerFactory.getLogger(GameEventPublisher.class);
 	private final SimpMessagingTemplate messagingTemplate;
 
 	public GameEventPublisher(SimpMessagingTemplate messagingTemplate) {

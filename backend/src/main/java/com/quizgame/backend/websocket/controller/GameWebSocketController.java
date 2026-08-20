@@ -7,8 +7,7 @@ import com.quizgame.backend.room.service.RoomService;
 import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.websocket.dto.WebSocketAnswerRequest;
 import com.quizgame.backend.websocket.publisher.GameEventPublisher;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -26,9 +25,8 @@ import java.util.UUID;
  * /app/room/{code}/answer
  */
 @Controller
+@Slf4j
 public class GameWebSocketController {
-
-    private static final Logger log = LoggerFactory.getLogger(GameWebSocketController.class);
 
     private final RoomService roomService;
     private final GameOrchestrator gameOrchestrator;
@@ -68,7 +66,6 @@ public class GameWebSocketController {
         UUID answerId = (request != null) ? request.getAnswerId() : null;
 
         log.info("STOMP submitAnswer for room {} by user {}: answerId={}", roomCode, userId, answerId);
-
         return gameOrchestrator.submitAnswer(roomCode, userId, answerId);
     }
 
@@ -80,9 +77,8 @@ public class GameWebSocketController {
     }
 
     private UUID extractUserId(Principal principal) {
-        if (principal == null || principal.getName() == null) {
+        if (principal == null || principal.getName() == null)
             throw new IllegalStateException("Unauthenticated STOMP user");
-        }
         try {
             return UUID.fromString(principal.getName());
         } catch (IllegalArgumentException e) {

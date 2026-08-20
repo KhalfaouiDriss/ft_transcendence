@@ -22,8 +22,7 @@ import com.quizgame.backend.room.entity.RoomStatus;
 import com.quizgame.backend.room.repository.RoomRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,9 +32,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class GameService {
 
-	private static final Logger log = LoggerFactory.getLogger(GameService.class);
 
 	private final GameRepository gameRepository;
 	private final GameQuestionRepository gameQuestionRepository;
@@ -227,9 +226,8 @@ public class GameService {
 					.orElseThrow(
 							() -> new ResourceNotFoundException("Answer not found with ID: " + request.getAnswerId()));
 
-			if (!selectedAnswer.getQuestion().getId().equals(currentGq.getQuestion().getId())) {
+			if (!selectedAnswer.getQuestion().getId().equals(currentGq.getQuestion().getId()))
 				throw new IllegalArgumentException("Selected answer does not belong to the current question");
-			}
 
 			isCorrect = Boolean.TRUE.equals(selectedAnswer.getIsCorrect());
 			pointsEarned = isCorrect ? (appProperties.getGame().getPointsPerCorrectAnswer() > 0
@@ -249,7 +247,6 @@ public class GameService {
 		log.info("User {} answered question {} in game {}: correct={}, points={}",
 				userId, currentGq.getQuestion().getId(), game.getId(), isCorrect, pointsEarned);
 
-		// Find the correct answer for response
 		Answer correctAnswer = currentGq.getQuestion().getAnswers().stream()
 				.filter(a -> Boolean.TRUE.equals(a.getIsCorrect()))
 				.findFirst()

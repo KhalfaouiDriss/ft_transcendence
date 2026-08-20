@@ -2,8 +2,7 @@ package com.quizgame.backend.websocket.security;
 
 import com.quizgame.backend.auth.security.CustomUserDetailsService;
 import com.quizgame.backend.auth.security.JwtUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.stomp.StompCommand;
@@ -18,9 +17,9 @@ import java.util.List;
 import java.util.UUID;
 
 @Component
+@Slf4j
 public class WebSocketAuthInterceptor implements ChannelInterceptor {
 
-	private static final Logger log = LoggerFactory.getLogger(WebSocketAuthInterceptor.class);
 	private final JwtUtils jwtUtils;
 	private final CustomUserDetailsService userDetailsService;
 

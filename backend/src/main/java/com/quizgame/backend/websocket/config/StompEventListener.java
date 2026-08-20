@@ -7,8 +7,7 @@ import com.quizgame.backend.room.repository.RoomRepository;
 import com.quizgame.backend.room.service.RoomService;
 import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.websocket.publisher.GameEventPublisher;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
@@ -26,9 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
 @Component
+@Slf4j
 public class StompEventListener {
 
-	private static final Logger log = LoggerFactory.getLogger(StompEventListener.class);
 
 	private static final int DISCONNECT_GRACE_PERIOD_SECONDS = 5;
 

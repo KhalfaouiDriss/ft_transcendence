@@ -17,8 +17,7 @@ import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.websocket.dto.QuestionBroadcastDto;
 import com.quizgame.backend.websocket.dto.ScoreboardBroadcastDto;
 import com.quizgame.backend.websocket.publisher.GameEventPublisher;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,9 +40,9 @@ import java.util.concurrent.ScheduledFuture;
  * Question -> Answers graph to avoid LazyInitializationException.
  */
 @Service
+@Slf4j
 public class GameOrchestrator {
 
-	private static final Logger log = LoggerFactory.getLogger(GameOrchestrator.class);
 
 	private final GameService gameService;
 	private final RoomService roomService;

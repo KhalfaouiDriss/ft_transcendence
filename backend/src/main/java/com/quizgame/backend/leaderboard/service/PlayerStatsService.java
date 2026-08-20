@@ -11,8 +11,7 @@ import com.quizgame.backend.leaderboard.repository.PlayerCategoryStatsRepository
 import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,9 +19,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class PlayerStatsService {
 
-	private static final Logger log = LoggerFactory.getLogger(PlayerStatsService.class);
 
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PlayerCategoryStatsRepository playerCategoryStatsRepository;
@@ -204,7 +203,6 @@ public class PlayerStatsService {
 	public void recordGameResults(Map<User, Integer> userScores, Category category) {
 		if (userScores == null || userScores.isEmpty())
 			return;
-
 		int highestScore = userScores.values().stream().mapToInt(Integer::intValue).max().orElse(0);
 
 		for (Map.Entry<User, Integer> entry : userScores.entrySet()) {

@@ -6,8 +6,7 @@ import com.warrenstrange.googleauth.GoogleAuthenticatorQRGenerator;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class TwoFactorService {
 
-	private static final Logger log = LoggerFactory.getLogger(TwoFactorService.class);
 	private static final String ISSUER = "QuizGame";
 
 	private final UserRepository userRepository;

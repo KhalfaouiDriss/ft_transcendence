@@ -17,8 +17,7 @@ import com.quizgame.backend.websocket.publisher.GameEventPublisher;
 import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -30,9 +29,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class RoomService {
 
-	private static final Logger log = LoggerFactory.getLogger(RoomService.class);
 
 	private final RoomRepository roomRepository;
 	private final UserRepository userRepository;

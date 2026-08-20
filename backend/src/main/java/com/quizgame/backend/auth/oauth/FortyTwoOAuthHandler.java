@@ -8,8 +8,7 @@ import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -28,9 +27,9 @@ import java.util.UUID;
 import com.quizgame.backend.auth.security.CookieUtils;
 
 @Component
+@Slf4j
 public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
-	private static final Logger log = LoggerFactory.getLogger(FortyTwoOAuthHandler.class);
 
 	private final UserRepository userRepository;
 	private final RefreshTokenRepository refreshTokenRepository;

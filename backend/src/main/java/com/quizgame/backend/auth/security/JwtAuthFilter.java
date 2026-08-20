@@ -4,8 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
@@ -21,9 +20,9 @@ import java.io.IOException;
  * JWT authentication filter — reads the "Authorization: Bearer ..." header,
  * validates the token, and sets the SecurityContext.
  */
+@Slf4j
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-	private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
 
 	private final AuthenticationManager authenticationManager;
 

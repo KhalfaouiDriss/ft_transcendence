@@ -5,8 +5,7 @@ import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
 import com.quizgame.backend.user.dto.AchievementDto;
 import com.quizgame.backend.user.entity.UserAchievement;
 import com.quizgame.backend.user.repository.UserAchievementRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +15,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class AchievementService {
 
-	private static final Logger log = LoggerFactory.getLogger(AchievementService.class);
 
 	private final UserAchievementRepository userAchievementRepository;
 	private final PlayerStatsRepository playerStatsRepository;

@@ -9,8 +9,7 @@ import com.quizgame.backend.question.entity.Question;
 import com.quizgame.backend.question.entity.QuestionSource;
 import com.quizgame.backend.question.repository.AnswerRepository;
 import com.quizgame.backend.question.repository.QuestionRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +21,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Component
+@Slf4j
 public class AiQuestionAdapter implements AiQuestionPort {
-
-    private static final Logger log = LoggerFactory.getLogger(AiQuestionAdapter.class);
 
     private final RestClient aiRestClient;
     private final QuestionRepository questionRepository;

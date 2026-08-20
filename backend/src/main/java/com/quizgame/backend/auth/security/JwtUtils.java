@@ -3,8 +3,7 @@ package com.quizgame.backend.auth.security;
 import com.quizgame.backend.common.config.AppProperties;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -13,9 +12,9 @@ import java.util.Date;
 import java.util.UUID;
 
 @Component
+@Slf4j
 public class JwtUtils {
 
-	private static final Logger log = LoggerFactory.getLogger(JwtUtils.class);
 
 	private final SecretKey key;
 	private final long accessTokenExpirationMs;
