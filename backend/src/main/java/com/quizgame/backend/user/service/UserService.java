@@ -1,6 +1,6 @@
 package com.quizgame.backend.user.service;
 
-import com.quizgame.backend.auth.repository.RefreshTokenRepository;
+import com.quizgame.backend.auth.security.SessionInvalidationService;
 import com.quizgame.backend.auth.service.EmailService;
 import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
@@ -27,18 +27,18 @@ public class UserService {
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final EmailService emailService;
-	private final RefreshTokenRepository refreshTokenRepository;
+	private final SessionInvalidationService sessionInvalidationService;
 
 	public UserService(UserRepository userRepository,
 			PlayerStatsRepository playerStatsRepository,
 			PasswordEncoder passwordEncoder,
 			EmailService emailService,
-			RefreshTokenRepository refreshTokenRepository) {
+			SessionInvalidationService sessionInvalidationService) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.emailService = emailService;
-		this.refreshTokenRepository = refreshTokenRepository;
+		this.sessionInvalidationService = sessionInvalidationService;
 	}
 
 	@Transactional(readOnly = true)
@@ -81,7 +81,7 @@ public class UserService {
 			throw new IllegalArgumentException("New password cannot be the same as current password.");
 		user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
 		userRepository.saveAndFlush(user);
-		refreshTokenRepository.deleteByUserId(userId);
+		sessionInvalidationService.invalidateUserSessions(userId);
 		log.info("Password changed and active sessions invalidated for user {}", userId);
 		emailService.sendPasswordChangedAlertEmail(user.getEmail(), user.getFirstName());
 	}
@@ -91,6 +91,7 @@ public class UserService {
 		User user = findUser(userId);
 		user.setIsDeleted(true);
 		userRepository.save(user);
+		sessionInvalidationService.invalidateUserSessions(userId);
 		log.info("User {} soft-deleted", userId);
 	}
 

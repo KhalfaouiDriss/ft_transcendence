@@ -47,13 +47,13 @@ export class WebSocketServiceFacade {
   /**
    * Subscribe to STOMP room topics and bridge incoming messages to local event listeners
    */
-  subscribeToRoom(roomCode: string, token: string): () => void {
+  subscribeToRoom(roomCode: string): () => void {
     if (this.activeRoomSubCleanup) {
       this.activeRoomSubCleanup();
       this.activeRoomSubCleanup = null;
     }
 
-    this.stomp.connect(token);
+    this.stomp.connect();
 
     const unsub = this.stomp.subscribeToRoom(roomCode, {
       onStateUpdate: (event: RoomStateEvent) => {
@@ -86,7 +86,7 @@ export class WebSocketServiceFacade {
   }
 
   connect(url?: string) {
-    // Managed via stomp.connect(token)
+    // Managed via the session-authenticated STOMP connection.
   }
 
   disconnect() {

@@ -91,63 +91,25 @@ export const toApiError = (error: unknown, fallbackMessage: string): ApiError =>
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  withXSRFToken: true,
+  xsrfCookieName: "XSRF-TOKEN",
+  xsrfHeaderName: "X-XSRF-TOKEN",
   headers: {
     "Content-Type": "application/json",
   },
 });
 
-let isRefreshing = false;
 let authenticationActive = false;
-let failedQueue: Array<{ resolve: (value?: unknown) => void; reject: (reason?: any) => void }> = [];
-
-const processQueue = (error: any, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve();
-    }
-  });
-  failedQueue = [];
-};
 
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-
-    if (authenticationActive && error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/login') && !originalRequest.url?.includes('/auth/logout') && !originalRequest.url?.includes('/auth/refresh')) {
-      if (isRefreshing) {
-        return new Promise(function(resolve, reject) {
-          failedQueue.push({ resolve, reject });
-        }).then(() => {
-          return api(originalRequest);
-        }).catch((err) => {
-          return Promise.reject(err);
-        });
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      try {
-        await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
-        isRefreshing = false;
-        processQueue(null);
-        return api(originalRequest);
-      } catch (err) {
-        isRefreshing = false;
-        authenticationActive = false;
-        processQueue(err);
-        // If refresh fails (e.g., refresh token expired), clear state and redirect to login
-        localStorage.removeItem('aitquiz_user');
-        if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
-          window.location.href = '/login';
-        }
-        return Promise.reject(err);
+  (error) => {
+    if (authenticationActive && error.response?.status === 401) {
+      authenticationActive = false;
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
+        window.location.href = '/login';
       }
     }
-
     return Promise.reject(error);
   }
 );
@@ -171,8 +133,7 @@ export class ApiClient {
   }
 
   static post<T>(endpoint: string, data?: unknown): Promise<T> {
-
-    return this.request<T>(endpoint, { method: 'POST', data, });
+    return this.request<T>(endpoint, { method: 'POST', data });
   }
 
   static put<T>(endpoint: string, data?: unknown): Promise<T> {

@@ -91,10 +91,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     window.addEventListener('focus', fetchAllProfileData);
 
     // Auto-refresh in real time when a global game/room update event is received over STOMP
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
-    if (token) {
-      stompService.connect(token);
-    }
+    stompService.connect();
     const unsubStomp = stompService.subscribeToPublicRooms(() => {
       fetchAllProfileData();
     });

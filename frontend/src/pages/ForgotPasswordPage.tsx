@@ -61,12 +61,15 @@ export const ForgotPasswordPage: React.FC = () => {
 
     setErrors({});
     setIsLoading(true);
-    // Simulate API call to check email and send code
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setIsLoading(false);
-    
-    showToast('Verification code sent to your email', 'success');
-    setStep('code');
+    try {
+      await ApiClient.post('/auth/forgot-password', { email });
+      showToast('Verification code sent to your email', 'success');
+      setStep('code');
+    } catch (err: unknown) {
+      showToast(getApiErrorMessage(err, 'Failed to send verification code.'), 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCodeSubmit = async (e: React.FormEvent) => {
@@ -80,12 +83,6 @@ export const ForgotPasswordPage: React.FC = () => {
     }
 
     setErrors({});
-    setIsLoading(true);
-    // Simulate code verification
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setIsLoading(false);
-    
-    showToast('Code verified successfully', 'success');
     setIsResetModalOpen(true);
   };
 
@@ -109,14 +106,17 @@ export const ForgotPasswordPage: React.FC = () => {
 
     setErrors({});
     setIsLoading(true);
-    // Simulate password update
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setIsLoading(false);
-    
-    setIsResetModalOpen(false);
-    await logout(); // Log the user out as requested
-    showToast('Password reset successfully! Please login again.', 'success');
-    navigate('/login', { replace: true });
+    try {
+      await ApiClient.post('/auth/reset-password', { email, code, newPassword });
+      setIsResetModalOpen(false);
+      await logout();
+      showToast('Password reset successfully! Please login again.', 'success');
+      navigate('/login', { replace: true });
+    } catch (err: unknown) {
+      showToast(getApiErrorMessage(err, 'Failed to reset password.'), 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

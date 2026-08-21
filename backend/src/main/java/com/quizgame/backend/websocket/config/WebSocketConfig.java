@@ -28,41 +28,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	@Override
 	public void registerStompEndpoints(StompEndpointRegistry registry) {
-		org.springframework.web.socket.server.HandshakeInterceptor cookieHandshakeInterceptor = new org.springframework.web.socket.server.HandshakeInterceptor() {
-			@Override
-			public boolean beforeHandshake(org.springframework.http.server.ServerHttpRequest request,
-					org.springframework.http.server.ServerHttpResponse response,
-					org.springframework.web.socket.WebSocketHandler wsHandler,
-					java.util.Map<String, Object> attributes) {
-				if (request instanceof org.springframework.http.server.ServletServerHttpRequest servletRequest) {
-					jakarta.servlet.http.HttpServletRequest req = servletRequest.getServletRequest();
-					if (req.getCookies() != null) {
-						for (jakarta.servlet.http.Cookie cookie : req.getCookies()) {
-							if ("accessToken".equalsIgnoreCase(cookie.getName())
-									|| "access_token".equalsIgnoreCase(cookie.getName()))
-								attributes.put("accessToken", cookie.getValue());
-						}
-					}
-				}
-				return true;
-			}
-
-			@Override
-			public void afterHandshake(org.springframework.http.server.ServerHttpRequest request,
-					org.springframework.http.server.ServerHttpResponse response,
-					org.springframework.web.socket.WebSocketHandler wsHandler,
-					Exception exception) {
-			}
-		};
-
 		registry.addEndpoint("/ws-quiz")
-				.setAllowedOriginPatterns("*")
-				.addInterceptors(cookieHandshakeInterceptor)
+				.setAllowedOrigins(appProperties.getSecurity().getAllowedOrigins().toArray(String[]::new))
 				.withSockJS();
 		registry.addEndpoint("/ws")
-				.setAllowedOriginPatterns("*")
-				.addInterceptors(cookieHandshakeInterceptor);
-		log.info("Registered STOMP endpoints with Cookie Handshake Interceptor: /ws-quiz and /ws");
+				.setAllowedOrigins(appProperties.getSecurity().getAllowedOrigins().toArray(String[]::new));
+		log.info("Registered session-authenticated STOMP endpoints: /ws-quiz and /ws");
 	}
 
 	@Override

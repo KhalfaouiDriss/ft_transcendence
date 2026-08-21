@@ -13,13 +13,12 @@ import org.springframework.context.annotation.Configuration;
  * OpenAPI / Swagger configuration.
  *
  * Defines the API metadata displayed in the Swagger UI and
- * registers a "Bearer JWT" security scheme so that authenticated
- * endpoints can be tested directly from the browser.
+ * documents the server-side session cookie used by authenticated endpoints.
  */
 @Configuration
 public class OpenApiConfig {
 
-	private static final String SECURITY_SCHEME_NAME = "Bearer JWT";
+	private static final String SECURITY_SCHEME_NAME = "Session Cookie";
 
 	@Bean
 	public OpenAPI quizGameOpenAPI() {
@@ -27,8 +26,8 @@ public class OpenApiConfig {
 				.info(new Info()
 						.title("Quiz Game API")
 						.description("Multiplayer Quiz Game — REST API documentation. "
-								+ "Use the **Authorize** button to paste your JWT access token "
-								+ "and test protected endpoints directly.")
+								+ "Authentication uses the JSESSIONID cookie. Mutating requests also require "
+								+ "the XSRF-TOKEN value in the X-XSRF-TOKEN header.")
 						.version("0.1.0")
 						.contact(new Contact()
 								.name("Quiz Game Team")))
@@ -37,11 +36,9 @@ public class OpenApiConfig {
 				.components(new Components()
 						.addSecuritySchemes(SECURITY_SCHEME_NAME,
 								new SecurityScheme()
-										.name(SECURITY_SCHEME_NAME)
-										.type(SecurityScheme.Type.HTTP)
-										.scheme("bearer")
-										.bearerFormat("JWT")
-										.description("Paste the **accessToken** returned by "
-												+ "/api/v1/auth/login or /api/v1/auth/register")));
+										.name("JSESSIONID")
+										.in(SecurityScheme.In.COOKIE)
+										.type(SecurityScheme.Type.APIKEY)
+										.description("Created automatically after a successful login")));
 	}
 }

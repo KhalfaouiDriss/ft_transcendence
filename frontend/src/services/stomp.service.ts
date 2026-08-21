@@ -54,7 +54,7 @@ export class QuizStompService {
   private isConnected = false;
   private onConnectCallbacks: Array<() => void> = [];
 
-  connect(accessToken: string, onConnected?: () => void, onError?: (err: any) => void) {
+  connect(onConnected?: () => void, onError?: (err: any) => void) {
     if (onConnected) {
       if (this.isConnected) {
         onConnected();
@@ -90,9 +90,6 @@ export class QuizStompService {
     this.client = new Client({
       brokerURL: isSockJs ? undefined : wsUrl,
       webSocketFactory: isSockJs ? () => new SockJS(wsUrl) : undefined,
-      connectHeaders: {
-        Authorization: accessToken ? `Bearer ${accessToken}` : '',
-      },
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
@@ -276,4 +273,3 @@ export class QuizStompService {
 }
 
 export const stompService = new QuizStompService();
-

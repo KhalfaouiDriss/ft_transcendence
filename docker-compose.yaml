@@ -19,18 +19,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: quiz-redis
-    restart: always
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    command: redis-server --save 60 1 --loglevel warning
-    networks:
-      - quiz-network
-
   ai-service:
     build: ./ai_service
     container_name: quiz-ai-service
@@ -57,15 +45,11 @@ services:
       - DB_NAME=${DB_NAME:-quiz_db}
       - DB_USERNAME=${DB_USERNAME:-quiz_user}
       - DB_PASSWORD=${DB_PASSWORD:-quiz_password}
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
       - AI_SERVICE_URL=http://ai-service:8001
       - OAUTH_FRONTEND_REDIRECT=http://localhost:3000/home
     depends_on:
       postgres:
         condition: service_healthy
-      redis:
-        condition: service_started
       ai-service:
         condition: service_started
     healthcheck:
@@ -91,7 +75,6 @@ services:
 
 volumes:
   postgres-data:
-  redis-data:
 
 networks:
   quiz-network:

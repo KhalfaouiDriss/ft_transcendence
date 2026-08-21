@@ -1,9 +1,7 @@
 package com.quizgame.backend.auth.oauth;
 
-import com.quizgame.backend.auth.security.JwtUtils;
+import com.quizgame.backend.auth.security.SessionAuthenticationService;
 import com.quizgame.backend.common.config.AppProperties;
-import com.quizgame.backend.auth.entity.RefreshToken;
-import com.quizgame.backend.auth.repository.RefreshTokenRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,15 +14,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
-
-import com.quizgame.backend.auth.security.CookieUtils;
 
 @Component
 @Slf4j
@@ -32,21 +23,15 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 
 	private final UserRepository userRepository;
-	private final RefreshTokenRepository refreshTokenRepository;
-	private final JwtUtils jwtUtils;
 	private final AppProperties appProperties;
-	private final CookieUtils cookieUtils;
+	private final SessionAuthenticationService sessionAuthenticationService;
 
 	public FortyTwoOAuthHandler(UserRepository userRepository,
-			RefreshTokenRepository refreshTokenRepository,
-			JwtUtils jwtUtils,
 			AppProperties appProperties,
-			CookieUtils cookieUtils) {
+			SessionAuthenticationService sessionAuthenticationService) {
 		this.userRepository = userRepository;
-		this.refreshTokenRepository = refreshTokenRepository;
-		this.jwtUtils = jwtUtils;
 		this.appProperties = appProperties;
-		this.cookieUtils = cookieUtils;
+		this.sessionAuthenticationService = sessionAuthenticationService;
 	}
 
 	@Override
@@ -98,32 +83,20 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 		}
 
 		if (Boolean.TRUE.equals(user.getIs2faEnabled())) {
-			String preAuthToken = jwtUtils.generate2faPreAuthToken(user.getId(), user.getEmail());
+			sessionAuthenticationService.beginTwoFactor(user.getId(), request, response);
 			String frontendUrl = appProperties.getOauth().getFrontendRedirectUrl();
 			String redirectUrl;
 			if (frontendUrl.contains("/home")) {
-				redirectUrl = frontendUrl.replace("/home", "/login") + "?requires2fa=true&preAuthToken=" + preAuthToken;
+				redirectUrl = frontendUrl.replace("/home", "/login") + "?requires2fa=true";
 			} else {
-				redirectUrl = frontendUrl + (frontendUrl.contains("?") ? "&" : "?") + "requires2fa=true&preAuthToken=" + preAuthToken;
+				redirectUrl = frontendUrl + (frontendUrl.contains("?") ? "&" : "?") + "requires2fa=true";
 			}
 			log.info("2FA required for OAuth login of user {}. Redirecting to {}", user.getEmail(), redirectUrl);
 			response.sendRedirect(redirectUrl);
 			return;
 		}
 
-		String accessToken = jwtUtils.generateAccessToken(user.getId(), user.getEmail());
-		String rawRefreshToken = UUID.randomUUID().toString();
-		String refreshTokenHash = hashToken(rawRefreshToken);
-
-		long refreshExpirationMs = appProperties.getJwt().getRefreshTokenExpirationMs();
-		RefreshToken refreshToken = RefreshToken.builder()
-				.user(user)
-				.tokenHash(refreshTokenHash)
-				.expiresAt(LocalDateTime.now().plusSeconds(refreshExpirationMs / 1000))
-				.build();
-		refreshTokenRepository.save(refreshToken);
-
-		cookieUtils.addTokenCookies(response, accessToken, rawRefreshToken);
+		sessionAuthenticationService.replaceOAuthAuthentication(user.getId(), request, response);
 		response.sendRedirect(appProperties.getOauth().getFrontendRedirectUrl());
 	}
 
@@ -141,13 +114,4 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 		return base + UUID.randomUUID().toString().substring(0, 4);
 	}
 
-	private String hashToken(String rawToken) {
-		try {
-			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
-			return Base64.getEncoder().encodeToString(hash);
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException("SHA-256 not available", e);
-		}
-	}
 }

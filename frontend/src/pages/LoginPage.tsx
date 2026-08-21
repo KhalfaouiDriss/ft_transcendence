@@ -25,21 +25,15 @@ export const LoginPage: React.FC = () => {
   
   const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
   const [twoFactorCode, setTwoFactorCode] = useState('');
-  const [preAuthToken, setPreAuthToken] = useState('');
   
   const location = useLocation();
 
   React.useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('requires2fa') === 'true') {
-      const token = params.get('preAuthToken');
-      if (token) {
-        setPreAuthToken(token);
-        setStep('2fa');
-        // Only show toast if we haven't already (simple check to avoid spam on re-renders)
-        if (step !== '2fa') {
-          showToast('Two-Factor Authentication required for Intra login.', 'info');
-        }
+      setStep('2fa');
+      if (step !== '2fa') {
+        showToast('Two-Factor Authentication required for Intra login.', 'info');
       }
     }
   }, [location.search]);
@@ -64,7 +58,6 @@ export const LoginPage: React.FC = () => {
     try {
       const res = await login(email, password);
       if (res.requires2fa) {
-        setPreAuthToken(res.preAuthToken!);
         setStep('2fa');
         showToast('Two-Factor Authentication required.', 'info');
       } else {
@@ -77,11 +70,9 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  const handle42Login = async () => {
+  const handle42Login = () => {
     setLoadingType('42');
-    await loginWith42();
-    showToast('Welcome back to Aitquiz!', 'success');
-    navigate('/home');
+    loginWith42();
   };
 
   return (
@@ -163,7 +154,7 @@ export const LoginPage: React.FC = () => {
               if (twoFactorCode.trim().length === 6) {
                 setLoadingType('local');
                 try {
-                  await verify2FALogin(preAuthToken, twoFactorCode.trim());
+                  await verify2FALogin(twoFactorCode.trim());
                   showToast('2FA verified. Welcome back!', 'success');
                   navigate('/home');
                 } catch (err: any) {

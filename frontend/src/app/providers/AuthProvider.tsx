@@ -18,8 +18,8 @@ interface AuthContextType {
   notifications: string[];
   addNotification: (msg: string) => void;
   clearNotifications: () => void;
-  login: (email: string, password: string) => Promise<{ requires2fa: boolean; preAuthToken?: string }>;
-  verify2FALogin: (preAuthToken: string, code: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<{ requires2fa: boolean }>;
+  verify2FALogin: (code: string) => Promise<void>;
   generate2FASecret: () => Promise<{ qrCodeUri: string; secret: string }>;
   enable2FA: (code: string) => Promise<void>;
   disable2FA: (code: string) => Promise<void>;
@@ -34,10 +34,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('aitquiz_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
   const [notifications, setNotifications] = useState<string[]>([]);
@@ -64,16 +61,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const loadUser = async () => {
       try {
-        const session = await ApiClient.post<any>("/auth/session");
-        if (!session.data) {
-          ApiClient.setAuthenticationActive(false);
-          setUser(null);
-          localStorage.removeItem('aitquiz_user');
-          return;
-        }
-
-        ApiClient.setAuthenticationActive(true);
         const res = await ApiClient.get<any>("/users/me");
+        ApiClient.setAuthenticationActive(true);
 
         // Map the backend data and inject temporary mock values for missing fields
         const userData = res.data;
@@ -81,12 +70,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ...userData,
           score: userData.score,
           globalRank: userData.globalRank,
-          isTwoFactorEnabled: userData.is2faEnabled ?? false,
+          is2faEnabled: userData.is2faEnabled ?? false,
         });
       } catch {
         ApiClient.setAuthenticationActive(false);
         setUser(null);
-        localStorage.removeItem('aitquiz_user');
       } finally {
         setIsLoading(false);
         setIsInitializing(false);
@@ -95,23 +83,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     loadUser();
   }, []);
-
-  // Periodic silent token refresh to prevent session and WebSocket disconnects
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    // Refresh token every 14 minutes (840000 ms) since the access token expires in 15 mins
-    const interval = setInterval(() => {
-      ApiClient.post("/auth/refresh").catch(() => {
-        // If refresh fails in the background (e.g. refresh token expired), clear user state
-        ApiClient.setAuthenticationActive(false);
-        setUser(null);
-        localStorage.removeItem('aitquiz_user');
-      });
-    }, 840000);
-
-    return () => clearInterval(interval);
-  }, [isAuthenticated]);
 
   const login = async (email: string, password: string) => {
     try {
@@ -125,15 +96,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (res.data?.requires2fa) {
-        return { requires2fa: true, preAuthToken: res.data.preAuthToken };
+        return { requires2fa: true };
       }
 
       // Fetch authenticated user
       ApiClient.setAuthenticationActive(true);
       const me = await ApiClient.get<any>("/users/me");
-
-      // Artificial delay for a smooth UI loading transition
-      await new Promise((resolve) => setTimeout(resolve, 800));
 
       // Map the backend data
       const userData = me.data;
@@ -158,7 +126,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsLoading(true);
 
       await ApiClient.post("/auth/register", data);
-      await new Promise((resolve) => setTimeout(resolve, 800));
     } catch (error: any) {
       throw toApiError(error, "Signup failed.");
     } finally {
@@ -166,14 +133,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const verify2FALogin = async (preAuthToken: string, code: string) => {
+  const verify2FALogin = async (code: string) => {
     try {
       setIsLoading(true);
-      await ApiClient.post("/auth/login/verify", { preAuthToken, code: parseInt(code) });
+      await ApiClient.post("/auth/login/verify", { code: parseInt(code) });
 
       ApiClient.setAuthenticationActive(true);
       const me = await ApiClient.get<any>("/users/me");
-      await new Promise((resolve) => setTimeout(resolve, 800));
       
       const userData = me.data;
       setUser({
@@ -217,9 +183,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loginWith42 = async () => {
+  const loginWith42 = () => {
     setIsLoading(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
     window.location.href = new URL(`${API_BASE_URL}/auth/oauth/forty-two`, window.location.origin).toString();
   };
 
@@ -236,15 +201,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ApiClient.setAuthenticationActive(true);
       const me = await ApiClient.get<any>("/users/me");
 
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
       // Map the backend data and inject temporary mock values for missing fields
       const userData = me.data;
       setUser({
         ...userData,
         score: userData.score,
         globalRank: userData.globalRank,
-        isTwoFactorEnabled: userData.is2faEnabled ?? false,
+        is2faEnabled: userData.is2faEnabled ?? false,
       });
     } catch (error: any) {
       ApiClient.setAuthenticationActive(false);
@@ -266,7 +229,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = async () => {
     ApiClient.setAuthenticationActive(false);
     setUser(null);
-    localStorage.removeItem('aitquiz_user');
     stompService.disconnect();
 
     try {

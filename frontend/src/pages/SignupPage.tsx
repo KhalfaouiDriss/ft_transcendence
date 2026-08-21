@@ -150,11 +150,9 @@ export const SignupPage: React.FC = () => {
     }
   };
 
-  const handle42Login = async () => {
+  const handle42Login = () => {
     setLoadingType('42');
-    await loginWith42();
-    showToast('Welcome back to Aitquiz!', 'success');
-    navigate('/home');
+    loginWith42();
   };
 
   return (

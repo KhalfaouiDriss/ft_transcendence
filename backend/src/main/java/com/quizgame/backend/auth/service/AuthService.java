@@ -1,17 +1,13 @@
 package com.quizgame.backend.auth.service;
 
 import com.quizgame.backend.auth.dto.LoginRequest;
-import com.quizgame.backend.auth.dto.LoginResponse;
 import com.quizgame.backend.auth.dto.LoginVerifyRequest;
 import com.quizgame.backend.auth.dto.RegisterRequest;
-import com.quizgame.backend.auth.dto.TokenResponse;
 import com.quizgame.backend.auth.entity.EmailVerificationToken;
-import com.quizgame.backend.auth.entity.RefreshToken;
 import com.quizgame.backend.auth.entity.PasswordResetToken;
 import com.quizgame.backend.auth.repository.EmailVerificationTokenRepository;
 import com.quizgame.backend.auth.repository.PasswordResetTokenRepository;
-import com.quizgame.backend.auth.repository.RefreshTokenRepository;
-import com.quizgame.backend.auth.security.JwtUtils;
+import com.quizgame.backend.auth.security.SessionInvalidationService;
 import com.quizgame.backend.common.config.AppProperties;
 import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.EmailNotVerifiedException;
@@ -24,12 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,33 +33,30 @@ public class AuthService {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final UserRepository userRepository;
-	private final RefreshTokenRepository refreshTokenRepository;
 	private final EmailVerificationTokenRepository verificationTokenRepository;
 	private final PasswordResetTokenRepository passwordResetTokenRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final JwtUtils jwtUtils;
 	private final AppProperties appProperties;
 	private final EmailService emailService;
 	private final TwoFactorService twoFactorService;
+	private final SessionInvalidationService sessionInvalidationService;
 
 	public AuthService(UserRepository userRepository,
-			RefreshTokenRepository refreshTokenRepository,
 			EmailVerificationTokenRepository verificationTokenRepository,
 			PasswordResetTokenRepository passwordResetTokenRepository,
 			PasswordEncoder passwordEncoder,
-			JwtUtils jwtUtils,
 			AppProperties appProperties,
 			EmailService emailService,
-			TwoFactorService twoFactorService) {
+			TwoFactorService twoFactorService,
+			SessionInvalidationService sessionInvalidationService) {
 		this.userRepository = userRepository;
-		this.refreshTokenRepository = refreshTokenRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
 		this.passwordResetTokenRepository = passwordResetTokenRepository;
 		this.passwordEncoder = passwordEncoder;
-		this.jwtUtils = jwtUtils;
 		this.appProperties = appProperties;
 		this.emailService = emailService;
 		this.twoFactorService = twoFactorService;
+		this.sessionInvalidationService = sessionInvalidationService;
 	}
 
 	@Transactional
@@ -120,7 +109,7 @@ public class AuthService {
 	}
 
 	@Transactional
-	public TokenResponse verifyEmail(String email, String code) {
+	public User verifyEmail(String email, String code) {
 		User user = userRepository.findByEmail(email)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -139,7 +128,7 @@ public class AuthService {
 		userRepository.save(user);
 		log.info("Email verified for user {}", user.getEmail());
 
-		return generateTokens(user);
+		return user;
 	}
 
 	@Transactional
@@ -152,7 +141,7 @@ public class AuthService {
 	}
 
 	@Transactional
-	public LoginResponse login(LoginRequest request) {
+	public LoginResult login(LoginRequest request) {
 		User user = userRepository.findByEmail(request.getEmail())
 				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 		if (user.getPasswordHash() == null ||
@@ -162,17 +151,14 @@ public class AuthService {
 			throw new EmailNotVerifiedException(
 					"Please verify your email before logging in. Check your inbox for a verification code.");
 		if (Boolean.TRUE.equals(user.getIs2faEnabled())) {
-			String preAuthToken = jwtUtils.generate2faPreAuthToken(user.getId(), user.getEmail());
 			log.info("2FA required for user login: {}", user.getEmail());
-			return LoginResponse.requires2fa(preAuthToken);
+			return LoginResult.requiresTwoFactor(user);
 		}
-		TokenResponse tokens = generateTokens(user);
-		return LoginResponse.success(tokens);
+		return LoginResult.authenticated(user);
 	}
 
 	@Transactional
-	public TokenResponse verify2faLogin(LoginVerifyRequest request) {
-		UUID userId = jwtUtils.validate2faPreAuthToken(request.getPreAuthToken());
+	public User verify2faLogin(UUID userId, LoginVerifyRequest request) {
 		User user = userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 		if (!Boolean.TRUE.equals(user.getIs2faEnabled()))
@@ -180,7 +166,7 @@ public class AuthService {
 		if (request.getCode() == null || !twoFactorService.validateCode(userId, request.getCode()))
 			throw new BadCredentialsException("Invalid 2FA code");
 		log.info("2FA login verified successfully for user {}", user.getEmail());
-		return generateTokens(user);
+		return user;
 	}
 
 	@Transactional
@@ -214,6 +200,7 @@ public class AuthService {
 		passwordResetTokenRepository.save(token);
 		user.setPasswordHash(passwordEncoder.encode(newPassword));
 		userRepository.save(user);
+		sessionInvalidationService.invalidateUserSessions(user.getId());
 		log.info("Password reset successfully for user {}", user.getEmail());
 	}
 
@@ -236,72 +223,13 @@ public class AuthService {
 		return String.valueOf(code);
 	}
 
-	private TokenResponse generateTokens(User user) {
-		String accessToken = jwtUtils.generateAccessToken(user.getId(), user.getEmail());
-
-		String rawRefreshToken = UUID.randomUUID().toString();
-		String refreshTokenHash = hashToken(rawRefreshToken);
-
-		long refreshExpirationMs = appProperties.getJwt().getRefreshTokenExpirationMs();
-
-		RefreshToken refreshToken = RefreshToken.builder()
-				.user(user)
-				.tokenHash(refreshTokenHash)
-				.expiresAt(LocalDateTime.now().plusSeconds(refreshExpirationMs / 1000))
-				.build();
-
-		refreshTokenRepository.save(refreshToken);
-
-		return TokenResponse.of(
-				accessToken,
-				rawRefreshToken,
-				appProperties.getJwt().getAccessTokenExpirationMs());
-	}
-
-	@Transactional
-	public TokenResponse refreshTokens(String rawRefreshToken) {
-		if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
-			throw new BadCredentialsException("Refresh token is required");
-		}
-		String tokenHash = hashToken(rawRefreshToken);
-		RefreshToken refreshToken = refreshTokenRepository.findByTokenHash(tokenHash)
-				.orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
-
-		if (Boolean.TRUE.equals(refreshToken.getIsRevoked())) {
-			throw new BadCredentialsException("Refresh token has been revoked");
+	public record LoginResult(User user, boolean requiresTwoFactor) {
+		public static LoginResult authenticated(User user) {
+			return new LoginResult(user, false);
 		}
 
-		if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-			refreshTokenRepository.delete(refreshToken);
-			throw new BadCredentialsException("Refresh token has expired");
-		}
-
-		refreshTokenRepository.delete(refreshToken);
-		return generateTokens(refreshToken.getUser());
-	}
-
-	@Transactional
-	public void logout(String rawRefreshToken) {
-		if (rawRefreshToken != null && !rawRefreshToken.isBlank()) {
-			String tokenHash = hashToken(rawRefreshToken);
-			refreshTokenRepository.findByTokenHash(tokenHash)
-					.ifPresent(refreshTokenRepository::delete);
-		}
-	}
-
-	@Transactional
-	public void logoutUser(UUID userId) {
-		if (userId != null)
-			refreshTokenRepository.deleteByUserId(userId);
-	}
-
-	private String hashToken(String rawToken) {
-		try {
-			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
-			return Base64.getEncoder().encodeToString(hash);
-		} catch (NoSuchAlgorithmException e) {
-			throw new RuntimeException("SHA-256 not available", e);
+		public static LoginResult requiresTwoFactor(User user) {
+			return new LoginResult(user, true);
 		}
 	}
 }

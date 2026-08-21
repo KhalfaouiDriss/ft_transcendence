@@ -197,8 +197,7 @@ export const GamePage: React.FC = () => {
   useEffect(() => {
     if (!gameId) return;
 
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
-    wsService.subscribeToRoom(gameId, token);
+    wsService.subscribeToRoom(gameId);
 
     const unsubscribeQuestion = wsService.on('game:question', (data: any) => {
       const qData = data.question;

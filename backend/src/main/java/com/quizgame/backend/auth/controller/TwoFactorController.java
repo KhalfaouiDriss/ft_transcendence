@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/auth/2fa")
-@Tag(name = "Two-Factor Authentication", description = "Setup, verify, and disable TOTP-based 2FA — requires JWT")
+@Tag(name = "Two-Factor Authentication", description = "Setup, verify, and disable TOTP-based 2FA — requires an authenticated session")
 public class TwoFactorController {
 
 	private final TwoFactorService twoFactorService;

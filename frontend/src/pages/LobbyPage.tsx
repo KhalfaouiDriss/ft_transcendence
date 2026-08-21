@@ -103,8 +103,7 @@ export const LobbyPage: React.FC = () => {
     const roomCode = room?.code || roomId;
     if (!roomCode) return;
 
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
-    const unsubRoom = wsService.subscribeToRoom(roomCode, token);
+    const unsubRoom = wsService.subscribeToRoom(roomCode);
 
     const unsubscribeJoin = wsService.on('room:player_joined', (data: any) => {
       const pId = data?.id || data?.userId;

@@ -5,6 +5,9 @@ import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Central configuration binding for all custom "app.*" properties.
  * Replaces scattered @Value annotations with type-safe access.
@@ -15,7 +18,7 @@ import org.springframework.stereotype.Component;
 @Setter
 public class AppProperties {
 
-    private Jwt jwt = new Jwt();
+    private Security security = new Security();
     private Mail mail = new Mail();
 
     private Ai ai = new Ai();
@@ -25,11 +28,9 @@ public class AppProperties {
 
     @Getter
     @Setter
-    public static class Jwt {
-        private String secret;
-        private long accessTokenExpirationMs;
-        private long refreshTokenExpirationMs;
+    public static class Security {
         private boolean cookieSecure = false;
+        private List<String> allowedOrigins = new ArrayList<>(List.of("http://localhost:3000"));
     }
 
     @Getter

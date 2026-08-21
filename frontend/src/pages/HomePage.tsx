@@ -56,10 +56,7 @@ export const HomePage: React.FC = () => {
     };
     fetchRooms();
 
-    const token = localStorage.getItem('access_token') || localStorage.getItem('token') || 'cookie_auth';
-    if (token) {
-      stompService.connect(token);
-    }
+    stompService.connect();
     const unsubscribe = stompService.subscribeToPublicRooms(() => {
       fetchRooms();
     });

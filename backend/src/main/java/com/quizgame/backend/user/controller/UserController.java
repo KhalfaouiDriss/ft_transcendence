@@ -23,7 +23,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/users")
-@Tag(name = "Users", description = "User profile management — requires JWT")
+@Tag(name = "Users", description = "User profile management — requires an authenticated session")
 public class UserController {
 
 	private final UserService userService;
