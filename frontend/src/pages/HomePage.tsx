@@ -21,7 +21,6 @@ import { RoomService } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { getApiErrorMessage } from '@/services/api';
-import './HomePage.css';
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
@@ -107,96 +106,99 @@ export const HomePage: React.FC = () => {
   };
 
   return (
-    <div className="home-wrapper">
+    <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
 
-      <div className="app-container">
+      <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[650px]:px-[18px] max-[650px]:pt-[20px] max-[650px]:pb-[60px]">
         <Navbar />
 
         {/* WELCOME BANNER & RANK CARD */}
-        <div className="welcome-section">
-          <div className="welcome-text">
+        <div className="flex items-end justify-between gap-[30px] mb-[35px] max-[950px]:flex-col max-[950px]:items-start">
+          <div>
             <Badge variant="eyebrow">Aitquiz Arena</Badge>
-            <h1>
-              Welcome back, <span>{user?.nickname || 'Quizzer'}!</span>
+            <h1 className="text-[clamp(2.3rem,5vw,4.3rem)] tracking-[-0.07em] leading-none font-black mt-[10px]">
+              Welcome back, <span className="text-yellow">{user?.nickname || 'Quizzer'}!</span>
             </h1>
-            <p>
+            <p className="text-muted mt-[15px] leading-[1.6] text-[1.05rem]">
               Join live trivia rooms, challenge players globally, or generate custom
               AI powered quizzes.
             </p>
           </div>
 
-          <Card variant="rank" className="rank-card">
-            <div className="rank-header">
-              <span>GLOBAL RANK</span>
-              <span className="rank-number">#{user?.globalRank || -999}</span>
+          <Card variant="rank" className="min-w-[280px] max-[950px]:w-full">
+            <div className="flex justify-between items-center mb-[12px]">
+              <span className="text-muted text-[0.8rem] font-bold">GLOBAL RANK</span>
+              <span className="text-[2.3rem] font-black text-yellow">#{user?.globalRank || -999}</span>
             </div>
-            <div className="rank-label">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
+            <div className="text-muted text-[0.82rem] mb-[12px]">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
             <ProgressBar 
               progress={topScore > 0 ? Math.min(100, ((user?.score || 0) / topScore) * 100) : 0} 
               color="yellow" 
               height={6} 
-              className="rank-bar" 
             />
           </Card>
         </div>
 
         {/* ACTION CARDS GRID */}
-        <div className="action-grid">
-          <Card variant="primary" className="action-card primary create-game-card" onClick={() => setIsCreateModalOpen(true)}>
-            <div className="create-game-bg">
-              <img src={createGameBgImg} alt="" className="create-game-img" />
-              <div className="create-game-overlay"></div>
+        <div className="grid grid-cols-2 gap-[20px] mb-[30px] max-[650px]:grid-cols-1">
+          <Card variant="primary" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsCreateModalOpen(true)}>
+            <div className="absolute inset-0 w-full h-full z-[1]">
+              <img src={createGameBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
+              <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
             </div>
-            <div className="action-card-content">
-              <h3>Create Game</h3>
-              <p>Generate a public or private room</p>
-              <p> with custom AI categories and timer rules.</p>
+            <div className="relative z-[3] p-[40px_32px] h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-[1.3rem] mb-[8px] text-white">Create Game</h3>
+                <p className="text-white/85 leading-[1.6] text-[0.88rem]">Generate a public or private room<br/>with custom AI categories and timer rules.</p>
+              </div>
               <Button variant="primary" size="sm" style={{ marginTop: 15 }}>
                 Create Room →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="action-card join-room-card" onClick={() => setIsJoinModalOpen(true)}>
-            <div className="create-game-bg">
-              <img src={joinRoomBgImg} alt="" className="create-game-img" />
-              <div className="create-game-overlay"></div>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsJoinModalOpen(true)}>
+            <div className="absolute inset-0 w-full h-full z-[1]">
+              <img src={joinRoomBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
+              <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
             </div>
-            <div className="action-card-content">
-              <h3>Join Private Room</h3>
-              <p>Enter a unique 4-character room code </p>
-              <p>to join your friends' private lobby.</p>
+            <div className="relative z-[3] p-[40px_32px] h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-[1.3rem] mb-[8px] text-white">Join Private Room</h3>
+                <p className="text-white/85 leading-[1.6] text-[0.88rem]">Enter a unique 4-character room code<br/>to join your friends' private lobby.</p>
+              </div>
               <Button variant="secondary" size="sm" style={{ marginTop: 15 }}>
                 Enter Code →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="action-card quick-play-card" onClick={handleQuickPlay}>
-            <div className="create-game-bg">
-              <img src={quickPlayBgImg} alt="" className="create-game-img" />
-              <div className="create-game-overlay"></div>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={handleQuickPlay}>
+            <div className="absolute inset-0 w-full h-full z-[1]">
+              <img src={quickPlayBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
+              <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
             </div>
-            <div className="action-card-content">
-              <h3>Quick Play</h3>
-              <p>Jump instantly into the highest activity</p>
-              <p>public trivia room available right now.</p>
+            <div className="relative z-[3] p-[40px_32px] h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-[1.3rem] mb-[8px] text-white">Quick Play</h3>
+                <p className="text-white/85 leading-[1.6] text-[0.88rem]">Jump instantly into the highest activity<br/>public trivia room available right now.</p>
+              </div>
               <Button variant="outline" size="sm" style={{ marginTop: 15 }}>
                 Play Now →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="action-card discover-rooms-card" onClick={() => setIsDiscoverModalOpen(true)}>
-            <div className="create-game-bg">
-              <img src={discoverRoomsBgImg} alt="" className="create-game-img" />
-              <div className="create-game-overlay"></div>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsDiscoverModalOpen(true)}>
+            <div className="absolute inset-0 w-full h-full z-[1]">
+              <img src={discoverRoomsBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
+              <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
             </div>
-            <div className="action-card-content">
-              <h3>Discover Rooms</h3>
-              <p>Explore all live open trivia lobbies,</p>
-              <p>filter categories, or host a public match.</p>
+            <div className="relative z-[3] p-[40px_32px] h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-[1.3rem] mb-[8px] text-white">Discover Rooms</h3>
+                <p className="text-white/85 leading-[1.6] text-[0.88rem]">Explore all live open trivia lobbies,<br/>filter categories, or host a public match.</p>
+              </div>
               <Button variant="secondary" size="sm" style={{ marginTop: 15 }}>
                 Browse Rooms ({rooms.length}) →
               </Button>

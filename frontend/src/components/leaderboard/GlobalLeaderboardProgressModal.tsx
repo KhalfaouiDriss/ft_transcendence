@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PersonalStats } from '@/types';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
-import './GlobalLeaderboardProgressModal.css';
 
 interface GlobalLeaderboardProgressModalProps {
   isOpen: boolean;
@@ -59,41 +58,41 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
       subtitle="Your performance updated your global rank"
       maxWidth="500px"
     >
-      <div className="rank-progress-modal-body">
-        <div className="rank-badge-banner">
+      <div className="flex flex-col gap-[20px] text-center">
+        <div className="flex justify-center">
           <Badge variant={badgeVariant} size="md">
             {badgeLabel}
           </Badge>
         </div>
 
-        <div className="rank-delta-row">
-          <div className="rank-box old-rank">
-            <span>PREVIOUS RANK</span>
-            <strong>#{stats.previousRank}</strong>
+        <div className="flex items-center justify-around gap-[15px] p-[20px] rounded-[18px] bg-white/5 border border-white/10">
+          <div className="flex flex-col gap-[4px]">
+            <span className="text-[0.72rem] text-muted font-bold">PREVIOUS RANK</span>
+            <strong className="text-[1.8rem] text-muted">#{stats.previousRank}</strong>
           </div>
 
-          <div className="rank-arrow">→</div>
+          <div className="text-[1.5rem] text-yellow">→</div>
 
-          <div className="rank-box new-rank">
-            <span>NEW RANK</span>
-            <strong>#{stats.newRank}</strong>
+          <div className="flex flex-col gap-[4px]">
+            <span className="text-[0.72rem] text-muted font-bold">NEW RANK</span>
+            <strong className="text-[2.2rem] text-yellow">#{stats.newRank}</strong>
           </div>
         </div>
 
-        <div className="points-summary-box">
+        <div className="flex items-center justify-between p-[14px_18px] rounded-[12px] bg-yellow/10 border border-yellow/30 text-[0.9rem] text-white">
           <span>Match Points Earned:</span>
-          <strong>+{stats.pointsGained.toLocaleString()} PTS</strong>
+          <strong className="text-yellow text-[1.1rem]">+{stats.pointsGained.toLocaleString()} PTS</strong>
         </div>
 
-        <div className="progress-section">
-          <div className="progress-label">
+        <div className="flex flex-col gap-[8px] text-left">
+          <div className="flex justify-between text-[0.8rem] text-muted">
             <span>Progress to Rank #1</span>
             <span>{Math.round(progressPercent)}%</span>
           </div>
           <ProgressBar progress={progressPercent} color="yellow" height={8} />
         </div>
 
-        <div className="modal-actions" style={{ marginTop: 24 }}>
+        <div className="flex justify-center gap-[12px] mt-[24px]">
           <Button variant="secondary" onClick={onClose}>
             Close & Review
           </Button>
