@@ -21,6 +21,7 @@ import { RoomService } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { getApiErrorMessage } from '@/services/api';
+import { useRoom } from '@/app/providers/RoomProvider';
 
 export const HomePage: React.FC = () => {
   const { user } = useAuth();
@@ -32,6 +33,14 @@ export const HomePage: React.FC = () => {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
   const [topScore, setTopScore] = useState<number>(0);
+
+  const { room: activeRoom, setRoom } = useRoom();
+
+  useEffect(() => {
+    if (activeRoom) {
+      navigate(`/lobby/${activeRoom.code}`, { replace: true });
+    }
+  }, [activeRoom, navigate]);
 
   useEffect(() => {
     LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
@@ -68,6 +77,7 @@ export const HomePage: React.FC = () => {
   const handleCreateRoom = async (roomData: Partial<QuizRoom>) => {
     try {
       const room = await RoomService.createRoom(roomData);
+      setRoom(room);
       showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: true } });
     } catch (e: unknown) {
@@ -78,6 +88,7 @@ export const HomePage: React.FC = () => {
   const handleJoinPrivateRoom = async (code: string) => {
     try {
       const room = await RoomService.joinRoom(code);
+      setRoom(room);
       showToast(`Joined private room! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {
@@ -88,6 +99,7 @@ export const HomePage: React.FC = () => {
   const handleJoinPublicRoom = async (roomToJoin: QuizRoom) => {
     try {
       const room = await RoomService.joinRoom(roomToJoin.code!);
+      setRoom(room);
       showToast(`Joining ${room.name}...`, 'info');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {

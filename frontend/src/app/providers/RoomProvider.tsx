@@ -1,0 +1,193 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { QuizRoom, Player } from '@/types';
+import { RoomService } from '@/services/room.service';
+import { wsService } from '@/services/websocket.service';
+import { useAuth } from './AuthProvider';
+import { useToast } from '@/components/ui/Toast';
+
+interface RoomContextType {
+  room: QuizRoom | null;
+  players: Player[];
+  isLoading: boolean;
+  isStarting: boolean;
+  showRulesOverlay: boolean;
+  setRoom: React.Dispatch<React.SetStateAction<QuizRoom | null>>;
+  setPlayers: React.Dispatch<React.SetStateAction<Player[]>>;
+  setIsStarting: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const RoomContext = createContext<RoomContextType | undefined>(undefined);
+
+export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [room, setRoom] = useState<QuizRoom | null>(null);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isStarting, setIsStarting] = useState(false);
+  const [showRulesOverlay, setShowRulesOverlay] = useState(false);
+
+  const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+
+  // 1. Fetch active room on mount (or when auth state changes)
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setRoom(null);
+      setPlayers([]);
+      setIsLoading(false);
+      return;
+    }
+
+    setIsLoading(true);
+    RoomService.getActiveRoom()
+      .then((activeRoom) => {
+        if (activeRoom) {
+          setRoom(activeRoom);
+          const mappedPlayers = activeRoom.players.map((p: any) => ({
+            id: p.userId || p.id,
+            nickname: p.nickname,
+            avatarUrl: p.avatarUrl || '',
+            score: p.score || 0,
+            isReady: p.isReady ?? p.ready ?? false,
+            isHost: (p.userId || p.id) === activeRoom.hostId,
+          }));
+          setPlayers(mappedPlayers);
+        }
+      })
+      .catch(() => {
+        // no active room
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, [isAuthenticated]);
+
+  // 2. Subscribe to STOMP if there's an active room
+  useEffect(() => {
+    if (!room || !room.code) return;
+
+    const unsubRoom = wsService.subscribeToRoom(room.code);
+
+    const unsubscribeJoin = wsService.on('room:player_joined', (data: any) => {
+      const pId = data?.id || data?.userId;
+      if (!pId) return;
+      const nickname = data.nickname || data.userNickname || 'Player';
+      setPlayers((prev) => {
+        if (prev.some((p) => String(p.id).toLowerCase() === String(pId).toLowerCase())) return prev;
+        showToast(`${nickname} joined the lobby!`, 'info');
+        return [...prev, {
+          id: pId,
+          nickname,
+          avatarUrl: data.avatarUrl || '',
+          score: data.score || 0,
+          isReady: Boolean(data.isReady ?? false),
+          isHost: Boolean(data.isHost ?? false),
+        }];
+      });
+    });
+
+    const unsubscribeLeave = wsService.on('room:player_left', (data: any) => {
+      const playerId = data?.id || data?.userId || data?.playerId;
+      if (!playerId) return;
+      const nickname = data?.nickname || data?.userNickname || 'A player';
+      setPlayers((prev) => {
+        if (!prev.some((p) => String(p.id).toLowerCase() === String(playerId).toLowerCase())) return prev;
+        showToast(`${nickname} left the room`, 'info');
+        return prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase());
+      });
+    });
+
+    const unsubscribeReady = wsService.on('room:player_ready', (updatedData: any) => {
+      const roomPlayers = updatedData?.players || updatedData?.participants;
+      if (roomPlayers) {
+        const mapped = roomPlayers.map((p: any) => {
+          const pId = p.id || p.userId;
+          return {
+            id: pId,
+            nickname: p.nickname || p.userNickname,
+            avatarUrl: p.avatarUrl || '',
+            score: p.score || 0,
+            isReady: Boolean(p.isReady ?? p.ready ?? false),
+            isHost: Boolean(p.isHost ?? (pId && updatedData.hostId && String(pId).toLowerCase() === String(updatedData.hostId).toLowerCase())),
+          };
+        });
+        setPlayers(mapped);
+      } else if (updatedData?.playerId) {
+        setPlayers((prev) =>
+          prev.map((p) =>
+            String(p.id).toLowerCase() === String(updatedData.playerId).toLowerCase()
+              ? { ...p, isReady: Boolean(updatedData.isReady) }
+              : p
+          )
+        );
+      }
+    });
+
+    const unsubscribeStart = wsService.on('room:started', () => {
+      setShowRulesOverlay(true);
+      // Give players time to read rules while AI generation happens in the background
+      setTimeout(() => {
+        setShowRulesOverlay(false);
+        navigate(`/game/${room.code}`);
+      }, 5000);
+    });
+
+    const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
+      showToast('The room has been canceled by the host.', 'warning');
+      setRoom(null);
+      setPlayers([]);
+      navigate('/home');
+    });
+
+    return () => {
+      if (typeof unsubRoom === 'function') unsubRoom();
+      unsubscribeJoin();
+      unsubscribeLeave();
+      unsubscribeReady();
+      unsubscribeStart();
+      unsubscribeDisbanded();
+    };
+  }, [room?.code, navigate, showToast]);
+
+  return (
+    <RoomContext.Provider
+      value={{
+        room,
+        players,
+        isLoading,
+        isStarting,
+        showRulesOverlay,
+        setRoom,
+        setPlayers,
+        setIsStarting,
+      }}
+    >
+      {children}
+      {/* Global Rules Overlay when game starts */}
+      {showRulesOverlay && (
+        <div className="fixed inset-0 w-screen h-screen bg-[#0a0a0c]/95 backdrop-blur-[15px] z-[9999] flex items-center justify-center animate-[fadeIn_0.3s_ease-out_forwards]">
+          <div className="bg-card border border-border rounded-[24px] p-[50px] max-w-[600px] w-[90%] text-center shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] animate-[slideUp_0.4s_ease-out_forwards]">
+            <h2 className="text-yellow text-[2rem] font-bold mb-[10px]">Get Ready!</h2>
+            <h3 className="text-white text-[1.5rem] font-medium mb-[30px]">Rules of the Game</h3>
+            <ul className="text-left list-none p-0 mb-[40px]">
+              <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
+                1 - You <strong className="text-white">can't undo</strong> your answer once submitted.
+              </li>
+              <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
+                2 - <strong className="text-white">Think</strong>, <strong className="text-white">Master</strong>, <strong className="text-white">Enjoy!</strong>
+              </li>
+            </ul>
+            <div className="w-[50px] h-[50px] border-[4px] border-[rgba(250,204,21,0.2)] border-t-[4px] border-t-yellow rounded-full mx-auto animate-[spin_1s_linear_infinite]" />
+          </div>
+        </div>
+      )}
+    </RoomContext.Provider>
+  );
+};
+
+export const useRoom = () => {
+  const context = useContext(RoomContext);
+  if (!context) throw new Error('useRoom must be used within a RoomProvider');
+  return context;
+};

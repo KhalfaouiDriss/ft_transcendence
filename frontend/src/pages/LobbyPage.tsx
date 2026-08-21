@@ -1,94 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { useRoom } from '@/app/providers/RoomProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
-import { Player, QuizRoom } from '@/types';
 import { useToast } from '@/components/ui/Toast';
 import { wsService } from '@/services/websocket.service';
 import { RoomService } from '@/services/room.service';
 import { getApiErrorMessage } from '@/services/api';
-import './LobbyPage.css';
+
 export const LobbyPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>();
-  const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const stateRoomData = location.state?.roomData as QuizRoom | undefined;
+  const { room, players, isLoading, isStarting, setRoom, setPlayers } = useRoom();
 
-  const [room, setRoom] = useState<QuizRoom | null>(stateRoomData || null);
-  const [players, setPlayers] = useState<Player[]>([]);
-  const [isLoading, setIsLoading] = useState(!stateRoomData);
   const [isSelfReady, setIsSelfReady] = useState(false);
-  const [isStarting, setIsStarting] = useState(false);
-  const [showRulesOverlay, setShowRulesOverlay] = useState(false);
-
-  useEffect(() => {
-    if (roomId) {
-      RoomService.getRoomDetails(roomId)
-        .then((r) => {
-          // If the game is already in progress, redirect to the game page
-          const statusLower = (r.status || '').toLowerCase();
-          if (statusLower === 'in_game' || statusLower === 'in_progress') {
-            showToast('Game is already in progress! Joining...', 'info');
-            navigate(`/game/${r.code || roomId}`, { replace: true });
-            return;
-          }
-          // If the room is disbanded or finished, redirect home
-          if (statusLower === 'disbanded' || statusLower === 'finished') {
-            showToast('This room is no longer available.', 'warning');
-            navigate('/home', { replace: true });
-            return;
-          }
-
-          setRoom(r);
-          const mappedPlayers = r.players.map((p: any) => ({
-            id: p.userId || p.id,
-            nickname: p.nickname,
-            avatarUrl: p.avatarUrl || '',
-            score: p.score || 0,
-            isReady: p.isReady ?? p.ready ?? false,
-            isHost: (p.userId || p.id) === r.hostId,
-          }));
-          setPlayers(mappedPlayers);
-
-          // Check if current user is in the room, if not try to re-join (handles refresh)
-          const isParticipant = mappedPlayers.some(
-            (p: Player) => user?.id && String(p.id).toLowerCase() === String(user.id).toLowerCase()
-          );
-          if (!isParticipant && user?.id) {
-            RoomService.joinRoom(roomId)
-              .then((joinedRoom) => {
-                setRoom(joinedRoom);
-                const rejoinedPlayers = joinedRoom.players.map((p: any) => ({
-                  id: p.userId || p.id,
-                  nickname: p.nickname,
-                  avatarUrl: p.avatarUrl || '',
-                  score: p.score || 0,
-                  isReady: p.isReady ?? p.ready ?? false,
-                  isHost: (p.userId || p.id) === joinedRoom.hostId,
-                }));
-                setPlayers(rejoinedPlayers);
-              })
-              .catch(() => {
-                showToast('Could not re-join this room automatically.', 'warning');
-              });
-          }
-
-          setIsLoading(false);
-        })
-        .catch((e: unknown) => {
-          showToast(getApiErrorMessage(e, 'Failed to load room details'), 'error');
-          navigate('/home');
-        });
-    }
-  }, [roomId, navigate, showToast]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -98,119 +31,15 @@ export const LobbyPage: React.FC = () => {
     }
   }, [players, user?.id]);
 
-  // Subscribe to real-time events via WebSocket service
-  useEffect(() => {
-    const roomCode = room?.code || roomId;
-    if (!roomCode) return;
-
-    const unsubRoom = wsService.subscribeToRoom(roomCode);
-
-    const unsubscribeJoin = wsService.on('room:player_joined', (data: any) => {
-      const pId = data?.id || data?.userId;
-      if (!pId) return;
-
-      const nickname = data.nickname || data.userNickname || 'Player';
-
-      setPlayers((prev) => {
-        const exists = prev.some((p) => String(p.id).toLowerCase() === String(pId).toLowerCase());
-        if (exists) return prev;
-
-        showToast(`${nickname} joined the lobby!`, 'info');
-        const newPlayer: Player = {
-          id: pId,
-          nickname,
-          avatarUrl: data.avatarUrl || '',
-          score: data.score || 0,
-          isReady: Boolean(data.isReady ?? false),
-          isHost: Boolean(data.isHost ?? false),
-        };
-        return [...prev, newPlayer];
-      });
-    });
-
-    const unsubscribeLeave = wsService.on('room:player_left', (data: any) => {
-      const playerId = data?.id || data?.userId || data?.playerId;
-      if (!playerId) return;
-
-      const nickname = data?.nickname || data?.userNickname || 'A player';
-
-      setPlayers((prev) => {
-        const exists = prev.some((p) => String(p.id).toLowerCase() === String(playerId).toLowerCase());
-        if (!exists) return prev;
-
-        showToast(`${nickname} left the room`, 'info');
-        return prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase());
-      });
-    });
-
-    const unsubscribeReady = wsService.on('room:player_ready', (updatedData: any) => {
-      const roomPlayers = updatedData?.players || updatedData?.participants;
-      if (roomPlayers) {
-        const mapped = roomPlayers.map((p: any) => {
-          const pId = p.id || p.userId;
-          return {
-            id: pId,
-            nickname: p.nickname || p.userNickname,
-            avatarUrl: p.avatarUrl || '',
-            score: p.score || 0,
-            isReady: Boolean(p.isReady ?? p.ready ?? false),
-            isHost: Boolean(p.isHost ?? (pId && updatedData.hostId && String(pId).toLowerCase() === String(updatedData.hostId).toLowerCase())),
-          };
-        });
-        setPlayers(mapped);
-      } else if (updatedData?.playerId) {
-        setPlayers((prev) =>
-          prev.map((p) =>
-            String(p.id).toLowerCase() === String(updatedData.playerId).toLowerCase()
-              ? { ...p, isReady: Boolean(updatedData.isReady) }
-              : p
-          )
-        );
-      }
-    });
-
-    const unsubscribeStart = wsService.on('room:started', () => {
-      const activeCode = room?.code || roomId;
-      setShowRulesOverlay(true);
-      // Give players time to read rules while AI generation happens in the background (mocked by delay)
-      setTimeout(() => {
-        navigate(`/game/${activeCode}`, { state: { room, players } });
-      }, 5000);
-    });
-
-    const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
-      showToast('The room has been canceled by the host.', 'warning');
-      navigate('/home');
-    });
-
-    return () => {
-      if (typeof unsubRoom === 'function') unsubRoom();
-      unsubscribeJoin();
-      unsubscribeLeave();
-      unsubscribeReady();
-      unsubscribeStart();
-      unsubscribeDisbanded();
-    };
-  }, [room?.code, roomId, navigate, showToast]);
-
   const handleToggleReady = () => {
     const targetCode = room?.code || roomId;
     if (!targetCode) return;
-
-    // Send STOMP ready toggle — the backend WebSocketController handles the DB mutation
-    // and broadcasts the updated room state to /topic/room/{code}/state (PLAYER_READY event).
-    // The room:player_ready listener above will update local state for ALL clients.
     wsService.send('room:player_ready', { roomCode: targetCode });
   };
 
   const handleStartGame = () => {
     const targetCode = room?.code || roomId;
     if (!targetCode) return;
-
-    setIsStarting(true);
-    // Send STOMP start — the backend GameOrchestrator handles game creation,
-    // broadcasts GAME_STARTED to all subscribers, and begins question scheduling.
-    // The room:started listener above handles showing the rules overlay and navigating.
     wsService.send('room:started', { roomCode: targetCode });
   };
 
@@ -224,6 +53,8 @@ export const LobbyPage: React.FC = () => {
       }
       wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
       showToast('Left the lobby', 'info');
+      setRoom(null);
+      setPlayers([]);
       navigate('/home');
     } catch (e: unknown) {
       showToast(getApiErrorMessage(e, 'Failed to leave room'), 'error');
@@ -238,41 +69,46 @@ export const LobbyPage: React.FC = () => {
 
   if (isLoading || !room) {
     return (
-      <div className="lobby-wrapper">
+      <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <div className="app-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-          <h2 style={{ color: 'white' }}>Loading Lobby...</h2>
+        <div className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center h-screen">
+          <h2 className="text-white">Loading Lobby...</h2>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="lobby-wrapper">
+    <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.25} />
 
-      <div className="app-container">
+      <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[700px]:px-[18px]">
         <Navbar />
 
-        <div className="lobby-header-card">
-          <div className="lobby-info">
-            <div className="lobby-title-row">
+        {/* LOBBY HEADER CARD */}
+        <div className="flex items-center justify-between p-[30px] rounded-[24px] border border-border bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">
+          <div>
+            <div className="flex items-center gap-[12px] mb-[12px]">
               <Badge variant={room.isPrivate ? 'purple' : 'yellow'}>
                 {room.isPrivate ? '🔒 Private Room' : '🌐 Public Room'}
               </Badge>
-              {room.code && <span className="room-code-tag">Code: {room.code}</span>}
+              {room.code && (
+                <span className="text-[0.85rem] font-[800] text-yellow tracking-[0.08em] p-[4px_10px] rounded-[6px] bg-[rgba(250,204,21,0.1)] border border-dashed border-[rgba(250,204,21,0.3)]">
+                  Code: {room.code}
+                </span>
+              )}
             </div>
-            <h1>{room.name}</h1>
-            <p>
-              Category: <strong>{room.category}</strong> • Subcategories:{' '}
+            <h1 className="text-[clamp(1.8rem,4vw,3rem)] tracking-[-0.05em] text-white mb-[8px]">{room.name}</h1>
+            <p className="text-muted text-[0.95rem]">
+              Category: <strong className="text-text">{room.category}</strong> • Subcategories:{' '}
               {room.subcategories.join(', ')}
             </p>
           </div>
 
-          <div className="lobby-meta">
-            <div className="capacity-badge">
-              <span>PLAYERS</span>
-              <strong>
+          <div className="max-[700px]:w-full">
+            <div className="text-center p-[16px_24px] rounded-[16px] border border-border bg-[rgba(0,0,0,0.3)] max-[700px]:w-full">
+              <span className="block text-[0.75rem] text-muted font-[700] mb-[4px]">PLAYERS</span>
+              <strong className="text-[1.8rem] text-yellow">
                 {players.length} / {room.maxPlayers}
               </strong>
             </div>
@@ -280,19 +116,19 @@ export const LobbyPage: React.FC = () => {
         </div>
 
         {/* PLAYERS GRID */}
-        <section className="lobby-grid-section">
-          <h2>Lobby Participants</h2>
+        <section className="mb-[40px]">
+          <h2 className="text-[1.4rem] text-white mb-[20px]">Lobby Participants</h2>
 
-          <div className="players-slots-grid">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[18px]">
             {/* Active Players */}
             {players.map((p) => (
               <Card
                 key={p.id}
                 variant="default"
                 hoverable={false}
-                className={`player-slot-card ${p.id === user?.id ? 'self-card' : ''}`}
+                className={`flex flex-col gap-[16px] p-[20px] ${p.id === user?.id ? 'border-[rgba(250,204,21,0.5)] bg-[linear-gradient(135deg,rgba(250,204,21,0.1),rgba(255,255,255,0.03))]' : ''}`}
               >
-                <div className="slot-header">
+                <div className="flex items-start justify-between">
                   <Avatar src={p.avatarUrl} name={p.nickname} size="lg" isHost={p.isHost} />
                   {!p.isHost ? (
                     <Badge variant={p.isReady ? 'green' : 'outline'} size="sm">
@@ -305,17 +141,17 @@ export const LobbyPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="slot-user-info">
-                  <strong>{p.nickname}</strong>
-                  <span>{p.score.toLocaleString()} PTS</span>
+                <div>
+                  <strong className="block text-[1.05rem] text-white">{p.nickname}</strong>
+                  <span className="block text-[0.78rem] text-muted mt-[2px]">{p.score.toLocaleString()} PTS</span>
                 </div>
               </Card>
             ))}
 
             {/* Empty Slots */}
             {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-              <div key={idx} className="player-slot-card empty-slot">
-                <div className="empty-avatar-circle">+</div>
+              <div key={idx} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
+                <div className="w-[48px] h-[48px] rounded-full border border-dashed border-border flex items-center justify-center text-[1.2rem] text-muted">+</div>
                 <span>Waiting for player...</span>
               </div>
             ))}
@@ -323,12 +159,12 @@ export const LobbyPage: React.FC = () => {
         </section>
 
         {/* CONTROLS FOOTER */}
-        <div className="lobby-controls">
+        <div className="flex items-center justify-between pt-[25px] border-t border-border flex-wrap gap-[20px] max-[700px]:flex-col-reverse max-[700px]:items-stretch">
           <Button variant="danger" size="lg" onClick={handleLeaveRoom}>
             Leave Lobby
           </Button>
 
-          <div className="main-controls">
+          <div className="flex items-center gap-[15px] max-[700px]:flex-col max-[700px]:items-stretch">
             {!isHost && (
               <Button
                 variant={isSelfReady ? 'secondary' : 'primary'}
@@ -353,20 +189,6 @@ export const LobbyPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {showRulesOverlay && (
-        <div className="rules-overlay">
-          <div className="rules-content">
-            <h2>Get Ready!</h2>
-            <h3>Rules of the Game</h3>
-            <ul className="rules-list">
-              <li>1 - You <strong>can't undo</strong> your answer once submitted.</li>
-              <li>2 - <strong>Think</strong>, <strong>Master</strong>, <strong>Enjoy!</strong></li>
-            </ul>
-            <div className="rules-spinner"></div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
