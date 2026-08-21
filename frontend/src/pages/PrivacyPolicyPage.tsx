@@ -1,35 +1,45 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
 import logoImg from '@/assets/logo.png';
-import './LegalPages.css';
 
 export const PrivacyPolicyPage: React.FC = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="legal-wrapper">
+    <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
       <BackgroundDecoration />
 
-      <div className="app-container">
-        <div className="legal-topbar">
-          <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'white' }}>
-            <img src={logoImg} alt="Aitquiz Logo" className="brand-logo-img" />
-            Aitquiz
-          </Link>
-          <div className="legal-links">
-            <Link to="/terms">Terms of Service</Link>
+      <div className="max-w-[1200px] w-full mx-auto px-[20px] pt-[30px] z-10 relative flex-1">
+        <div className="flex items-center justify-between mb-[35px]">
+          <div className="flex items-center gap-[20px]">
+            <button 
+              onClick={() => navigate(-1)} 
+              className="text-muted hover:text-white transition-colors flex items-center justify-center p-[8px] bg-white/5 hover:bg-white/10 rounded-full"
+              aria-label="Go back"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <Link to="/" className="flex items-center gap-[10px] text-[1.35rem] font-black tracking-[-0.05em] text-white no-underline">
+              <img src={logoImg} alt="Aitquiz Logo" className="h-[40px] w-auto object-contain drop-shadow-[0_0_15px_rgba(250,204,21,0.35)]" />
+              Aitquiz
+            </Link>
+          </div>
+          <div>
+            <Link to="/terms" className="text-muted hover:text-white transition-colors text-[0.95rem] font-semibold no-underline">Terms of Service</Link>
           </div>
         </div>
 
-        <main className="legal-content">
-          <Card variant="default" className="legal-card">
-            <div className="legal-header">
-              <h1>Privacy Policy</h1>
-              <p className="last-updated">Last Updated: July 24, 2026</p>
+        <main className="flex flex-col">
+          <Card variant="default" className="p-[40px] mb-[50px] max-[768px]:p-[25px]">
+            <div>
+              <h1 className="text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.05em] text-white mt-[10px] font-black">Privacy Policy</h1>
+              <p className="block text-[0.82rem] text-yellow font-bold mt-[6px] mb-[30px]">Last Updated: July 24, 2026</p>
             </div>
             
-            <div className="legal-body">
+            <div className="flex flex-col [&>h2]:text-[1.25rem] [&>h2]:text-white [&>h2]:mb-[10px] [&>h2]:mt-[35px] first:[&>h2]:mt-0 [&>h2]:font-bold [&>p]:text-[0.95rem] [&>p]:text-muted [&>p]:leading-[1.7] [&>p]:mb-[15px] [&>ul]:text-[0.95rem] [&>ul]:text-muted [&>ul]:leading-[1.7] [&>ul]:pl-[20px] [&>ul]:flex [&>ul]:flex-col [&>ul]:gap-[8px] [&>ul]:mb-[15px] [&>ul]:list-disc [&_strong]:text-white">
               <p>
                 Welcome to Aitquiz! We are committed to protecting your personal information and your right to privacy. 
                 If you have any questions or concerns about our policy, or our practices with regards to your personal 

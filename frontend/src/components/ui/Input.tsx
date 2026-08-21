@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './Input.css';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -29,21 +28,23 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputType = isPasswordToggleable ? (showPassword ? 'text' : 'password') : type;
 
     return (
-      <div className={`form-group ${error ? 'has-error' : ''} ${className}`}>
-        {label && <label htmlFor={inputId}>{label}</label>}
-        <div className="input-wrapper">
-          {leftIcon && <span className="input-left-icon">{leftIcon}</span>}
+      <div className={`mb-[18px] w-full ${className}`}>
+        {label && <label htmlFor={inputId} className="block text-[0.82rem] font-semibold text-zinc-300 mb-[8px]">{label}</label>}
+        <div className="relative w-full">
+          {leftIcon && <span className="absolute left-[14px] top-1/2 -translate-y-1/2 text-muted flex items-center pointer-events-none">{leftIcon}</span>}
           <input
             ref={ref}
             id={inputId}
             type={inputType}
-            className={`form-input ${leftIcon ? 'has-left-icon' : ''} ${isPasswordToggleable ? 'has-right-toggle' : ''}`}
+            className={`w-full h-[48px] px-[15px] rounded-[11px] border border-border outline-none bg-black/25 text-white text-[0.9rem] font-sans transition-all duration-250 ease-in-out placeholder:text-zinc-500 focus:border-yellow focus:shadow-[0_0_0_3px_rgba(250,204,21,0.1)] ${
+              leftIcon ? 'pl-[42px]' : ''
+            } ${isPasswordToggleable ? 'pr-[65px]' : ''} ${error ? '!border-red shadow-[0_0_0_3px_rgba(239,68,68,0.1)]' : ''}`}
             {...props}
           />
           {isPasswordToggleable && (
             <button
               type="button"
-              className="password-toggle"
+              className="absolute right-[14px] top-1/2 -translate-y-1/2 border-none bg-transparent text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow"
               onClick={() => setShowPassword((prev) => !prev)}
               tabIndex={-1}
             >
@@ -51,8 +52,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </button>
           )}
         </div>
-        {error && <span className="input-error-msg">{error}</span>}
-        {!error && helperText && <span className="input-helper-text">{helperText}</span>}
+        {error && <span className="block mt-[6px] text-[0.78rem] text-red">{error}</span>}
+        {!error && helperText && <span className="block mt-[6px] text-[0.78rem] text-muted">{helperText}</span>}
       </div>
     );
   }

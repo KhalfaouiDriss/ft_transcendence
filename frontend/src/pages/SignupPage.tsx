@@ -157,24 +157,24 @@ export const SignupPage: React.FC = () => {
 
   return (
     <AuthContainerLayout mode="signup">
-      <div className="auth-tabs">
-        <Link to="/login" className="tab-btn">
+      <div className="grid grid-cols-2 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
+        <Link to="/login" className="border-none bg-transparent text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline">
           Login
         </Link>
-        <Link to="/signup" className="tab-btn active">
+        <Link to="/signup" className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
           Sign Up
         </Link>
       </div>
 
-      <div className="auth-form-container">
+      <div className="animate-auth-form-fade">
         {step === 'details' && (
           <form onSubmit={handleDetailsSubmit} noValidate>
-            <div className="form-header">
-              <h2>Create your account.</h2>
-              <p>Start your journey with Aitquiz.</p>
+            <div className="mb-[20px]">
+              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Create your account.</h2>
+              <p className="text-muted text-[0.88rem] mb-[20px]">Start your journey with Aitquiz.</p>
             </div>
 
-            <div className="name-fields">
+            <div className="grid grid-cols-2 gap-[12px] max-[500px]:grid-cols-1 max-[500px]:gap-0">
               <Input
                 label="First Name"
                 id="firstName"
@@ -195,7 +195,7 @@ export const SignupPage: React.FC = () => {
               />
             </div>
 
-            <div className="name-fields">
+            <div className="grid grid-cols-2 gap-[12px] max-[500px]:grid-cols-1 max-[500px]:gap-0">
               <Input
                 label="Nickname"
                 id="nickname"
@@ -217,7 +217,7 @@ export const SignupPage: React.FC = () => {
               />
             </div>
 
-            <div className="name-fields">
+            <div className="grid grid-cols-2 gap-[12px] max-[500px]:grid-cols-1 max-[500px]:gap-0">
               <Input
                 label="Password"
                 type="password"
@@ -242,16 +242,17 @@ export const SignupPage: React.FC = () => {
               />
             </div>
 
-            <div className="checkbox-wrapper">
+            <div className="flex gap-[10px] items-start my-[14px] text-muted text-[0.8rem] leading-[1.4]">
               <input
                 type="checkbox"
                 id="agreeTerms"
+                className="mt-[2px] accent-yellow cursor-pointer"
                 checked={formData.agreeTerms}
                 onChange={handleChange}
               />
               <label htmlFor="agreeTerms">
-                I agree to the <Link to="/privacy">Privacy Policy</Link> and{' '}
-                <Link to="/terms">Terms</Link> of Aitquiz.
+                I agree to the <Link to="/privacy" className="text-yellow no-underline hover:underline">Privacy Policy</Link> and{' '}
+                <Link to="/terms" className="text-yellow no-underline hover:underline">Terms</Link> of Aitquiz.
               </label>
             </div>
             {errors.agreeTerms && (
@@ -264,7 +265,7 @@ export const SignupPage: React.FC = () => {
               Create Aitquiz Account →
             </Button>
 
-            <div className="divider">OR</div>
+            <div className="flex items-center gap-[15px] my-[18px] text-zinc-500 text-[0.75rem] font-bold before:content-[''] before:flex-1 before:h-[1px] before:bg-border after:content-[''] after:flex-1 after:h-[1px] after:bg-border">OR</div>
 
             <Button
               type="button"
@@ -272,7 +273,7 @@ export const SignupPage: React.FC = () => {
               fullWidth
               isLoading={isLoading && loadingType === '42'}
               onClick={handle42Login}
-              leftIcon={<span className="forty-two-logo">42</span>}
+              leftIcon={<span className="w-[25px] h-[25px] rounded-full bg-white text-black flex items-center justify-center text-[0.7rem] font-black">42</span>}
             >
               Sign up with 42 Intra
             </Button>
@@ -281,9 +282,9 @@ export const SignupPage: React.FC = () => {
 
         {step === 'otp' && (
           <form onSubmit={handleOtpSubmit} noValidate>
-            <div className="form-header">
-              <h2>Verify Email</h2>
-              <p>Enter the code we just sent to {formData.email}.</p>
+            <div className="mb-[20px]">
+              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Verify Email</h2>
+              <p className="text-muted text-[0.88rem] mb-[20px]">Enter the code we just sent to {formData.email}.</p>
             </div>
 
             <Input

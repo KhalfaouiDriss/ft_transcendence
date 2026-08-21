@@ -121,18 +121,18 @@ export const ForgotPasswordPage: React.FC = () => {
 
   return (
     <AuthContainerLayout mode="forgot-password">
-      <div className="auth-tabs" style={{ gridTemplateColumns: '1fr' }}>
-        <Link to="/login" className="tab-btn active">
+      <div className="grid grid-cols-1 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
+        <Link to="/login" className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
           Back to Login
         </Link>
       </div>
 
-      <div className="auth-form-container">
+      <div className="animate-auth-form-fade">
         {step === 'email' && (
           <form onSubmit={handleEmailSubmit} noValidate>
-            <div className="form-header">
-              <h2>Forgot Password?</h2>
-              <p>Enter your email address to receive a verification code.</p>
+            <div className="mb-[20px]">
+              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Forgot Password?</h2>
+              <p className="text-muted text-[0.88rem] mb-[20px]">Enter your email address to receive a verification code.</p>
             </div>
 
             <Input
@@ -156,9 +156,9 @@ export const ForgotPasswordPage: React.FC = () => {
 
         {step === 'code' && (
           <form onSubmit={handleCodeSubmit} noValidate>
-            <div className="form-header">
-              <h2>Verify Email</h2>
-              <p>Enter the code we just sent to {email}.</p>
+            <div className="mb-[20px]">
+              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Verify Email</h2>
+              <p className="text-muted text-[0.88rem] mb-[20px]">Enter the code we just sent to {email}.</p>
             </div>
 
             <Input

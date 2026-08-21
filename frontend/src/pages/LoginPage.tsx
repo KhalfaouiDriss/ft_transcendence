@@ -77,21 +77,21 @@ export const LoginPage: React.FC = () => {
 
   return (
     <AuthContainerLayout mode="login">
-      <div className="auth-tabs">
-        <Link to="/login" className="tab-btn active">
+      <div className="grid grid-cols-2 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
+        <Link to="/login" className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
           Login
         </Link>
-        <Link to="/signup" className="tab-btn">
+        <Link to="/signup" className="border-none bg-transparent text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline">
           Sign Up
         </Link>
       </div>
 
-      <div className="auth-form-container">
+      <div className="animate-auth-form-fade">
         {step === 'credentials' ? (
           <form onSubmit={handleSubmit} noValidate>
-            <div className="form-header">
-              <h2>Welcome back.</h2>
-              <p>Continue your journey on Aitquiz.</p>
+            <div className="mb-[20px]">
+              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Welcome back.</h2>
+              <p className="text-muted text-[0.88rem] mb-[20px]">Continue your journey on Aitquiz.</p>
             </div>
 
             <Input
@@ -117,7 +117,7 @@ export const LoginPage: React.FC = () => {
                 error={errors.password}
                 required
               />
-              <Link to="/forgot-password" className="forgot-password">
+              <Link to="/forgot-password" className="block text-right mt-[5px] text-yellow text-[0.78rem] no-underline hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -128,7 +128,7 @@ export const LoginPage: React.FC = () => {
               </Button>
             </div>
 
-            <div className="divider">OR CONTINUE WITH</div>
+            <div className="flex items-center gap-[15px] my-[18px] text-zinc-500 text-[0.75rem] font-bold before:content-[''] before:flex-1 before:h-[1px] before:bg-border after:content-[''] after:flex-1 after:h-[1px] after:bg-border">OR CONTINUE WITH</div>
 
             <Button
               type="button"
@@ -136,18 +136,18 @@ export const LoginPage: React.FC = () => {
               fullWidth
               isLoading={isLoading && loadingType === '42'}
               onClick={handle42Login}
-              leftIcon={<span className="forty-two-logo">42</span>}
+              leftIcon={<span className="w-[25px] h-[25px] rounded-full bg-white text-black flex items-center justify-center text-[0.7rem] font-black">42</span>}
             >
               Continue with 42 Intra
             </Button>
           </form>
         ) : (
-          <div className="two-factor-auth-container">
-            <div className="two-factor-auth-icon-wrapper">
+          <div className="flex flex-col">
+            <div className="w-[48px] h-[48px] bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-[16px] text-indigo-400 text-[1.5rem]">
               <ShieldIcon />
             </div>
-            <h2>Two-Factor Authentication</h2>
-            <p>Enter the 6-digit code from your authenticator app.</p>
+            <h2 className="text-[1.35rem] font-bold mb-[8px] text-white text-center">Two-Factor Authentication</h2>
+            <p className="text-muted text-[0.95rem] mb-[24px] text-center">Enter the 6-digit code from your authenticator app.</p>
             
             <form style={{ width: '100%', marginTop: '10px' }} onSubmit={async (e) => {
               e.preventDefault();
@@ -182,7 +182,7 @@ export const LoginPage: React.FC = () => {
               </div>
             </form>
             
-            <button type="button" className="two-factor-back-link" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <button type="button" className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
               ← Back to Login
             </button>
           </div>

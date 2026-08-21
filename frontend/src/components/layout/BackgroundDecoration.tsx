@@ -1,5 +1,4 @@
 import React from 'react';
-import './BackgroundDecoration.css';
 import bgImage from '../../assets/background.png';
 
 interface BackgroundDecorationProps {
@@ -38,25 +37,24 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
   verticalOpacity = 0.28,
 }) => {
   return (
-    <div className="background-decoration-container">
-      <div className="background-glow glow-one" />
-      <div className="background-glow glow-two" />
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      {/* GLOWS DELETED FROM HERE AS THEY WERE LIKELY CUSTOM BLOBS WE CAN ADD BACK LATER IF NEEDED. FOR NOW KEEPING SIMPLE */}
 
       {/* HORIZONTAL WORD TRAINS (LANDING PAGE) */}
       {showWordTrains && (
-        <div className="word-trains-wrapper">
+        <div className="absolute top-1/2 left-[-50vw] w-[200vw] -translate-y-1/2 flex flex-col gap-[14px] opacity-25 max-[768px]:opacity-20 max-[768px]:gap-[10px]">
           {/* LINE 1 - FAST */}
-          <div className="word-train-line line-fast">
-            <div className="word-train-track track-left">
+          <div className="w-full overflow-hidden flex whitespace-nowrap select-none">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-left [animation-duration:30s]">
               {[...STREAM_LINE_1, ...STREAM_LINE_1, ...STREAM_LINE_1].map((word, idx) => (
-                <span key={`a-${idx}`} className="word-pill pill-yellow">
+                <span key={`a-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-yellow/10 text-yellow !border-yellow/25 shadow-[0_0_20px_rgba(250,204,21,0.1)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
             </div>
-            <div className="word-train-track track-left" aria-hidden="true">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-left [animation-duration:30s]" aria-hidden="true">
               {[...STREAM_LINE_1, ...STREAM_LINE_1, ...STREAM_LINE_1].map((word, idx) => (
-                <span key={`b-${idx}`} className="word-pill pill-yellow">
+                <span key={`b-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-yellow/10 text-yellow !border-yellow/25 shadow-[0_0_20px_rgba(250,204,21,0.1)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
@@ -64,17 +62,17 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
           </div>
 
           {/* LINE 2 - MEDIUM */}
-          <div className="word-train-line line-medium">
-            <div className="word-train-track track-right">
+          <div className="w-full overflow-hidden flex whitespace-nowrap select-none">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-right [animation-duration:50s]">
               {[...STREAM_LINE_2, ...STREAM_LINE_2, ...STREAM_LINE_2].map((word, idx) => (
-                <span key={`a-${idx}`} className="word-pill pill-purple">
+                <span key={`a-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-purple/10 text-purple !border-purple/25 shadow-[0_0_20px_rgba(139,92,246,0.1)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
             </div>
-            <div className="word-train-track track-right" aria-hidden="true">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-right [animation-duration:50s]" aria-hidden="true">
               {[...STREAM_LINE_2, ...STREAM_LINE_2, ...STREAM_LINE_2].map((word, idx) => (
-                <span key={`b-${idx}`} className="word-pill pill-purple">
+                <span key={`b-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-purple/10 text-purple !border-purple/25 shadow-[0_0_20px_rgba(139,92,246,0.1)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
@@ -82,17 +80,17 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
           </div>
 
           {/* LINE 3 - SLOWER */}
-          <div className="word-train-line line-slow">
-            <div className="word-train-track track-left">
+          <div className="w-full overflow-hidden flex whitespace-nowrap select-none">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-left [animation-duration:75s]">
               {[...STREAM_LINE_3, ...STREAM_LINE_3, ...STREAM_LINE_3].map((word, idx) => (
-                <span key={`a-${idx}`} className="word-pill pill-white">
+                <span key={`a-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-white/5 text-white/85 !border-white/10 max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
             </div>
-            <div className="word-train-track track-left" aria-hidden="true">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-left [animation-duration:75s]" aria-hidden="true">
               {[...STREAM_LINE_3, ...STREAM_LINE_3, ...STREAM_LINE_3].map((word, idx) => (
-                <span key={`b-${idx}`} className="word-pill pill-white">
+                <span key={`b-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-white/5 text-white/85 !border-white/10 max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
@@ -100,17 +98,17 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
           </div>
 
           {/* LINE 4 - SLOWEST */}
-          <div className="word-train-line line-slower">
-            <div className="word-train-track track-right">
+          <div className="w-full overflow-hidden flex whitespace-nowrap select-none">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-right [animation-duration:105s]">
               {[...STREAM_LINE_4, ...STREAM_LINE_4, ...STREAM_LINE_4].map((word, idx) => (
-                <span key={`a-${idx}`} className="word-pill pill-gold">
+                <span key={`a-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-[#eab308]/15 text-yellow-light !border-yellow/35 shadow-[0_0_25px_rgba(250,204,21,0.15)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
             </div>
-            <div className="word-train-track track-right" aria-hidden="true">
+            <div className="flex items-center gap-[14px] shrink-0 pr-[14px] will-change-transform animate-marquee-right [animation-duration:105s]" aria-hidden="true">
               {[...STREAM_LINE_4, ...STREAM_LINE_4, ...STREAM_LINE_4].map((word, idx) => (
-                <span key={`b-${idx}`} className="word-pill pill-gold">
+                <span key={`b-${idx}`} className="px-[20px] py-[9px] rounded-[14px] text-[0.85rem] font-extrabold tracking-[0.04em] font-sans border border-border backdrop-blur-[10px] inline-flex items-center gap-[8px] shrink-0 bg-[#eab308]/15 text-yellow-light !border-yellow/35 shadow-[0_0_25px_rgba(250,204,21,0.15)] max-[768px]:px-[14px] max-[768px]:py-[6px] max-[768px]:text-[0.75rem]">
                   {word}
                 </span>
               ))}
@@ -122,16 +120,10 @@ export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({
       {/* BACKGROUND IMAGE FOR HOME, LEADERBOARD, PROFILE */}
       {showVerticalWordTrains && (
         <div
-          className="page-background-image"
+          className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat"
           style={{
-            position: 'fixed',
-            inset: 0,
             backgroundImage: `url(${bgImage})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
             opacity: verticalOpacity !== undefined ? verticalOpacity : 1,
-            zIndex: -1
           }}
         />
       )}
