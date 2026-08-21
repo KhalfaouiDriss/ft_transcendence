@@ -63,33 +63,33 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
       title="Enable Two-Factor Authentication"
       maxWidth="440px"
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.95rem', lineHeight: 1.5 }}>
+      <div className="flex flex-col gap-[20px]">
+        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
           1. Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.):
         </p>
         
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 0' }}>
-          <div style={{ background: '#ffffff', padding: '12px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)' }}>
+        <div className="flex justify-center py-[10px]">
+          <div className="bg-white p-[12px] rounded-[12px] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
             {isGenerating ? (
-              <div style={{ padding: '50px', color: '#666' }}>Loading QR Code...</div>
+              <div className="p-[50px] text-[#666]">Loading QR Code...</div>
             ) : (
-              <img src={qrUrl} alt="2FA QR Code" style={{ width: '150px', height: '150px', display: 'block' }} />
+              <img src={qrUrl} alt="2FA QR Code" className="w-[150px] h-[150px] block" />
             )}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontSize: '0.85rem' }}>
-          <span style={{ color: 'var(--text-secondary)' }}>Manual key:</span>
-          <span style={{ background: 'rgba(99, 102, 241, 0.1)', color: '#818cf8', padding: '4px 10px', borderRadius: '6px', fontFamily: 'monospace', fontWeight: 500, letterSpacing: '0.5px' }}>
+        <div className="flex items-center justify-center gap-[10px] text-[0.85rem]">
+          <span className="text-muted">Manual key:</span>
+          <span className="bg-indigo-500/10 text-indigo-400 px-[10px] py-[4px] rounded-[6px] font-mono font-medium tracking-[0.5px]">
             {isGenerating ? '...' : manualKey}
           </span>
         </div>
 
-        <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.95rem', lineHeight: 1.5 }}>
+        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
           2. Enter the 6-digit verification code from your app to confirm setup:
         </p>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '10px' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-[20px] mt-[10px]">
           <Input
             label="6-Digit Verification Code"
             type="text"
@@ -100,7 +100,7 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
             required
           />
           
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '10px' }}>
+          <div className="flex justify-end gap-[12px] mt-[10px]">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isLoading}>
               Cancel
             </Button>

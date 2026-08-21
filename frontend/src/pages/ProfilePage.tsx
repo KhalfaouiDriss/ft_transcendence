@@ -17,7 +17,6 @@ import secondBgImg from '@/assets/second_bg.png';
 import thirdBgImg from '@/assets/third_bg.png';
 import accuracyImg from '@/assets/accuracy.png';
 import speedImg from '@/assets/speed.png';
-import './ProfilePage.css';
 import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
 import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
 import { getApiErrorMessage } from '@/services/api';
@@ -247,23 +246,23 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   };
 
   return (
-    <div className="profile-page-wrapper">
+    <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
 
-      <main className="app">
+      <main className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px]">
         <Navbar />
 
         {/* PROFILE HEADER BANNER */}
-        <section className="profile-header">
-          <div className="profile-main">
-            <div className="profile-avatar-wrapper" onClick={() => fileInputRef.current?.click()}>
+        <section className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] border border-border bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
+          <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
+            <div className="relative w-[105px] h-[105px] cursor-pointer rounded-full overflow-hidden border-[3px] border-yellow shadow-[0_0_35px_rgba(250,204,21,0.2)] group" onClick={() => fileInputRef.current?.click()}>
               <img
                 src={displayUser.avatarUrl}
                 alt={displayUser.name}
-                className="large-avatar clickable-avatar"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
-              <div className="avatar-overlay">
-                <span>Change</span>
+              <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <span className="text-white text-[0.8rem] font-bold uppercase">Change</span>
               </div>
             </div>
             <input 
@@ -274,42 +273,42 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               onChange={handleAvatarChange} 
             />
             <div>
-              <div className="profile-name">{displayUser.name}</div>
-              <div className="profile-username">{displayUser.username}</div>
-              <div className="profile-member">
+              <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
+              <div className="mt-[5px] text-muted text-[0.85rem]">{displayUser.username}</div>
+              <div className="mt-[14px] text-yellow text-[0.7rem] font-[900] uppercase tracking-[0.08em]">
                 Aitquiz Arena Player
               </div>
             </div>
           </div>
 
-          <div className="profile-summary">
-            <div className="summary-item">
-              <div className="summary-value">#{displayUser.globalRank}</div>
-              <div className="summary-label">Global Rank</div>
+          <div className="flex gap-[35px] max-[900px]:w-full max-[900px]:justify-between">
+            <div className="text-center">
+              <div className="text-yellow text-[1.5rem] font-[950]">#{displayUser.globalRank}</div>
+              <div className="mt-[4px] text-muted text-[0.7rem]">Global Rank</div>
             </div>
 
-            <div className="summary-item">
-              <div className="summary-value">{displayUser.totalPoints}</div>
-              <div className="summary-label">Total Points</div>
+            <div className="text-center">
+              <div className="text-yellow text-[1.5rem] font-[950]">{displayUser.totalPoints}</div>
+              <div className="mt-[4px] text-muted text-[0.7rem]">Total Points</div>
             </div>
 
-            <div className="summary-item">
-              <div className="summary-value">{displayUser.gamesPlayed}</div>
-              <div className="summary-label">Games Played</div>
+            <div className="text-center">
+              <div className="text-yellow text-[1.5rem] font-[950]">{displayUser.gamesPlayed}</div>
+              <div className="mt-[4px] text-muted text-[0.7rem]">Games Played</div>
             </div>
           </div>
         </section>
 
         {/* DASHBOARD TABS */}
-        <div className="dashboard-tabs">
+        <div className="flex gap-[10px] mb-[25px]">
           <button
-            className={`tab-button ${activeTab === 'analytics' ? 'active' : ''}`}
+            className={`px-[20px] py-[12px] rounded-[10px] border border-border text-[0.8rem] font-[850] cursor-pointer transition-all duration-200 hover:border-yellow hover:text-white ${activeTab === 'analytics' ? 'border-yellow bg-yellow text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]' : 'bg-white/5 text-muted'}`}
             onClick={() => setActiveTab('analytics')}
           >
             Analytics
           </button>
           <button
-            className={`tab-button ${activeTab === 'settings' ? 'active' : ''}`}
+            className={`px-[20px] py-[12px] rounded-[10px] border border-border text-[0.8rem] font-[850] cursor-pointer transition-all duration-200 hover:border-yellow hover:text-white ${activeTab === 'settings' ? 'border-yellow bg-yellow text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]' : 'bg-white/5 text-muted'}`}
             onClick={() => setActiveTab('settings')}
           >
             Settings
@@ -318,14 +317,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
         {/* ANALYTICS SECTION */}
         {activeTab === 'analytics' && (
-          <section id="analytics" className="analytics-section">
+          <section id="analytics">
             {/* ROW 1: PLAYER PROGRESS */}
             <div style={{ width: '100%', marginBottom: '20px' }}>
               {/* PLAYER PROGRESS SVG LINE CHART */}
-              <div className="dashboard-card">
-                <div className="card-title">
-                  <h2>Player Progress</h2>
-                  <span>Score History</span>
+              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+                <div className="flex items-center justify-between mb-[20px]">
+                  <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Player Progress</h2>
+                  <span className="text-muted text-[0.7rem]">Score History</span>
                 </div>
 
                 <div className="chart-container" style={{ width: '100%', height: '300px' }}>
@@ -361,7 +360,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   })()}
                 </div>
 
-                <div className="chart-labels">
+                <div className="flex justify-between mt-[10px] text-muted text-[0.65rem]">
                   <span>Recent Games</span>
                   <span>Current Rank: #{displayUser.globalRank}</span>
                 </div>
@@ -371,53 +370,53 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
             </div>
 
             {/* ROW 2: 4 METRIC ANALYTICS CARDS */}
-            <div className="analytics-grid">
-              <div className="analytics-card">
-                <div className="analytics-label">Average Speed</div>
-                <div className="analytics-value">{displayUser.averageSpeed}</div>
-                <div className="analytics-change">Response time</div>
+            <div className="grid grid-cols-4 gap-[15px] mt-[20px] max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
+              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <div className="text-muted text-[0.7rem]">Average Speed</div>
+                <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.averageSpeed}</div>
+                <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Response time</div>
               </div>
 
-              <div className="analytics-card">
-                <div className="analytics-label">Accuracy</div>
-                <div className="analytics-value">{displayUser.accuracy}</div>
-                <div className="analytics-change">Correct answers</div>
+              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <div className="text-muted text-[0.7rem]">Accuracy</div>
+                <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.accuracy}</div>
+                <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Correct answers</div>
               </div>
 
-              <div className="analytics-card">
-                <div className="analytics-label">Best Streak</div>
-                <div className="analytics-value">{displayUser.bestStreak}</div>
-                <div className="analytics-change">Consecutive correct</div>
+              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <div className="text-muted text-[0.7rem]">Best Streak</div>
+                <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.bestStreak}</div>
+                <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Consecutive correct</div>
               </div>
 
-              <div className="analytics-card">
-                <div className="analytics-label">Win Rate</div>
-                <div className="analytics-value">{displayUser.winRate}</div>
-                <div className="analytics-change">Victory ratio</div>
+              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <div className="text-muted text-[0.7rem]">Win Rate</div>
+                <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.winRate}</div>
+                <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Victory ratio</div>
               </div>
             </div>
 
             {/* ROW 3: CATEGORY PERFORMANCE & RECENT GAMES */}
-            <div className="dashboard-grid" style={{ marginTop: '20px' }}>
+            <div className="grid grid-cols-[1.4fr_1fr] gap-[20px] max-[900px]:grid-cols-1" style={{ marginTop: '20px' }}>
               {/* CATEGORY PERFORMANCE */}
-              <div className="dashboard-card">
-                <div className="card-title">
-                  <h2>Category Performance</h2>
-                  <span>Accuracy</span>
+              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+                <div className="flex items-center justify-between mb-[20px]">
+                  <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Category Performance</h2>
+                  <span className="text-muted text-[0.7rem]">Accuracy</span>
                 </div>
 
-                <div className="category-list">
+                <div className="flex flex-col gap-[16px] flex-1 justify-evenly">
                   {stats?.categoryStats && stats.categoryStats.length > 0 ? (
                     stats.categoryStats.map((cat, idx) => {
                       const perc = Math.round(cat.accuracy ?? cat.winRate ?? 0);
                       return (
                         <div key={idx}>
-                          <div className="category-header">
-                            <div className="category-name">{cat.category}</div>
-                            <div className="category-score">{perc}%</div>
+                          <div className="flex justify-between mb-[7px]">
+                            <div className="text-[0.8rem] font-[800] text-white">{cat.category}</div>
+                            <div className="text-yellow text-[0.75rem] font-[900]">{perc}%</div>
                           </div>
-                          <div className="category-bar">
-                            <div style={{ width: `${perc}%` }}></div>
+                          <div className="h-[8px] overflow-hidden rounded-[10px] bg-white/10">
+                            <div className="h-full rounded-[10px] bg-[linear-gradient(90deg,var(--yellow),var(--purple))]" style={{ width: `${perc}%` }}></div>
                           </div>
                         </div>
                       );
@@ -431,28 +430,27 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               </div>
 
               {/* RECENT GAMES */}
-              <div className="dashboard-card">
-                <div className="card-title">
-                  <h2>Recent Games</h2>
+              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+                <div className="flex items-center justify-between mb-[20px]">
+                  <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Recent Games</h2>
                 </div>
 
-                <div className="recent-games">
+                <div className="flex flex-col gap-[10px] flex-1 justify-evenly">
                   {matches && matches.length > 0 ? (
                     <>
                       {matches.slice(0, 4).map((game) => (
                         <div 
                           key={game.id} 
-                          className="game-row clickable-row"
-                          style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
+                          className="flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer"
                           onClick={() => setSelectedGame(game)}
                         >
-                          <div className="game-info">
+                          <div className="flex items-center gap-[12px]">
                             <div>
-                              <div className="game-name">{game.name}</div>
-                              <div className="game-date">{game.date}</div>
+                              <div className="text-[0.8rem] font-[800] text-white">{game.name}</div>
+                              <div className="mt-[3px] text-muted text-[0.65rem]">{game.date}</div>
                             </div>
                           </div>
-                          <div className="game-score">#{game.userRank}</div>
+                          <div className="text-yellow text-[0.85rem] font-[900]">#{game.userRank}</div>
                         </div>
                       ))}
                       {matches.length > 4 && (
@@ -476,9 +474,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
             </div>
 
             {/* ACHIEVEMENTS SECTION */}
-            <div className="dashboard-card" style={{ marginTop: '20px' }}>
-              <div className="card-title">
-                <h2>Achievements</h2>
+            <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col" style={{ marginTop: '20px' }}>
+              <div className="flex items-center justify-between mb-[20px]">
+                <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Achievements</h2>
               </div>
               <div className="achievements-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '15px', marginTop: '15px' }}>
                 {achievements && achievements.length > 0 ? (
@@ -506,54 +504,54 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
         {/* SETTINGS SECTION */}
         {activeTab === 'settings' && (
-          <section id="settings" className="settings-section active">
-            <div className="settings-grid">
+          <section id="settings" className="block">
+            <div className="grid grid-cols-2 gap-[20px] max-[900px]:grid-cols-1">
               {/* ACCOUNT INFORMATION */}
-              <div className="settings-card">
-                <h2>Account Information</h2>
-                <p className="settings-card-description">
+              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Account Information</h2>
+                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Update the information associated with your Aitquiz account.
                 </p>
 
                 <form onSubmit={handleSaveAccount}>
-                  <div className="form-group">
-                    <label className="form-label">Nickname</label>
+                  <div className="mb-[17px]">
+                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Nickname</label>
                     <input
-                      className="form-input"
+                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
                       type="text"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label className="form-label">Email Address</label>
+                  <div className="mb-[17px]">
+                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Email Address</label>
                     <input
-                      className="form-input"
+                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                     />
                   </div>
 
-                  <button className="save-button" type="submit">
+                  <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
                     Save Changes
                   </button>
                 </form>
               </div>
 
               {/* CHANGE PASSWORD */}
-              <div className="settings-card">
-                <h2>Change Password</h2>
-                <p className="settings-card-description">
+              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Change Password</h2>
+                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Use a strong password that you do not use on other websites.
                 </p>
 
                 <form onSubmit={handleUpdatePassword}>
-                  <div className="form-group">
-                    <label className="form-label">Current Password</label>
+                  <div className="mb-[17px]">
+                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
                     <input
-                      className="form-input"
+                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
                       type="password"
                       placeholder="Current password"
                       value={currentPassword}
@@ -561,10 +559,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label className="form-label">New Password</label>
+                  <div className="mb-[17px]">
+                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
                     <input
-                      className="form-input"
+                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
                       type="password"
                       placeholder="New password"
                       value={newPassword}
@@ -572,10 +570,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label className="form-label">Confirm New Password</label>
+                  <div className="mb-[17px]">
+                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
                     <input
-                      className="form-input"
+                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
                       type="password"
                       placeholder="Confirm password"
                       value={confirmPassword}
@@ -583,64 +581,68 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     />
                   </div>
 
-                  <button className="save-button" type="submit">
+                  <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
                     Update Password
                   </button>
                 </form>
               </div>
 
               {/* SECURITY OPTIONS */}
-              <div className="settings-card">
-                <h2>Security</h2>
-                <p className="settings-card-description">
+              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Security</h2>
+                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Protect your account with additional security features.
                 </p>
 
-                <div className="security-option">
+                <div className="flex items-center justify-between gap-[15px] py-[16px] border-b border-border last:border-b-0">
                   <div>
-                    <div className="security-title">Two-Factor Authentication</div>
-                    <div className="security-description">
+                    <div className="text-[0.82rem] font-[850] text-white">Two-Factor Authentication</div>
+                    <div className="mt-[4px] text-muted text-[0.7rem]">
                       Add another layer of security to your account.
                     </div>
                   </div>
                   <button
                     type="button"
-                    className={`toggle ${isTwoFactorActive ? 'active' : ''}`}
+                    className={`relative w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isTwoFactorActive ? 'bg-yellow' : 'bg-white/15'}`}
                     onClick={handleToggle2FA}
-                  />
+                  >
+                    <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isTwoFactorActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
+                  </button>
                 </div>
 
-                <div className="security-option">
+                <div className="flex items-center justify-between gap-[15px] py-[16px] border-b border-border last:border-b-0">
                   <div>
-                    <div className="security-title">Login Notifications</div>
-                    <div className="security-description">
+                    <div className="text-[0.82rem] font-[850] text-white">Login Notifications</div>
+                    <div className="mt-[4px] text-muted text-[0.7rem]">
                       Get notified when a new login occurs.
                     </div>
                   </div>
                   <button
                     type="button"
-                    className={`toggle ${isLoginNotifyActive ? 'active' : ''}`}
+                    className={`relative w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isLoginNotifyActive ? 'bg-yellow' : 'bg-white/15'}`}
                     onClick={() => setIsLoginNotifyActive((prev) => !prev)}
-                  />
+                  >
+                    <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isLoginNotifyActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
+                  </button>
                 </div>
               </div>
 
               {/* ACCOUNT DANGER ZONE */}
-              <div className="settings-card">
-                <h2>Account Management</h2>
-                <p className="settings-card-description">
+              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Account Management</h2>
+                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Manage your account data and account deletion.
                 </p>
 
-                <div className="danger-zone">
-                  <h2>Delete Account</h2>
-                  <p>
+                <div className="mt-[20px] p-[22px] rounded-[18px] border border-red-500/30 bg-red-500/5">
+                  <h2 className="text-red-500 text-[0.95rem] mb-0">Delete Account</h2>
+                  <p className="mt-[7px] text-muted text-[0.72rem] leading-[1.5] mb-0">
                     Deleting your account is permanent. Your profile, statistics, ranking
                     history, and personal data will be permanently removed.
                   </p>
                   <button
                     type="button"
-                    className="delete-button"
+                    className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-white"
                     onClick={handleDeleteAccount}
                   >
                     Delete My Account
@@ -661,25 +663,25 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         maxWidth="520px"
       >
         {selectedGame && (
-          <div className="game-opponents-modal">
-            <div className="opponents-match-date">Played {selectedGame.date}</div>
-            <div className="opponents-list-container">
+          <div className="flex flex-col gap-[12px] pt-[5px]">
+            <div className="text-[0.75rem] text-yellow font-[800] uppercase tracking-[0.08em] mb-[4px]">Played {selectedGame.date}</div>
+            <div className="flex flex-col gap-[10px]">
               {selectedGame.opponents && selectedGame.opponents.map((opp) => {
                 const isUser = opp.name === displayUser.name;
                 return (
                   <div 
                     key={opp.name} 
-                    className={`modal-opponent-row ${isUser ? 'is-current-user' : ''}`}
+                    className={`flex items-center justify-between p-[12px_16px] rounded-[14px] bg-white/5 border transition-all duration-200 hover:bg-white/10 hover:border-white/15 hover:-translate-y-[1px] ${isUser ? 'bg-[linear-gradient(90deg,rgba(250,204,21,0.12),rgba(139,92,246,0.1))] border-yellow/35 shadow-[0_4px_15px_rgba(250,204,21,0.08)]' : 'border-white/10'}`}
                   >
-                    <div className="modal-opponent-info">
-                      <img src={opp.avatar || displayUser.avatarUrl} alt={opp.name} className="modal-opponent-avatar" />
-                      <div className="modal-opponent-name-group">
-                        <span className="modal-opponent-name">{opp.name} {isUser ? '(You)' : ''}</span>
+                    <div className="flex items-center gap-[12px]">
+                      <img src={opp.avatar || displayUser.avatarUrl} alt={opp.name} className={`w-[40px] h-[40px] rounded-full object-cover border-[2px] ${isUser ? 'border-yellow' : 'border-white/15'}`} />
+                      <div className="flex flex-col">
+                        <span className="text-[0.9rem] font-[800] text-white">{opp.name} {isUser ? '(You)' : ''}</span>
                       </div>
                     </div>
-                    <div className="modal-opponent-score">
-                      <span className="modal-opponent-rank">#{opp.rank}</span>
-                      <span className="modal-opponent-pts">{(opp.score || 0).toLocaleString()} pts</span>
+                    <div className="flex items-center gap-[12px]">
+                      <span className="text-[0.85rem] font-[900] text-yellow w-[32px] h-[32px] rounded-[10px] bg-yellow/15 border border-yellow/30 flex items-center justify-center">#{opp.rank}</span>
+                      <span className="text-[0.9rem] font-[850] text-white">{(opp.score || 0).toLocaleString()} pts</span>
                     </div>
                   </div>
                 );
@@ -711,20 +713,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
           {matches.map((game) => (
             <div 
               key={game.id} 
-              className="game-row clickable-row"
-              style={{ background: 'rgba(255, 255, 255, 0.04)', borderRadius: '12px', marginBottom: '8px' }}
+              className="flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer mb-[8px]"
               onClick={() => {
                 setIsAllMatchesModalOpen(false);
                 setSelectedGame(game);
               }}
             >
-              <div className="game-info">
+              <div className="flex items-center gap-[12px]">
                 <div>
-                  <div className="game-name">{game.name}</div>
-                  <div className="game-date">{game.date}</div>
+                  <div className="text-[0.8rem] font-[800] text-white">{game.name}</div>
+                  <div className="mt-[3px] text-muted text-[0.65rem]">{game.date}</div>
                 </div>
               </div>
-              <div className="game-score">#{game.userRank}</div>
+              <div className="text-yellow text-[0.85rem] font-[900]">#{game.userRank}</div>
             </div>
           ))}
         </div>

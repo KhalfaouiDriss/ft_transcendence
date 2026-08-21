@@ -40,15 +40,15 @@ export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
       title="Disable Two-Factor Authentication"
       maxWidth="440px"
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.95rem', lineHeight: 1.5 }}>
+      <div className="flex flex-col gap-[20px]">
+        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
           Are you sure you want to disable Two-Factor Authentication? This will reduce the security of your account.
         </p>
-        <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '0.95rem', lineHeight: 1.5 }}>
+        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
           To proceed, please enter the 6-digit code from your authenticator app.
         </p>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '10px' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-[20px] mt-[10px]">
           <Input
             label="6-Digit Verification Code"
             type="text"
@@ -59,7 +59,7 @@ export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
             required
           />
           
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '10px' }}>
+          <div className="flex justify-end gap-[12px] mt-[10px]">
             <Button type="button" variant="ghost" onClick={handleClose} disabled={isLoading}>
               Cancel
             </Button>
