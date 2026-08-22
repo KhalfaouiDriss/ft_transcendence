@@ -13,6 +13,7 @@ import { Player, Question } from '@/types';
 import { wsService } from '@/services/websocket.service';
 import { ApiClient, getApiErrorMessage } from '@/services/api';
 import { useToast } from '@/components/ui/Toast';
+import { useRoom } from '@/app/providers/RoomProvider';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -65,6 +66,7 @@ function calcRemainingFromServer(questionStartedAtEpochMs: number, timeLimitSecs
 
 export const GamePage: React.FC = () => {
   const { gameId } = useParams<{ gameId: string }>();
+  const { setRoom: setGlobalRoom, setPlayers: setGlobalPlayers } = useRoom();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -152,7 +154,7 @@ export const GamePage: React.FC = () => {
             const finalPlayers = (gameState.playerScores || []).map((ps) => ({
               id: ps.userId,
               nickname: ps.nickname,
-              avatarUrl: ps.avatarUrl || '',
+              avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId}`,
               score: ps.score || 0,
               isReady: true,
               isHost: false,
@@ -166,7 +168,7 @@ export const GamePage: React.FC = () => {
               gameState.playerScores.map((ps) => ({
                 id: ps.userId,
                 nickname: ps.nickname,
-                avatarUrl: ps.avatarUrl || '',
+                avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId}`,
                 score: ps.score || 0,
                 isReady: true,
                 isHost: false,
@@ -236,7 +238,7 @@ export const GamePage: React.FC = () => {
           data.playerScores.map((ps: any) => ({
             id: ps.userId || ps.playerId || ps.id,
             nickname: ps.nickname,
-            avatarUrl: ps.avatarUrl || '',
+            avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId || ps.playerId || ps.id}`,
             score: ps.score || 0,
             isReady: true,
             isHost: false,
@@ -247,7 +249,9 @@ export const GamePage: React.FC = () => {
       const isFinalScore = data.isFinal ?? data.final ?? false;
       if (isFinalScore) {
         showToast('Game finished! Loading match summary...', 'success');
-        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current } }), 3000);
+        setGlobalRoom(null);
+        setGlobalPlayers([]);
+        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true }), 3000);
       }
     });
 
@@ -255,7 +259,9 @@ export const GamePage: React.FC = () => {
     const unsubscribeState = wsService.on('room:state', (event: any) => {
       if (event.type === 'GAME_FINISHED') {
         showToast('Game finished! Loading match summary...', 'success');
-        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current } }), 3000);
+        setGlobalRoom(null);
+        setGlobalPlayers([]);
+        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true }), 3000);
       }
     });
 
@@ -339,7 +345,7 @@ export const GamePage: React.FC = () => {
               <span className="text-[0.88rem] font-[800] uppercase tracking-[0.08em] text-yellow">Live Ranking ({sortedPlayers.length})</span>
             </div>
             {/* Scrollable list */}
-            <div className="flex flex-col gap-[12px] max-h-[520px] overflow-y-auto pr-[4px] custom-scrollbar">
+            <div className="flex flex-col gap-[12px] max-h-[520px] overflow-y-auto pl-[8px] pr-[4px] py-[8px] custom-scrollbar">
               {sortedPlayers.map((player, idx) => (
                 <div
                   key={player.id}

@@ -156,8 +156,13 @@ public class MatchHistoryService {
 		}
 
 		double avgSpeedSeconds = 0.0;
-		if (answers.size() > 0) {
-			avgSpeedSeconds = Math.round((2.0 + (answers.size() % 4) * 0.8) * 10.0) / 10.0;
+		if (!answers.isEmpty()) {
+			long totalMs = 0;
+			for (GameAnswer answer : answers) {
+				totalMs += (answer.getTimeTakenMs() != null) ? answer.getTimeTakenMs() : 0;
+			}
+			avgSpeedSeconds = (double) totalMs / answers.size() / 1000.0;
+			avgSpeedSeconds = Math.round(avgSpeedSeconds * 10.0) / 10.0;
 		}
 
 		// Calculate real global ranks

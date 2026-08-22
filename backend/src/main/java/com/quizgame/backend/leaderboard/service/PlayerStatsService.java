@@ -65,6 +65,7 @@ public class PlayerStatsService {
 		if (!userAnswers.isEmpty()) {
 			long correctCount = userAnswers.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
 			accuracy = Math.round(((double) correctCount / userAnswers.size() * 100.0) * 10.0) / 10.0;
+			long totalMs = 0;
 			for (com.quizgame.backend.game.entity.GameAnswer ga : userAnswers) {
 				if (Boolean.TRUE.equals(ga.getIsCorrect())) {
 					currentStreak++;
@@ -72,8 +73,10 @@ public class PlayerStatsService {
 				} else {
 					currentStreak = 0;
 				}
+				totalMs += (ga.getTimeTakenMs() != null) ? ga.getTimeTakenMs() : 0;
 			}
-			averageSpeed = Math.round((2.0 + (userAnswers.size() % 4) * 0.8) * 10.0) / 10.0;
+			averageSpeed = (double) totalMs / userAnswers.size() / 1000.0;
+			averageSpeed = Math.round(averageSpeed * 10.0) / 10.0;
 		}
 
 		Map<UUID, Integer> gameScores = new LinkedHashMap<>();

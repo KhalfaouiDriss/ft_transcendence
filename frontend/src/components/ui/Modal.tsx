@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import './Modal.css';
+
 
 export interface ModalProps {
   isOpen: boolean;
@@ -39,26 +39,30 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-overlay active" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-[20px] flex items-center justify-center p-[20px] z-[1000] animate-[fadeIn_0.25s_ease]" onClick={onClose}>
       <div
-        className="modal-container"
+        className="w-full bg-[#141414] border border-border rounded-[24px] p-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.5)] animate-[modalAppear_0.3s_cubic-bezier(0.16,1,0.3,1)] max-h-[90vh] overflow-y-auto"
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
         {(title || subtitle) && (
-          <div className="modal-header">
+          <div className="flex items-start justify-between mb-[24px]">
             <div>
-              {title && <h2>{title}</h2>}
-              {subtitle && <p>{subtitle}</p>}
+              {title && <h2 className="text-[1.6rem] tracking-[-0.04em] text-white mb-[6px]">{title}</h2>}
+              {subtitle && <p className="text-muted text-[0.88rem]">{subtitle}</p>}
             </div>
-            <button className="modal-close-btn" onClick={onClose} aria-label="Close modal">
+            <button
+              className="w-[36px] h-[36px] rounded-[10px] border border-border bg-white/5 text-muted cursor-pointer flex items-center justify-center text-[1rem] transition-all duration-200 hover:bg-white/10 hover:text-white"
+              onClick={onClose}
+              aria-label="Close modal"
+            >
               ✕
             </button>
           </div>
         )}
-        <div className="modal-body">{children}</div>
+        <div>{children}</div>
       </div>
     </div>
   );

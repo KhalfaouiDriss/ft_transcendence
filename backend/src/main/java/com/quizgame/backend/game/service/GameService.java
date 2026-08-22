@@ -182,12 +182,12 @@ public class GameService {
 
 	@Transactional
 	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, AnswerSubmissionRequest request) {
-		return submitAnswer(roomCode, userId, request, null);
+		return submitAnswer(roomCode, userId, request, null, 0);
 	}
 
 	@Transactional
 	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, AnswerSubmissionRequest request,
-			Integer questionIndexOverride) {
+			Integer questionIndexOverride, Integer timeTakenMs) {
 		Game game = gameRepository.findByRoomCode(roomCode)
 				.orElseThrow(() -> new ResourceNotFoundException("Game not found for room code: " + roomCode));
 
@@ -241,6 +241,7 @@ public class GameService {
 				.answer(selectedAnswer)
 				.isCorrect(isCorrect)
 				.pointsEarned(pointsEarned)
+				.timeTakenMs(timeTakenMs != null ? timeTakenMs : 0)
 				.build();
 
 		gameAnswerRepository.save(gameAnswer);

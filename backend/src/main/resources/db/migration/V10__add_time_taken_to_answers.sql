@@ -1,0 +1,1 @@
+ALTER TABLE game_answers ADD COLUMN time_taken_ms INTEGER NOT NULL DEFAULT 0;

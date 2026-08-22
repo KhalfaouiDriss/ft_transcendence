@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import './JoinPrivateRoomModal.css';
 
 interface JoinPrivateRoomModalProps {
   isOpen: boolean;
@@ -45,7 +44,7 @@ export const JoinPrivateRoomModal: React.FC<JoinPrivateRoomModalProps> = ({
       subtitle="Enter the room code provided by the game host"
       maxWidth="450px"
     >
-      <form onSubmit={handleSubmit} className="join-room-form">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[15px]">
         <Input
           label="Room Code"
           placeholder="e.g. QUIZ-8492"
@@ -58,7 +57,7 @@ export const JoinPrivateRoomModal: React.FC<JoinPrivateRoomModalProps> = ({
           required
         />
 
-        <div className="modal-actions">
+        <div className="flex justify-end gap-[12px] mt-[10px]">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>

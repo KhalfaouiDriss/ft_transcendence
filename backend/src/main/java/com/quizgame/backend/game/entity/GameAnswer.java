@@ -45,4 +45,8 @@ public class GameAnswer {
     @Column(name = "points_earned", nullable = false)
     @Builder.Default
     private Integer pointsEarned = 0;
+
+    @Column(name = "time_taken_ms", nullable = false)
+    @Builder.Default
+    private Integer timeTakenMs = 0;
 }

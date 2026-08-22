@@ -8,7 +8,7 @@ import { QuizRoom } from '@/types';
 import worldSvg from '@/assets/world.svg';
 import lockSvg from '@/assets/lock_.svg';
 import copySvg from '@/assets/copy_.svg';
-import './CreateGameModal.css';
+
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -92,7 +92,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
       subtitle="Configure your trivia room settings"
       maxWidth="620px"
     >
-      <form onSubmit={handleSubmit} className="create-room-form">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-[20px]">
         <Input
           label="Lobby Name"
           placeholder="e.g. Master Quiz Champions"
@@ -106,14 +106,18 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         />
 
         {/* CATEGORY SELECTOR */}
-        <div className="form-section">
-          <label className="section-label">Main Category (Select 1)</label>
-          <div className="pills-grid">
+        <div className="flex flex-col gap-[10px]">
+          <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">Main Category (Select 1)</label>
+          <div className="flex flex-wrap gap-[8px]">
             {Object.keys(CATEGORY_MAP).map((cat) => (
               <button
                 key={cat}
                 type="button"
-                className={`pill-btn ${selectedCategory === cat ? 'active' : ''}`}
+                className={`p-[8px_14px] rounded-[10px] border bg-white/5 text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer ${
+                  selectedCategory === cat 
+                    ? 'bg-yellow/15 text-yellow border-yellow' 
+                    : 'border-border text-muted hover:bg-white/10 hover:text-white'
+                }`}
                 onClick={() => handleCategorySelect(cat)}
               >
                 {cat}
@@ -123,16 +127,20 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         </div>
 
         {/* SUBCATEGORY SELECTOR */}
-        <div className="form-section">
-          <label className="section-label">
+        <div className="flex flex-col gap-[10px]">
+          <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">
             Subcategory (Select 1)
           </label>
-          <div className="pills-grid">
+          <div className="flex flex-wrap gap-[8px]">
             {CATEGORY_MAP[selectedCategory]?.map((sub) => (
               <button
                 key={sub}
                 type="button"
-                className={`pill-btn sub-pill ${selectedSubcategories.includes(sub) ? 'active' : ''}`}
+                className={`p-[8px_14px] rounded-[10px] border bg-white/5 text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer ${
+                  selectedSubcategories.includes(sub)
+                    ? 'bg-purple/15 text-purple border-purple'
+                    : 'border-border text-muted hover:bg-white/10 hover:text-white'
+                }`}
                 onClick={() => toggleSubcategory(sub)}
               >
                 {sub}
@@ -142,12 +150,14 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         </div>
 
         {/* ROOM ACCESSIBILITY */}
-        <div className="form-section">
-          <label className="section-label">Room Type</label>
-          <div className="room-type-toggle">
+        <div className="flex flex-col gap-[10px]">
+          <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">Room Type</label>
+          <div className="grid grid-cols-2 p-[4px] bg-black/30 rounded-[12px] gap-[4px]">
             <button
               type="button"
-              className={`toggle-option ${!isPrivate ? 'active' : ''}`}
+              className={`flex items-center justify-center p-[10px] rounded-[9px] text-[0.85rem] font-[700] transition-all duration-200 cursor-pointer ${
+                !isPrivate ? 'bg-yellow text-[#111]' : 'bg-transparent text-muted hover:text-white'
+              }`}
               onClick={() => setIsPrivate(false)}
             >
               <img src={worldSvg} alt="Public" style={{ width: '16px', marginRight: '6px' }} />
@@ -155,7 +165,9 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             </button>
             <button
               type="button"
-              className={`toggle-option ${isPrivate ? 'active' : ''}`}
+              className={`flex items-center justify-center p-[10px] rounded-[9px] text-[0.85rem] font-[700] transition-all duration-200 cursor-pointer ${
+                isPrivate ? 'bg-yellow text-[#111]' : 'bg-transparent text-muted hover:text-white'
+              }`}
               onClick={() => {
                 setIsPrivate(true);
                 generateCode();
@@ -167,9 +179,9 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
           </div>
 
           {isPrivate && (
-            <div className="private-code-box">
-              <span>Room Code: <strong>{roomCode}</strong></span>
-              <button type="button" className="code-gen-btn" onClick={copyToClipboard}>
+            <div className="flex items-center justify-between p-[12px_16px] rounded-[12px] border border-dashed border-yellow/40 bg-yellow/5 text-[0.88rem] text-muted">
+              <span>Room Code: <strong className="text-yellow text-[1.05rem] tracking-[0.1em]">{roomCode}</strong></span>
+              <button type="button" className="flex items-center gap-[4px] bg-transparent border-none text-yellow text-[0.8rem] font-[700] cursor-pointer hover:underline" onClick={copyToClipboard}>
                 <img src={copySvg} alt="Copy" style={{ width: '16px' }} />
                 <span>Copy Code</span>
               </button>
@@ -178,10 +190,10 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         </div>
 
         {/* SLIDERS GRID */}
-        <div className="sliders-grid">
-          <div className="slider-group">
-            <label>
-              Max Players: <strong>{maxPlayers}</strong> (Max 8)
+        <div className="grid grid-cols-2 gap-[20px] mt-[5px] max-[550px]:grid-cols-1">
+          <div>
+            <label className="block text-[0.82rem] text-[#d4d4d8] mb-[8px]">
+              Max Players: <strong className="text-yellow">{maxPlayers}</strong> (Max 8)
             </label>
             <input
               type="range"
@@ -189,12 +201,13 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               max={8}
               value={maxPlayers}
               onChange={(e) => setMaxPlayers(Number(e.target.value))}
+              className="w-full accent-yellow cursor-pointer"
             />
           </div>
 
-          <div className="slider-group">
-            <label>
-              Questions: <strong>{questionCount}</strong> (4 - 10)
+          <div>
+            <label className="block text-[0.82rem] text-[#d4d4d8] mb-[8px]">
+              Questions: <strong className="text-yellow">{questionCount}</strong> (4 - 10)
             </label>
             <input
               type="range"
@@ -202,11 +215,12 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               max={10}
               value={questionCount}
               onChange={(e) => setQuestionCount(Number(e.target.value))}
+              className="w-full accent-yellow cursor-pointer"
             />
           </div>
         </div>
 
-        <div className="modal-actions">
+        <div className="flex justify-end gap-[12px] mt-[15px]">
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>

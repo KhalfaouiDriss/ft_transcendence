@@ -34,7 +34,7 @@ export const HomePage: React.FC = () => {
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
   const [topScore, setTopScore] = useState<number>(0);
 
-  const { room: activeRoom, setRoom } = useRoom();
+  const { room: activeRoom, setRoom, setPlayers } = useRoom();
 
   useEffect(() => {
     if (activeRoom) {
@@ -66,7 +66,10 @@ export const HomePage: React.FC = () => {
 
     stompService.connect();
     const unsubscribe = stompService.subscribeToPublicRooms(() => {
-      fetchRooms();
+      // Delay fetching rooms to ensure the backend transaction has committed
+      setTimeout(() => {
+        fetchRooms();
+      }, 500);
     });
 
     return () => {
@@ -78,6 +81,16 @@ export const HomePage: React.FC = () => {
     try {
       const room = await RoomService.createRoom(roomData);
       setRoom(room);
+      if (room.players) {
+        setPlayers(room.players.map((p: any) => ({
+          id: p.userId || p.id,
+          nickname: p.nickname,
+          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
+          score: p.score || 0,
+          isReady: p.isReady ?? p.ready ?? false,
+          isHost: (p.userId || p.id) === room.hostId,
+        })));
+      }
       showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: true } });
     } catch (e: unknown) {
@@ -89,6 +102,16 @@ export const HomePage: React.FC = () => {
     try {
       const room = await RoomService.joinRoom(code);
       setRoom(room);
+      if (room.players) {
+        setPlayers(room.players.map((p: any) => ({
+          id: p.userId || p.id,
+          nickname: p.nickname,
+          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
+          score: p.score || 0,
+          isReady: p.isReady ?? p.ready ?? false,
+          isHost: (p.userId || p.id) === room.hostId,
+        })));
+      }
       showToast(`Joined private room! Entering lobby...`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {
@@ -100,6 +123,16 @@ export const HomePage: React.FC = () => {
     try {
       const room = await RoomService.joinRoom(roomToJoin.code!);
       setRoom(room);
+      if (room.players) {
+        setPlayers(room.players.map((p: any) => ({
+          id: p.userId || p.id,
+          nickname: p.nickname,
+          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
+          score: p.score || 0,
+          isReady: p.isReady ?? p.ready ?? false,
+          isHost: (p.userId || p.id) === room.hostId,
+        })));
+      }
       showToast(`Joining ${room.name}...`, 'info');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {

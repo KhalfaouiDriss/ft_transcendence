@@ -36,8 +36,8 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
       cardBgClass = 'bg-[#22c55e]/15 border-green shadow-[0_0_25px_rgba(34,197,94,0.25)]';
       badgeBgClass = 'bg-green text-[#111]';
     } else if (isSelected && !isCorrect) {
-      cardBgClass = 'bg-red-500/15 border-red-500';
-      badgeBgClass = 'bg-red-500 text-white';
+      cardBgClass = 'bg-red/15 border-red shadow-[0_0_25px_rgba(239,68,68,0.25)]';
+      badgeBgClass = 'bg-red text-[#111]';
     }
     // Remove hover effects when revealed/disabled
     cardHoverClass = '';

@@ -153,7 +153,12 @@ public class GameOrchestrator {
 		request.setAnswerId(answerId);
 
 		int activeIndex = session != null ? session.getCurrentQuestionIndex() : 0;
-		AnswerSubmissionResponse response = gameService.submitAnswer(roomCode, userId, request, activeIndex);
+		int timeTakenMs = 0;
+		if (session != null && session.getQuestionStartedAtEpochMs() > 0) {
+			timeTakenMs = (int) (System.currentTimeMillis() - session.getQuestionStartedAtEpochMs());
+		}
+
+		AnswerSubmissionResponse response = gameService.submitAnswer(roomCode, userId, request, activeIndex, timeTakenMs);
 
 		if (session != null) {
 			synchronized (session) {
@@ -286,7 +291,9 @@ public class GameOrchestrator {
 			QuestionDto questionDto = toQuestionDto(gq);
 
 			long elapsedMs = System.currentTimeMillis() - session.getQuestionStartedAtEpochMs();
-			int remaining = Math.max(0, session.getCurrentTimeLimitSecs() - (int)(elapsedMs / 1000));
+			int remaining = session.isQuestionActive() 
+					? Math.max(0, session.getCurrentTimeLimitSecs() - (int)(elapsedMs / 1000))
+					: 0;
 
 			return QuestionBroadcastDto.builder()
 					.questionIndex(idx)

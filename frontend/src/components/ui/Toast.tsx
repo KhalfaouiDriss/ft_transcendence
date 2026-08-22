@@ -1,6 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
-import './Toast.css';
-
+import React, { createContext, useContext, useState, useCallback } from 'react';
 export interface ToastMessage {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
@@ -16,37 +14,47 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
-  const showToast = (message: string, type: ToastMessage['type'] = 'info') => {
+  const showToast = useCallback((message: string, type: ToastMessage['type'] = 'info') => {
     const id = `toast-${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, type, message }]);
 
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
-  };
+  }, []);
 
-  const removeToast = (id: string) => {
+  const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const typeStyles = {
+    info: { border: 'border-yellow/40', iconText: 'text-yellow' },
+    success: { border: 'border-green/40', iconText: 'text-green' },
+    warning: { border: 'border-yellow-dark/40', iconText: 'text-yellow-dark' },
+    error: { border: 'border-red/40', iconText: 'text-red' }
   };
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="toast-container" aria-live="polite">
-        {toasts.map((toast) => (
-          <div key={toast.id} className={`toast-item toast-${toast.type}`}>
-            <span className="toast-icon">
-              {toast.type === 'success' && '✓'}
-              {toast.type === 'error' && '✕'}
-              {toast.type === 'warning' && '⚠'}
-              {toast.type === 'info' && 'ℹ'}
-            </span>
-            <span className="toast-msg">{toast.message}</span>
-            <button className="toast-close" onClick={() => removeToast(toast.id)}>
-              ✕
-            </button>
-          </div>
-        ))}
+      <div className="fixed bottom-[24px] right-[24px] flex flex-col gap-[10px] z-[2000] pointer-events-none" aria-live="polite">
+        {toasts.map((toast) => {
+          const style = typeStyles[toast.type];
+          return (
+            <div key={toast.id} className={`pointer-events-auto min-w-[280px] max-w-[420px] p-[14px_18px] rounded-[14px] border bg-[#141414]/95 backdrop-blur-[20px] text-white flex items-center gap-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.4)] animate-[toastSlideIn_0.3s_cubic-bezier(0.16,1,0.3,1)] ${style.border}`}>
+              <span className={`font-[900] text-[1rem] ${style.iconText}`}>
+                {toast.type === 'success' && '✓'}
+                {toast.type === 'error' && '✕'}
+                {toast.type === 'warning' && '⚠'}
+                {toast.type === 'info' && 'ℹ'}
+              </span>
+              <span className="flex-1 text-[0.88rem] leading-[1.4]">{toast.message}</span>
+              <button className="bg-transparent border-none text-muted cursor-pointer text-[0.8rem] p-[2px] hover:text-white transition-colors" onClick={() => removeToast(toast.id)}>
+                ✕
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

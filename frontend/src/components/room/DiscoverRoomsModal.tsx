@@ -5,8 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { RoomCard } from '@/components/room/RoomCard';
 import { QuizRoom } from '@/types';
-import './DiscoverRoomsModal.css';
-
+import searchSvg from '@/assets/search_.svg';
 interface DiscoverRoomsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -14,7 +13,6 @@ interface DiscoverRoomsModalProps {
   onJoinRoom: (room: QuizRoom) => void;
   onHostNewRoom: () => void;
 }
-import searchSvg from '@/assets/search_.svg';
 
 export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
   isOpen,
@@ -47,16 +45,16 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
       subtitle="Browse open trivia lobbies, filter by categories, or join live multiplayer games."
       maxWidth="960px"
     >
-      <div className="discover-rooms-container">
+      <div className="flex flex-col gap-[20px] max-h-[72vh] overflow-y-auto pr-[5px] custom-scrollbar">
         {/* ACTION / SEARCH BAR */}
-        <div className="discover-rooms-toolbar">
-          <div className="discover-search-wrap">
+        <div className="flex items-center justify-between gap-[15px] flex-wrap max-[650px]:flex-col max-[650px]:items-stretch">
+          <div className="flex-1 min-w-[260px]">
             <Input
               placeholder="Search rooms by title, category, or tags..."
               leftIcon={<img src={searchSvg} alt="Search" style={{ width: '18px', opacity: 0.6 }} />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="discover-search-input"
+              className="bg-white/5 border-white/12 text-white"
             />
           </div>
 
@@ -73,11 +71,15 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         </div>
 
         {/* CATEGORY FILTER CHIPS */}
-        <div className="category-chips">
+        <div className="flex items-center gap-[10px] overflow-x-auto pb-[5px] custom-scrollbar">
           {categories.map((cat) => (
             <button
               key={cat}
-              className={`chip ${selectedCategory === cat ? 'active' : ''}`}
+              className={`p-[6px_14px] rounded-[20px] border text-[0.82rem] font-[600] whitespace-nowrap cursor-pointer transition-all duration-200 ${
+                selectedCategory === cat 
+                  ? 'bg-yellow border-yellow text-[#111] shadow-[0_0_15px_rgba(250,204,21,0.3)]' 
+                  : 'bg-white/5 border-white/12 text-muted hover:bg-white/12 hover:text-white'
+              }`}
               onClick={() => setSelectedCategory(cat)}
             >
               {cat}
@@ -86,7 +88,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         </div>
 
         {/* ROOM COUNTER */}
-        <div className="discover-header-meta">
+        <div className="flex items-center">
           <Badge variant="eyebrow">
             {filteredRooms.length} {filteredRooms.length === 1 ? 'Room' : 'Rooms'} Live
           </Badge>
@@ -94,7 +96,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
 
         {/* ROOMS GRID */}
         {filteredRooms.length > 0 ? (
-          <div className="discover-rooms-grid">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-[18px]">
             {filteredRooms.map((room) => (
               <RoomCard
                 key={room.id}
@@ -107,7 +109,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
             ))}
           </div>
         ) : (
-          <div className="discover-empty-state">
+          <div className="text-center p-[40px_20px] bg-white/5 border border-dashed border-white/10 rounded-[16px] text-muted flex flex-col items-center gap-[15px]">
             <p>No public quiz rooms found matching "{searchQuery}".</p>
             <Button
               variant="outline"

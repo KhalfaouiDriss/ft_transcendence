@@ -47,7 +47,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const mappedPlayers = activeRoom.players.map((p: any) => ({
             id: p.userId || p.id,
             nickname: p.nickname,
-            avatarUrl: p.avatarUrl || '',
+            avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
             score: p.score || 0,
             isReady: p.isReady ?? p.ready ?? false,
             isHost: (p.userId || p.id) === activeRoom.hostId,
@@ -79,7 +79,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return [...prev, {
           id: pId,
           nickname,
-          avatarUrl: data.avatarUrl || '',
+          avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId}`,
           score: data.score || 0,
           isReady: Boolean(data.isReady ?? false),
           isHost: Boolean(data.isHost ?? false),
@@ -106,7 +106,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return {
             id: pId,
             nickname: p.nickname || p.userNickname,
-            avatarUrl: p.avatarUrl || '',
+            avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId}`,
             score: p.score || 0,
             isReady: Boolean(p.isReady ?? p.ready ?? false),
             isHost: Boolean(p.isHost ?? (pId && updatedData.hostId && String(pId).toLowerCase() === String(updatedData.hostId).toLowerCase())),

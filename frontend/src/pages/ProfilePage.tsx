@@ -104,7 +104,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const displayUser = {
     name: user?.firstName ? `${user.firstName} ${user.lastName}` : (user?.nickname || username || 'Player'),
     username: `@${user?.nickname || username || 'player'}`,
-    avatarUrl: user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    avatarUrl: user?.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.id || 'default'}`,
     globalRank: stats?.globalRank ?? user?.globalRank ?? 0,
     totalPoints: (stats?.totalScore ?? user?.score ?? 0).toLocaleString(),
     gamesPlayed: stats?.totalRooms ?? 0,
