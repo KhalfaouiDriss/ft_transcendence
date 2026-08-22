@@ -13,7 +13,6 @@ import { Player, Question } from '@/types';
 import { wsService } from '@/services/websocket.service';
 import { ApiClient, getApiErrorMessage } from '@/services/api';
 import { useToast } from '@/components/ui/Toast';
-import './GamePage.css';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -306,12 +305,12 @@ export const GamePage: React.FC = () => {
   // Loading state — shown until we receive real data from REST or WebSocket
   if (isLoading || !liveQuestion) {
     return (
-      <div className="game-wrapper">
+      <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
         <BackgroundDecoration />
-        <div className="game-app" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-          <div style={{ textAlign: 'center', color: 'white' }}>
-            <h2>⏳ Waiting for the game to start...</h2>
-            <p style={{ opacity: 0.7, marginTop: '8px' }}>Connecting to the game server</p>
+        <div className="flex-1 flex flex-col justify-center items-center p-[30px_50px_50px] max-[800px]:p-[20px_18px_50px]">
+          <div className="text-center text-white">
+            <h2 className="text-[1.5rem]">⏳ Waiting for the game to start...</h2>
+            <p className="opacity-70 mt-[8px]">Connecting to the game server</p>
           </div>
         </div>
       </div>
@@ -321,35 +320,46 @@ export const GamePage: React.FC = () => {
   const currentQuestion = liveQuestion;
 
   return (
-    <div className="game-wrapper">
+    <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
       <BackgroundDecoration />
 
-      <div className="game-app">
+      <div className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px]">
         {/* TOP BAR: ONLY QUESTION COUNTER */}
-        <div className="game-topbar">
-          <div className="question-counter-badge">
+        <div className="flex items-center justify-end mb-[28px]">
+          <div className="p-[10px_22px] rounded-[20px] bg-yellow/12 border border-yellow/35 text-yellow text-[0.95rem] font-[800] tracking-[0.02em] shadow-[0_0_25px_rgba(250,204,21,0.18)]">
             Question {currentQuestion.number} of {currentQuestion.totalQuestions}
           </div>
         </div>
 
         {/* MAIN GAME CONTENT GRID (SIDEBAR RANKING + QUESTION CARD) */}
-        <div className="game-main-content">
+        <div className="flex gap-[32px] items-stretch w-full max-[1024px]:flex-col-reverse">
           {/* SIDEBAR SCOREBOARD CONTAINER */}
-          <aside className="sidebar-scoreboard-container">
-            <div className="sidebar-scoreboard-header">
-              <span className="sidebar-title">Live Ranking ({sortedPlayers.length})</span>
+          <aside className="w-[290px] shrink-0 bg-white/5 border border-border rounded-[26px] p-[26px_20px] backdrop-blur-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex flex-col max-[1024px]:w-full max-[1024px]:max-h-[400px]">
+            <div className="pb-[14px] mb-[18px] border-b border-white/10">
+              <span className="text-[0.88rem] font-[800] uppercase tracking-[0.08em] text-yellow">Live Ranking ({sortedPlayers.length})</span>
             </div>
-            <div className="sidebar-player-list">
+            {/* Scrollable list */}
+            <div className="flex flex-col gap-[12px] max-h-[520px] overflow-y-auto pr-[4px] custom-scrollbar">
               {sortedPlayers.map((player, idx) => (
                 <div
                   key={player.id}
-                  className={`player-score-card ${player.id === user?.id ? 'current-player' : ''}`}
+                  className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border bg-white/5 transition-all duration-250 overflow-visible ${
+                    player.id === user?.id 
+                      ? 'border-yellow/55 bg-[linear-gradient(135deg,rgba(250,204,21,0.12),rgba(255,255,255,0.04))]' 
+                      : 'border-border'
+                  }`}
                 >
-                  <span className="rank-badge">#{idx + 1}</span>
+                  <span className="absolute -top-[8px] -left-[8px] w-[26px] h-[26px] rounded-full bg-yellow text-[#111] text-[0.76rem] font-[900] flex items-center justify-center z-[5] shadow-[0_0_12px_rgba(250,204,21,0.35)]">
+                    #{idx + 1}
+                  </span>
                   <Avatar src={player.avatarUrl} name={player.nickname} size="md" />
-                  <div className="player-score-info">
-                    <div className="player-name">{player.nickname}</div>
-                    <div className="player-points">{player.score.toLocaleString()} PTS</div>
+                  <div className="min-w-0">
+                    <div className="max-w-[150px] overflow-hidden whitespace-nowrap text-ellipsis text-[0.9rem] font-[800] text-white">
+                      {player.nickname}
+                    </div>
+                    <div className="mt-[3px] text-[0.82rem] text-yellow font-[700]">
+                      {player.score.toLocaleString()} PTS
+                    </div>
                   </div>
                 </div>
               ))}
@@ -357,11 +367,13 @@ export const GamePage: React.FC = () => {
           </aside>
 
           {/* MAIN QUESTION CONTAINER */}
-          <Card variant="default" hoverable={false} className="question-card">
-          <div className="question-header">
+          <Card variant="default" hoverable={false} className="flex-1 min-w-0 p-[45px_50px] rounded-[28px] flex flex-col justify-between min-h-[550px] max-[1024px]:p-[30px_25px] max-[1024px]:min-h-auto max-[800px]:p-[20px_15px]">
+          <div className="flex items-center justify-between mb-[20px]">
             <Badge variant="yellow">{currentQuestion.category}</Badge>
 
-            <div className={`timer-ring ${timerSeconds <= 3 ? 'timer-warning' : ''}`}>
+            <div className={`w-[52px] h-[52px] rounded-full border-[3px] flex items-center justify-center font-[900] text-[1.05rem] ${
+              timerSeconds <= 3 ? 'border-red-500 text-red-500 animate-[pulse_0.5s_infinite_alternate]' : 'border-yellow text-yellow'
+            }`}>
               <span>{timerSeconds}s</span>
             </div>
           </div>
@@ -370,13 +382,15 @@ export const GamePage: React.FC = () => {
             progress={timeLimitRef.current > 0 ? (timerSeconds / timeLimitRef.current) * 100 : 0}
             color={timerSeconds <= 3 ? 'red' : 'yellow'}
             height={4}
-            className="question-progress"
+            className="mb-[30px]"
           />
 
-          <h2 className="question-text">{currentQuestion.text}</h2>
+          <h2 className="text-[clamp(1.6rem,3.5vw,2.5rem)] leading-[1.35] tracking-[-0.04em] text-white mb-[35px]">
+            {currentQuestion.text}
+          </h2>
 
           {/* ANSWER OPTIONS GRID */}
-          <div className="options-grid">
+          <div className="grid grid-cols-2 gap-[16px] max-[800px]:grid-cols-1">
             {currentQuestion.options.map((option, idx) => (
               <QuestionOptionCard
                 key={option.id}
@@ -392,8 +406,7 @@ export const GamePage: React.FC = () => {
             ))}
           </div>
         </Card>
-      </div>
-      </div>
+      </div>      </div>
     </div>
   );
 };

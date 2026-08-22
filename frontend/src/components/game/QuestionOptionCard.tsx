@@ -1,7 +1,6 @@
 import React from 'react';
 import { Player, QuestionOption } from '@/types';
 import { Avatar } from '@/components/ui/Avatar';
-import './QuestionOptionCard.css';
 
 interface QuestionOptionCardProps {
   option: QuestionOption;
@@ -26,40 +25,68 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
   onSelect,
   disabled = false,
 }) => {
-  let stateClass = '';
+  // Determine dynamic classes based on state
+  let cardBgClass = 'bg-white/5 border-border';
+  let badgeBgClass = 'bg-white/10 text-muted';
+  let cardShadowClass = '';
+  let cardHoverClass = 'hover:bg-white/10 hover:border-yellow/40 hover:-translate-y-[3px]';
+  
   if (isRevealed) {
-    if (isCorrect) stateClass = 'correct';
-    else if (isSelected && !isCorrect) stateClass = 'incorrect';
+    if (isCorrect) {
+      cardBgClass = 'bg-[#22c55e]/15 border-green shadow-[0_0_25px_rgba(34,197,94,0.25)]';
+      badgeBgClass = 'bg-green text-[#111]';
+    } else if (isSelected && !isCorrect) {
+      cardBgClass = 'bg-red-500/15 border-red-500';
+      badgeBgClass = 'bg-red-500 text-white';
+    }
+    // Remove hover effects when revealed/disabled
+    cardHoverClass = '';
   } else if (isSelected) {
-    stateClass = 'selected';
+    cardBgClass = 'bg-yellow/12 border-yellow shadow-[0_0_25px_rgba(250,204,21,0.2)]';
+    badgeBgClass = 'bg-yellow text-[#111]';
+  }
+
+  // If globally disabled (but not revealed/selected), kill hover
+  if (disabled) {
+    cardHoverClass = '';
   }
 
   return (
     <button
-      className={`question-option-card ${stateClass}`}
+      className={`w-full p-[18px_22px] rounded-[16px] border backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all duration-250 relative outline-none cursor-pointer ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${disabled || isRevealed ? 'cursor-default' : ''}`}
       onClick={() => !disabled && !isRevealed && onSelect(option.id)}
       disabled={disabled || isRevealed}
     >
-      <div className="option-letter-badge">{OPTION_LETTERS[index] || index + 1}</div>
+      <div className={`w-[38px] h-[38px] rounded-[11px] font-[900] text-[1.1rem] flex items-center justify-center shrink-0 ${badgeBgClass}`}>
+        {OPTION_LETTERS[index] || index + 1}
+      </div>
 
-      <div className="option-content">
-        <span className="option-text">{option.text}</span>
+      <div className="flex-1 flex flex-col gap-[8px]">
+        <span className="text-[1.05rem] font-[600] leading-[1.4]">{option.text}</span>
 
         {/* REVEAL PHASE: SHOW VOTER AVATARS & REVEAL ICON */}
         {isRevealed && (
-          <div className="option-voters">
+          <div className="flex items-center gap-[8px] flex-wrap mt-[4px]">
             {voters.map((p) => (
-              <Avatar
-                key={p.id}
-                src={p.avatarUrl}
-                name={p.nickname}
-                size="sm"
-                className="voter-avatar"
-              />
+              <div key={p.id} className="shadow-[0_0_10px_rgba(0,0,0,0.5)] rounded-full">
+                <Avatar
+                  src={p.avatarUrl}
+                  name={p.nickname}
+                  size="sm"
+                />
+              </div>
             ))}
 
-            {isCorrect && <span className="reveal-badge correct-badge">✓ Correct</span>}
-            {isSelected && !isCorrect && <span className="reveal-badge wrong-badge">✕ Incorrect</span>}
+            {isCorrect && (
+              <span className="text-[0.75rem] font-[800] p-[3px_8px] rounded-[6px] ml-auto bg-[#22c55e]/20 text-green">
+                ✓ Correct
+              </span>
+            )}
+            {isSelected && !isCorrect && (
+              <span className="text-[0.75rem] font-[800] p-[3px_8px] rounded-[6px] ml-auto bg-red-500/20 text-red-500">
+                ✕ Incorrect
+              </span>
+            )}
           </div>
         )}
       </div>
