@@ -171,19 +171,19 @@ public class AuthService {
 
 	@Transactional
 	public void forgotPassword(String email) {
-		userRepository.findByEmail(email).ifPresent(user -> {
-			String code = generateCode();
-			int expirationMinutes = appProperties.getMail().getVerificationCodeExpirationMinutes();
+		User user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new ResourceNotFoundException("No account found with this email"));
+		String code = generateCode();
+		int expirationMinutes = appProperties.getMail().getVerificationCodeExpirationMinutes();
 
-			PasswordResetToken token = PasswordResetToken.builder()
-					.user(user)
-					.code(code)
-					.expiresAt(LocalDateTime.now().plusMinutes(expirationMinutes))
-					.build();
-			passwordResetTokenRepository.save(token);
-			emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), code);
-			log.info("Password reset code sent to {}: {}", user.getEmail(), code);
-		});
+		PasswordResetToken token = PasswordResetToken.builder()
+				.user(user)
+				.code(code)
+				.expiresAt(LocalDateTime.now().plusMinutes(expirationMinutes))
+				.build();
+		passwordResetTokenRepository.save(token);
+		emailService.sendPasswordResetEmail(user.getEmail(), user.getFirstName(), code);
+		log.info("Password reset code sent to {}: {}", user.getEmail(), code);
 	}
 
 	@Transactional

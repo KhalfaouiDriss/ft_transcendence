@@ -95,14 +95,18 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("2FA verification successful."));
 	}
 
-	@Operation(summary = "Request password reset", description = "Always returns 200 to prevent email enumeration.")
+	@Operation(summary = "Request password reset", description = "Sends a reset code when the email belongs to a registered account.")
+	@ApiResponses({
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset code sent"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No account found for the email", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+	})
 	@SecurityRequirements
 	@PostMapping("/forgot-password")
 	public ResponseEntity<ApiResponse<String>> forgotPassword(
 			@Valid @RequestBody ForgotPasswordRequest request) {
 		authService.forgotPassword(request.getEmail());
 		return ResponseEntity.ok(
-				ApiResponse.success("If an account with that email exists, a reset code has been sent."));
+				ApiResponse.success("A reset code has been sent."));
 	}
 
 	@Operation(summary = "Reset password with code")
