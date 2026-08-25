@@ -148,6 +148,8 @@ public class GameService {
 		QuestionDto questionDto = null;
 		boolean hasAnsweredCurrent = false;
 		UUID userSelectedAnswerId = null;
+		boolean currentQuestionRevealed = false;
+		UUID correctAnswerId = null;
 		Integer timeRemaining = null;
 
 		if (currentGq != null && game.getStatus() == GameStatus.IN_PROGRESS) {
@@ -157,6 +159,18 @@ public class GameService {
 				hasAnsweredCurrent = true;
 				if (existingAnswerOpt.get().getAnswer() != null)
 					userSelectedAnswerId = existingAnswerOpt.get().getAnswer().getId();
+			}
+			int participantCount = room.getParticipants() != null ? room.getParticipants().size() : 0;
+			int answeredCount = gameAnswerRepository.findByGameQuestionId(currentGq.getId()).size();
+			boolean allParticipantsAnswered = participantCount > 0 && answeredCount >= participantCount;
+			currentQuestionRevealed = allParticipantsAnswered ||
+					(gameOrchestrator != null && gameOrchestrator.isCurrentQuestionRevealed(roomCode));
+			if (currentQuestionRevealed) {
+				correctAnswerId = currentGq.getQuestion().getAnswers().stream()
+						.filter(answer -> Boolean.TRUE.equals(answer.getIsCorrect()))
+						.map(Answer::getId)
+						.findFirst()
+						.orElse(null);
 			}
 			timeRemaining = calculateTimeRemaining(game, currentGq, currentQuestionIndex);
 		}
@@ -173,6 +187,8 @@ public class GameService {
 				.timeRemainingSeconds(timeRemaining)
 				.hasUserAnsweredCurrentQuestion(hasAnsweredCurrent)
 				.userSelectedAnswerId(userSelectedAnswerId)
+				.currentQuestionRevealed(currentQuestionRevealed)
+				.correctAnswerId(correctAnswerId)
 				.playerScores(playerScores)
 				.startedAt(game.getStartedAt())
 				.endedAt(game.getEndedAt())

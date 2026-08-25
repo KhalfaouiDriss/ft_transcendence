@@ -24,6 +24,8 @@ public class GameStateDto {
     private Integer timeRemainingSeconds;
     private boolean hasUserAnsweredCurrentQuestion;
     private UUID userSelectedAnswerId;
+    private boolean currentQuestionRevealed;
+    private UUID correctAnswerId;
     private List<GamePlayerScoreDto> playerScores;
     private LocalDateTime startedAt;
     private LocalDateTime endedAt;

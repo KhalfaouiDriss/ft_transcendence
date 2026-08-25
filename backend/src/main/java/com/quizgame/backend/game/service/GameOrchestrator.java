@@ -274,6 +274,17 @@ public class GameOrchestrator {
 	}
 
 	/**
+	 * Indicates that the current question has stopped accepting answers and its
+	 * result can be restored by a client that reconnects after a refresh.
+	 */
+	public boolean isCurrentQuestionRevealed(String roomCode) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		return session != null
+				&& session.getQuestionStartedAtEpochMs() > 0
+				&& !session.isQuestionActive();
+	}
+
+	/**
 	 * Returns the current live game state for a room from the in-memory session.
 	 * Used by the REST /game endpoint so that clients can rejoin mid-game
 	 * (e.g. after page refresh) and see the correct question + timer.
