@@ -1,5 +1,3 @@
-import { User } from "lucide-react";
-
 export interface User {
   id: string;
   firstName: string;
@@ -104,9 +102,9 @@ export interface PersonalStats {
   avgSpeedSeconds: number;
   bestStreak: number;
   categoryPerformance: Record<string, number>;
-  previousRank: number;
+  previousRank: number | null;
   newRank: number;
-  rankGained?: number;
+  rankGained?: number | null;
   pointsGained: number;
   currentTotalScore?: number;
 }

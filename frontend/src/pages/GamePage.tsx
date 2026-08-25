@@ -44,6 +44,8 @@ interface GameStateResponse {
   timeRemainingSeconds: number | null;
   hasUserAnsweredCurrentQuestion: boolean;
   userSelectedAnswerId?: string | null;
+  currentQuestionRevealed?: boolean;
+  correctAnswerId?: string | null;
   playerScores: Array<{
     userId: string;
     nickname: string;
@@ -182,6 +184,14 @@ export const GamePage: React.FC = () => {
           if (gameState.userSelectedAnswerId) {
             setSelectedOptionId(gameState.userSelectedAnswerId);
           }
+          if (gameState.currentQuestionRevealed) {
+            setIsRevealed(true);
+            if (gameState.correctAnswerId) {
+              setLiveQuestion((previousQuestion) => previousQuestion
+                ? { ...previousQuestion, correctOptionId: gameState.correctAnswerId! }
+                : previousQuestion);
+            }
+          }
         }
       } catch (err: unknown) {
         showToast(getApiErrorMessage(err, 'Could not load the live game state.'), 'error');
@@ -198,6 +208,7 @@ export const GamePage: React.FC = () => {
   useEffect(() => {
     if (!gameId) return;
 
+    let resultsFallbackTimer: ReturnType<typeof setTimeout> | undefined;
     wsService.subscribeToRoom(gameId);
 
     const unsubscribeQuestion = wsService.on('game:question', (data: any) => {
@@ -251,21 +262,27 @@ export const GamePage: React.FC = () => {
         showToast('Game finished! Loading match summary...', 'success');
         setGlobalRoom(null);
         setGlobalPlayers([]);
-        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true }), 3000);
+        // Use a delayed fallback if the committed GAME_FINISHED event is missed.
+        if (resultsFallbackTimer) clearTimeout(resultsFallbackTimer);
+        resultsFallbackTimer = setTimeout(() => {
+          navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true });
+        }, 4500);
       }
     });
 
-    // Fallback: listen for GAME_FINISHED state event in case scores isFinal is missed
+    // The backend publishes this only after scores and rank snapshots are committed.
     const unsubscribeState = wsService.on('room:state', (event: any) => {
       if (event.type === 'GAME_FINISHED') {
+        if (resultsFallbackTimer) clearTimeout(resultsFallbackTimer);
         showToast('Game finished! Loading match summary...', 'success');
         setGlobalRoom(null);
         setGlobalPlayers([]);
-        setTimeout(() => navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true }), 3000);
+        navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true });
       }
     });
 
     return () => {
+      if (resultsFallbackTimer) clearTimeout(resultsFallbackTimer);
       unsubscribeQuestion();
       unsubscribeScores();
       unsubscribeState();

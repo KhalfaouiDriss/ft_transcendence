@@ -11,7 +11,7 @@ import { RoomCard } from '@/components/room/RoomCard';
 import { CreateGameModal } from '@/components/room/CreateGameModal';
 import { JoinPrivateRoomModal } from '@/components/room/JoinPrivateRoomModal';
 import { DiscoverRoomsModal } from '@/components/room/DiscoverRoomsModal';
-import { QuizRoom } from '@/types';
+import { PlayerStats, QuizRoom } from '@/types';
 import { useToast } from '@/components/ui/Toast';
 import createGameBgImg from '@/assets/create_game_bg.png';
 import joinRoomBgImg from '@/assets/join_room_bg.png';
@@ -20,6 +20,7 @@ import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
 import { RoomService } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
+import { UserService } from '@/services/user.service';
 import { getApiErrorMessage } from '@/services/api';
 import { useRoom } from '@/app/providers/RoomProvider';
 
@@ -33,6 +34,7 @@ export const HomePage: React.FC = () => {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isDiscoverModalOpen, setIsDiscoverModalOpen] = useState(false);
   const [topScore, setTopScore] = useState<number>(0);
+  const [playerStats, setPlayerStats] = useState<PlayerStats | null>(null);
 
   const { room: activeRoom, setRoom, setPlayers } = useRoom();
 
@@ -53,6 +55,33 @@ export const HomePage: React.FC = () => {
         setTopScore(0);
       });
   }, []);
+
+  useEffect(() => {
+    const userId = user?.id;
+    if (!userId) return;
+
+    let ignore = false;
+    const fetchPlayerStats = () => {
+      UserService.getUserStats(userId)
+        .then((stats) => {
+          if (!ignore) setPlayerStats(stats);
+        })
+        .catch(() => {
+          if (!ignore) setPlayerStats(null);
+        });
+    };
+
+    fetchPlayerStats();
+    window.addEventListener('focus', fetchPlayerStats);
+
+    return () => {
+      ignore = true;
+      window.removeEventListener('focus', fetchPlayerStats);
+    };
+  }, [user?.id]);
+
+  const displayedRank = playerStats?.globalRank ?? user?.globalRank ?? 0;
+  const displayedScore = playerStats?.totalScore ?? user?.score ?? 0;
 
   React.useEffect(() => {
     const fetchRooms = () => {
@@ -173,11 +202,15 @@ export const HomePage: React.FC = () => {
           <Card variant="rank" className="min-w-[280px] max-[950px]:w-full">
             <div className="flex justify-between items-center mb-[12px]">
               <span className="text-muted text-[0.8rem] font-bold">GLOBAL RANK</span>
-              <span className="text-[2.3rem] font-black text-yellow">#{user?.globalRank || -999}</span>
+              <span className="text-[2.3rem] font-black text-yellow">
+                {displayedRank > 0 ? `#${displayedRank}` : '-'}
+              </span>
             </div>
-            <div className="text-muted text-[0.82rem] mb-[12px]">Score: {user?.score?.toLocaleString() || 'ERR'} PTS</div>
+            <div className="text-muted text-[0.82rem] mb-[12px]">
+              Score: {displayedScore.toLocaleString()} PTS
+            </div>
             <ProgressBar 
-              progress={topScore > 0 ? Math.min(100, ((user?.score || 0) / topScore) * 100) : 0} 
+              progress={topScore > 0 ? Math.min(100, (displayedScore / topScore) * 100) : 0}
               color="yellow" 
               height={6} 
             />
