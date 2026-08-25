@@ -1,7 +1,9 @@
 package com.quizgame.backend.user.service;
 
 import com.quizgame.backend.auth.security.SessionInvalidationService;
-import com.quizgame.backend.auth.service.EmailService;
+import com.quizgame.backend.auth.service.AuthMailEvent;
+import com.quizgame.backend.auth.service.AuthService;
+import com.quizgame.backend.auth.service.IdentityNormalizer;
 import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
 import com.quizgame.backend.user.dto.ChangePasswordRequest;
@@ -13,6 +15,7 @@ import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,18 +29,21 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PasswordEncoder passwordEncoder;
-	private final EmailService emailService;
+	private final AuthService authService;
+	private final ApplicationEventPublisher eventPublisher;
 	private final SessionInvalidationService sessionInvalidationService;
 
 	public UserService(UserRepository userRepository,
 			PlayerStatsRepository playerStatsRepository,
 			PasswordEncoder passwordEncoder,
-			EmailService emailService,
+			AuthService authService,
+			ApplicationEventPublisher eventPublisher,
 			SessionInvalidationService sessionInvalidationService) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
 		this.passwordEncoder = passwordEncoder;
-		this.emailService = emailService;
+		this.authService = authService;
+		this.eventPublisher = eventPublisher;
 		this.sessionInvalidationService = sessionInvalidationService;
 	}
 
@@ -50,20 +56,29 @@ public class UserService {
 	@Transactional
 	public UserProfileDto updateProfile(UUID userId, UpdateProfileRequest request) {
 		User user = findUser(userId);
+		boolean emailChanged = false;
 
-		if (request.getNickname() != null && !request.getNickname().equals(user.getNickname())) {
-			if (userRepository.existsByNickname(request.getNickname()))
+		String nickname = IdentityNormalizer.normalizeText(request.getNickname());
+		if (nickname != null && !nickname.equals(user.getNickname())) {
+			if (userRepository.findByNicknameIgnoreCase(nickname)
+					.filter(other -> !other.getId().equals(userId)).isPresent())
 				throw new DuplicateResourceException("Nickname is already taken");
-			user.setNickname(request.getNickname());
+			user.setNickname(nickname);
 		}
-		if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
-			if (userRepository.existsByEmail(request.getEmail()))
+		String email = IdentityNormalizer.normalizeEmail(request.getEmail());
+		if (email != null && !email.equals(user.getEmail())) {
+			if (userRepository.existsByEmail(email))
 				throw new DuplicateResourceException("Email is already in use");
-			user.setEmail(request.getEmail());
+			user.setEmail(email);
 			user.setEmailVerified(false);
+			emailChanged = true;
 		}
 
-		user = userRepository.save(user);
+		user = userRepository.saveAndFlush(user);
+		if (emailChanged) {
+			authService.issueVerificationForUser(userId);
+			sessionInvalidationService.invalidateUserSessions(userId);
+		}
 		log.info("Profile updated for user {}", user.getId());
 		return toDto(user);
 	}
@@ -83,7 +98,7 @@ public class UserService {
 		userRepository.saveAndFlush(user);
 		sessionInvalidationService.invalidateUserSessions(userId);
 		log.info("Password changed and active sessions invalidated for user {}", userId);
-		emailService.sendPasswordChangedAlertEmail(user.getEmail(), user.getFirstName());
+		eventPublisher.publishEvent(AuthMailEvent.passwordChanged(user.getEmail(), user.getFirstName()));
 	}
 
 	@Transactional

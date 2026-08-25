@@ -52,11 +52,10 @@ public class MatchHistoryService {
 							Collectors.summingInt(GameAnswer::getPointsEarned)));
 
 			Set<User> participantsSet = new LinkedHashSet<>();
-			if (answers != null)
-				answers.stream()
-						.map(GameAnswer::getUser)
-						.filter(Objects::nonNull)
-						.forEach(participantsSet::add);
+            answers.stream()
+                    .map(GameAnswer::getUser)
+                    .filter(Objects::nonNull)
+                    .forEach(participantsSet::add);
 			if (game.getRoom() != null && game.getRoom().getParticipants() != null)
 				game.getRoom().getParticipants().stream()
 						.map(RoomParticipant::getUser)
@@ -151,9 +150,8 @@ public class MatchHistoryService {
 		}
 
 		int accuracy = 0;
-		if (answers.size() > 0) {
+		if (!answers.isEmpty())
 			accuracy = (int) Math.round(((double) correctAnswers / answers.size()) * 100);
-		}
 
 		double avgSpeedSeconds = 0.0;
 		if (!answers.isEmpty()) {
@@ -165,7 +163,6 @@ public class MatchHistoryService {
 			avgSpeedSeconds = Math.round(avgSpeedSeconds * 10.0) / 10.0;
 		}
 
-		// Calculate real global ranks
 		int previousRank = 0;
 		int newRank = 0;
 		int rankGained = 0;

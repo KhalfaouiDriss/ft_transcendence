@@ -42,7 +42,7 @@ public class TwoFactorService {
 		String qrCodeUri = GoogleAuthenticatorQRGenerator.getOtpAuthTotpURL(
 				ISSUER, user.getEmail(), credentials);
 
-		log.info("2FA setup initiated for user {}", user.getEmail());
+		log.info("2FA setup initiated for user {}", user.getId());
 		return new TwoFactorSetupResponse(secret, qrCodeUri);
 	}
 
@@ -55,7 +55,7 @@ public class TwoFactorService {
 			throw new BadCredentialsException("Invalid 2FA code");
 		user.setIs2faEnabled(true);
 		userRepository.save(user);
-		log.info("2FA enabled for user {}", user.getEmail());
+		log.info("2FA enabled for user {}", user.getId());
 	}
 
 	@Transactional
@@ -68,7 +68,7 @@ public class TwoFactorService {
 		user.setIs2faEnabled(false);
 		user.setTwoFactorSecret(null);
 		userRepository.save(user);
-		log.info("2FA disabled for user {}", user.getEmail());
+		log.info("2FA disabled for user {}", user.getId());
 	}
 
 	public boolean validateCode(UUID userId, int code) {

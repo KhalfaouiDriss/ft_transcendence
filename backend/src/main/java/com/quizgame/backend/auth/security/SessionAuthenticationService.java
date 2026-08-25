@@ -1,5 +1,6 @@
 package com.quizgame.backend.auth.security;
 
+import com.quizgame.backend.common.config.AppProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -28,17 +29,20 @@ public class SessionAuthenticationService {
 	private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
 	private final SessionRegistry sessionRegistry;
 	private final CsrfTokenRepository csrfTokenRepository;
+	private final int pendingTwoFactorMaxAttempts;
 	private final SecurityContextHolderStrategy securityContextHolderStrategy =
 			SecurityContextHolder.getContextHolderStrategy();
 
 	public SessionAuthenticationService(SecurityContextRepository securityContextRepository,
 			SessionAuthenticationStrategy sessionAuthenticationStrategy,
 			SessionRegistry sessionRegistry,
-			CsrfTokenRepository csrfTokenRepository) {
+			CsrfTokenRepository csrfTokenRepository,
+			AppProperties appProperties) {
 		this.securityContextRepository = securityContextRepository;
 		this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
 		this.sessionRegistry = sessionRegistry;
 		this.csrfTokenRepository = csrfTokenRepository;
+		this.pendingTwoFactorMaxAttempts = appProperties.getAuth().getPendingTwoFactorMaxAttempts();
 	}
 
 	public void authenticate(UUID userId, HttpServletRequest request, HttpServletResponse response) {
@@ -69,7 +73,7 @@ public class SessionAuthenticationService {
 
 		HttpSession session = request.getSession(true);
 		session.setAttribute(PENDING_2FA,
-				new PendingTwoFactor(userId, Instant.now().plusSeconds(PENDING_2FA_TTL_SECONDS)));
+				new PendingTwoFactor(userId, Instant.now().plusSeconds(PENDING_2FA_TTL_SECONDS), 0));
 		rotateCsrfToken(request, response);
 	}
 
@@ -86,6 +90,22 @@ public class SessionAuthenticationService {
 					"Invalid or expired 2FA session");
 		}
 		return pending.userId();
+	}
+
+	public void recordPendingTwoFactorFailure(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session == null)
+			return;
+		Object value = session.getAttribute(PENDING_2FA);
+		if (!(value instanceof PendingTwoFactor pending))
+			return;
+		int attempts = pending.failedAttempts() + 1;
+		if (attempts >= pendingTwoFactorMaxAttempts) {
+			session.removeAttribute(PENDING_2FA);
+			return;
+		}
+		session.setAttribute(PENDING_2FA,
+				new PendingTwoFactor(pending.userId(), pending.expiresAt(), attempts));
 	}
 
 	private void clearPendingTwoFactor(HttpServletRequest request) {
@@ -119,5 +139,9 @@ public class SessionAuthenticationService {
 		csrfTokenRepository.saveToken(token, request, response);
 	}
 
-	record PendingTwoFactor(UUID userId, Instant expiresAt) implements java.io.Serializable { }
+	record PendingTwoFactor(UUID userId, Instant expiresAt, int failedAttempts) implements java.io.Serializable {
+		PendingTwoFactor(UUID userId, Instant expiresAt) {
+			this(userId, expiresAt, 0);
+		}
+	}
 }

@@ -17,6 +17,8 @@ import com.quizgame.backend.websocket.dto.GameEventType;
 import com.quizgame.backend.websocket.dto.QuestionBroadcastDto;
 import com.quizgame.backend.websocket.dto.ScoreboardBroadcastDto;
 import com.quizgame.backend.websocket.publisher.GameEventPublisher;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Service;
@@ -321,15 +323,27 @@ public class GameOrchestrator {
 	}
 
 	private static class ActiveGameSession {
-		private final String roomCode;
-		private final UUID gameId;
-		private final int totalQuestions;
-		private int currentQuestionIndex = 0;
-		private boolean questionActive = false;
-		private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
+		@Getter
+        private final String roomCode;
+		@Getter
+        private final UUID gameId;
+		@Getter
+        private final int totalQuestions;
+		@Getter
+        @Setter
+        private int currentQuestionIndex = 0;
+		@Getter
+        @Setter
+        private boolean questionActive = false;
+		@Getter
+        private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
 		private ScheduledFuture<?> scheduledTimer;
-		private long questionStartedAtEpochMs = 0;
-		private int currentTimeLimitSecs = 30;
+		@Getter
+        @Setter
+        private long questionStartedAtEpochMs = 0;
+		@Getter
+        @Setter
+        private int currentTimeLimitSecs = 30;
 
 		public ActiveGameSession(String roomCode, UUID gameId, int totalQuestions) {
 			this.roomCode = roomCode;
@@ -337,39 +351,7 @@ public class GameOrchestrator {
 			this.totalQuestions = totalQuestions;
 		}
 
-		public String getRoomCode() {
-			return roomCode;
-		}
-
-		public UUID getGameId() {
-			return gameId;
-		}
-
-		public int getTotalQuestions() {
-			return totalQuestions;
-		}
-
-		public int getCurrentQuestionIndex() {
-			return currentQuestionIndex;
-		}
-
-		public void setCurrentQuestionIndex(int currentQuestionIndex) {
-			this.currentQuestionIndex = currentQuestionIndex;
-		}
-
-		public boolean isQuestionActive() {
-			return questionActive;
-		}
-
-		public void setQuestionActive(boolean questionActive) {
-			this.questionActive = questionActive;
-		}
-
-		public Set<UUID> getSubmittedUserIds() {
-			return submittedUserIds;
-		}
-
-		public void setScheduledTimer(ScheduledFuture<?> scheduledTimer) {
+        public void setScheduledTimer(ScheduledFuture<?> scheduledTimer) {
 			cancelTimer();
 			this.scheduledTimer = scheduledTimer;
 		}
@@ -379,21 +361,5 @@ public class GameOrchestrator {
 				scheduledTimer.cancel(false);
 			}
 		}
-
-		public long getQuestionStartedAtEpochMs() {
-			return questionStartedAtEpochMs;
-		}
-
-		public void setQuestionStartedAtEpochMs(long questionStartedAtEpochMs) {
-			this.questionStartedAtEpochMs = questionStartedAtEpochMs;
-		}
-
-		public int getCurrentTimeLimitSecs() {
-			return currentTimeLimitSecs;
-		}
-
-		public void setCurrentTimeLimitSecs(int currentTimeLimitSecs) {
-			this.currentTimeLimitSecs = currentTimeLimitSecs;
-		}
-	}
+    }
 }

@@ -2,9 +2,11 @@ package com.quizgame.backend.auth.controller;
 
 import com.quizgame.backend.auth.dto.*;
 import com.quizgame.backend.auth.security.SessionAuthenticationService;
+import com.quizgame.backend.auth.security.AuthRateLimiter;
+import com.quizgame.backend.auth.security.SessionPrincipal;
 import com.quizgame.backend.auth.service.AuthService;
+import com.quizgame.backend.auth.service.IdentityNormalizer;
 import com.quizgame.backend.common.dto.ApiResponse;
-import com.quizgame.backend.user.entity.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,6 +18,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,10 +30,27 @@ public class AuthController {
 
 	private final AuthService authService;
 	private final SessionAuthenticationService sessionAuthenticationService;
+	private final AuthRateLimiter authRateLimiter;
+	private final CsrfTokenRepository csrfTokenRepository;
 
-	public AuthController(AuthService authService, SessionAuthenticationService sessionAuthenticationService) {
+	public AuthController(AuthService authService, SessionAuthenticationService sessionAuthenticationService,
+			AuthRateLimiter authRateLimiter, CsrfTokenRepository csrfTokenRepository) {
 		this.authService = authService;
 		this.sessionAuthenticationService = sessionAuthenticationService;
+		this.authRateLimiter = authRateLimiter;
+		this.csrfTokenRepository = csrfTokenRepository;
+	}
+
+	@Operation(summary = "Get session status",
+			description = "Returns whether the current HTTP session is authenticated and initializes CSRF protection.")
+	@SecurityRequirements
+	@GetMapping("/session")
+	public ResponseEntity<ApiResponse<AuthSessionResponse>> session(
+			@AuthenticationPrincipal SessionPrincipal principal,
+			HttpServletRequest request,
+			HttpServletResponse response) {
+		csrfTokenRepository.loadDeferredToken(request, response).get();
+		return ResponseEntity.ok(ApiResponse.success(new AuthSessionResponse(principal != null)));
 	}
 
 	@Operation(summary = "Register a new user", description = "Creates a new account and sends a 6-digit verification code.")
@@ -39,7 +61,10 @@ public class AuthController {
 	})
 	@SecurityRequirements
 	@PostMapping("/register")
-	public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request) {
+	public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request,
+			HttpServletRequest httpRequest) {
+		authRateLimiter.checkCodeIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		authService.register(request);
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(ApiResponse.success("Registration successful. Please check your email for a verification code."));
@@ -52,16 +77,22 @@ public class AuthController {
 			@Valid @RequestBody VerifyEmailRequest request,
 			HttpServletRequest httpRequest,
 			HttpServletResponse response) {
-		User user = authService.verifyEmail(request.getEmail(), request.getCode());
-		sessionAuthenticationService.authenticate(user.getId(), httpRequest, response);
+		authRateLimiter.checkCodeVerification(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
+		java.util.UUID userId = authService.verifyEmail(request.getEmail(), request.getCode());
+		sessionAuthenticationService.authenticate(userId, httpRequest, response);
 		return ResponseEntity.ok(ApiResponse.success("Email verified successfully."));
 	}
 
-	@Operation(summary = "Resend verification code")
+	@Operation(summary = "Resend verification code",
+			description = "Returns the same response whether or not a code can be sent.")
 	@SecurityRequirements
 	@PostMapping("/resend-verification")
 	public ResponseEntity<ApiResponse<String>> resendVerification(
-			@Valid @RequestBody ResendVerificationRequest request) {
+			@Valid @RequestBody ResendVerificationRequest request,
+			HttpServletRequest httpRequest) {
+		authRateLimiter.checkCodeIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		authService.resendVerification(request.getEmail());
 		return ResponseEntity.ok(ApiResponse.success("Verification code sent. Please check your email."));
 	}
@@ -73,12 +104,14 @@ public class AuthController {
 			@Valid @RequestBody LoginRequest request,
 			HttpServletRequest httpRequest,
 			HttpServletResponse response) {
+		authRateLimiter.checkLogin(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		AuthService.LoginResult result = authService.login(request);
 		if (result.requiresTwoFactor()) {
-			sessionAuthenticationService.beginTwoFactor(result.user().getId(), httpRequest, response);
+			sessionAuthenticationService.beginTwoFactor(result.userId(), httpRequest, response);
 			return ResponseEntity.ok(ApiResponse.success(LoginResponse.requires2fa()));
 		}
-		sessionAuthenticationService.authenticate(result.user().getId(), httpRequest, response);
+		sessionAuthenticationService.authenticate(result.userId(), httpRequest, response);
 		return ResponseEntity.ok(ApiResponse.success(LoginResponse.success()));
 	}
 
@@ -90,20 +123,30 @@ public class AuthController {
 			HttpServletRequest httpRequest,
 			HttpServletResponse response) {
 		java.util.UUID userId = sessionAuthenticationService.requirePendingTwoFactorUser(httpRequest);
-		User user = authService.verify2faLogin(userId, request);
-		sessionAuthenticationService.authenticate(user.getId(), httpRequest, response);
+		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
+		try {
+			authService.verify2faLogin(userId, request);
+		} catch (BadCredentialsException ex) {
+			sessionAuthenticationService.recordPendingTwoFactorFailure(httpRequest);
+			throw ex;
+		}
+		sessionAuthenticationService.authenticate(userId, httpRequest, response);
 		return ResponseEntity.ok(ApiResponse.success("2FA verification successful."));
 	}
 
-	@Operation(summary = "Request password reset", description = "Sends a reset code when the email belongs to a registered account.")
+	@Operation(summary = "Request password reset",
+			description = "Returns a generic response and sends a reset code only for an eligible local account.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset code sent"),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No account found for the email", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Generic request accepted response"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Request rate limited", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
 	@PostMapping("/forgot-password")
 	public ResponseEntity<ApiResponse<String>> forgotPassword(
-			@Valid @RequestBody ForgotPasswordRequest request) {
+			@Valid @RequestBody ForgotPasswordRequest request,
+			HttpServletRequest httpRequest) {
+		authRateLimiter.checkCodeIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		authService.forgotPassword(request.getEmail());
 		return ResponseEntity.ok(
 				ApiResponse.success("A reset code has been sent."));
@@ -113,7 +156,10 @@ public class AuthController {
 	@SecurityRequirements
 	@PostMapping("/reset-password")
 	public ResponseEntity<ApiResponse<String>> resetPassword(
-			@Valid @RequestBody ResetPasswordRequest request) {
+			@Valid @RequestBody ResetPasswordRequest request,
+			HttpServletRequest httpRequest) {
+		authRateLimiter.checkCodeVerification(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		authService.resetPassword(request.getEmail(), request.getCode(), request.getNewPassword());
 		return ResponseEntity.ok(ApiResponse.success(
 				"Password has been reset successfully. You can now log in with your new password."));

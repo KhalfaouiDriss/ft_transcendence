@@ -17,8 +17,6 @@ public interface GameRepository extends JpaRepository<Game, UUID> {
     @Query("SELECT g FROM Game g JOIN FETCH g.room r WHERE r.code = :code")
     Optional<Game> findByRoomCode(@Param("code") String code);
 
-    Optional<Game> findByRoomId(UUID roomId);
-
     @Query("SELECT DISTINCT g FROM Game g " +
            "LEFT JOIN g.gameQuestions gq " +
            "LEFT JOIN gq.answers ga " +

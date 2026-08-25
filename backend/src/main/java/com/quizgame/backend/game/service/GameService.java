@@ -87,7 +87,7 @@ public class GameService {
 	}
 
 	@Transactional
-	public Game createGameForRoom(Room room) {
+	public void createGameForRoom(Room room) {
 		int questionsCount = room.getQuestionCount() != null && room.getQuestionCount() > 0
 				? room.getQuestionCount()
 				: (appProperties.getGame().getQuestionsPerGame() > 0 ? appProperties.getGame().getQuestionsPerGame() : 4);
@@ -124,7 +124,6 @@ public class GameService {
 		game = gameRepository.save(game);
 		log.info("Created game {} for room {} with {} questions", game.getId(), room.getCode(),
 				selectedQuestions.size());
-		return game;
 	}
 
 	@Transactional

@@ -49,6 +49,19 @@ public class GlobalExceptionHandler {
 				.body(ApiResponse.error("BAD_CREDENTIALS", "Invalid email or password"));
 	}
 
+	@ExceptionHandler(InvalidOneTimeCodeException.class)
+	public ResponseEntity<ApiResponse<Void>> handleInvalidOneTimeCode(InvalidOneTimeCodeException ex) {
+		return ResponseEntity.badRequest()
+				.body(ApiResponse.error("INVALID_OR_EXPIRED_CODE", ex.getMessage()));
+	}
+
+	@ExceptionHandler(RateLimitExceededException.class)
+	public ResponseEntity<ApiResponse<Void>> handleRateLimit(RateLimitExceededException ex) {
+		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+				.header("Retry-After", Long.toString(ex.getRetryAfterSeconds()))
+				.body(ApiResponse.error("RATE_LIMITED", ex.getMessage()));
+	}
+
 	@ExceptionHandler(EmailNotVerifiedException.class)
 	public ResponseEntity<ApiResponse<Void>> handleEmailNotVerified(EmailNotVerifiedException ex) {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN)

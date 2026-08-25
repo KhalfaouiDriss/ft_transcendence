@@ -3,7 +3,6 @@ package com.quizgame.backend.leaderboard.repository;
 import com.quizgame.backend.leaderboard.entity.PlayerStats;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,9 +13,6 @@ import java.util.UUID;
 
 @Repository
 public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> {
-
-    @EntityGraph(attributePaths = {"user"})
-    Page<PlayerStats> findAllByOrderByTotalScoreDesc(Pageable pageable);
 
     /**
      * Counts how many users rank strictly above the given (score, rooms, createdAt) tuple.
@@ -64,4 +60,3 @@ public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> 
                         "WHERE (:search IS NULL OR :search = '' OR LOWER(u.nickname) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<com.quizgame.backend.user.entity.User> findGlobalLeaderboardUsersByAccuracy(@Param("search") String search, Pageable pageable);
 }
-

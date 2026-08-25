@@ -8,6 +8,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.web.util.HtmlUtils;
 
 @Service
 @Slf4j
@@ -17,6 +20,7 @@ public class EmailService {
 	private final JavaMailSender mailSender;
 	private final String fromAddress;
 	private final String mailUsername;
+	private final int codeExpirationMinutes;
 
 	public EmailService(JavaMailSender mailSender,
 			AppProperties appProperties,
@@ -24,12 +28,22 @@ public class EmailService {
 		this.mailSender = mailSender;
 		this.fromAddress = appProperties.getMail().getFromAddress();
 		this.mailUsername = mailUsername;
+		this.codeExpirationMinutes = appProperties.getMail().getVerificationCodeExpirationMinutes();
 	}
 
 	@Async
+	@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+	public void handle(AuthMailEvent event) {
+		switch (event.type()) {
+			case VERIFICATION -> sendVerificationEmail(event.email(), event.firstName(), event.code());
+			case PASSWORD_RESET -> sendPasswordResetEmail(event.email(), event.firstName(), event.code());
+			case PASSWORD_CHANGED -> sendPasswordChangedAlertEmail(event.email(), event.firstName());
+		}
+	}
+
 	public void sendVerificationEmail(String to, String firstName, String code) {
 		if (mailUsername == null || mailUsername.isBlank()) {
-			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			log.warn("SMTP username not configured; verification email was not sent");
 			return;
 		}
 
@@ -44,13 +58,14 @@ public class EmailService {
 			helper.setSubject(subject);
 			helper.setText(body, true);
 			mailSender.send(message);
-			log.info("Verification email sent to {}", to);
+			log.info("Verification email sent");
 		} catch (Exception e) {
-			log.error("Failed to send verification email to {}: {}", to, e.getMessage());
+			log.error("Failed to send verification email: {}", e.getMessage());
 		}
 	}
 
 	private String buildVerificationHtml(String firstName, String code) {
+		String safeName = HtmlUtils.htmlEscape(firstName == null || firstName.isBlank() ? "Player" : firstName);
 		return """
 				<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #f8f9fa; border-radius: 12px;">
 				    <h2 style="color: #1a1a2e; margin-bottom: 8px;">Welcome to Quiz Game! 🎮</h2>
@@ -61,18 +76,17 @@ public class EmailService {
 				            %s
 				        </span>
 				    </div>
-				    <p style="color: #888; font-size: 13px; text-align: center;">This code expires in <strong>15 minutes</strong>.</p>
+					<p style="color: #888; font-size: 13px; text-align: center;">This code expires in <strong>%d minutes</strong>.</p>
 				    <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 24px 0;" />
 				    <p style="color: #aaa; font-size: 12px; text-align: center;">If you didn't create an account, ignore this email.</p>
 				</div>
 				"""
-				.formatted(firstName, code);
+				.formatted(safeName, code, codeExpirationMinutes);
 	}
 
-	@Async
 	public void sendPasswordResetEmail(String to, String firstName, String code) {
 		if (mailUsername == null || mailUsername.isBlank()) {
-			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			log.warn("SMTP username not configured; password reset email was not sent");
 			return;
 		}
 
@@ -87,13 +101,14 @@ public class EmailService {
 			helper.setSubject(subject);
 			helper.setText(body, true);
 			mailSender.send(message);
-			log.info("Password reset email sent to {}", to);
+			log.info("Password reset email sent");
 		} catch (Exception e) {
-			log.error("Failed to send password reset email to {}: {}", to, e.getMessage());
+			log.error("Failed to send password reset email: {}", e.getMessage());
 		}
 	}
 
 	private String buildPasswordResetHtml(String firstName, String code) {
+		String safeName = HtmlUtils.htmlEscape(firstName == null || firstName.isBlank() ? "Player" : firstName);
 		return """
 				<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #f8f9fa; border-radius: 12px;">
 				    <h2 style="color: #1a1a2e; margin-bottom: 8px;">Password Reset 🔒</h2>
@@ -104,18 +119,17 @@ public class EmailService {
 				            %s
 				        </span>
 				    </div>
-				    <p style="color: #888; font-size: 13px; text-align: center;">This code expires in <strong>15 minutes</strong>.</p>
+					<p style="color: #888; font-size: 13px; text-align: center;">This code expires in <strong>%d minutes</strong>.</p>
 				    <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 24px 0;" />
 				    <p style="color: #aaa; font-size: 12px; text-align: center;">If you didn't request a password reset, ignore this email. Your account is safe.</p>
 				</div>
 				"""
-				.formatted(firstName, code);
+				.formatted(safeName, code, codeExpirationMinutes);
 	}
 
-	@Async
 	public void sendPasswordChangedAlertEmail(String to, String firstName) {
 		if (mailUsername == null || mailUsername.isBlank()) {
-			log.warn("SMTP username not configured (MAIL_USERNAME is empty). Email sending skipped for {}.", to);
+			log.warn("SMTP username not configured; password change alert was not sent");
 			return;
 		}
 
@@ -130,14 +144,14 @@ public class EmailService {
 			helper.setSubject(subject);
 			helper.setText(body, true);
 			mailSender.send(message);
-			log.info("Password changed alert email sent to {}", to);
+			log.info("Password changed alert email sent");
 		} catch (Exception e) {
-			log.error("Failed to send password changed alert email to {}: {}", to, e.getMessage());
+			log.error("Failed to send password changed alert email: {}", e.getMessage());
 		}
 	}
 
 	private String buildPasswordChangedAlertHtml(String firstName) {
-		String name = (firstName != null && !firstName.isBlank()) ? firstName : "Player";
+		String name = HtmlUtils.htmlEscape((firstName != null && !firstName.isBlank()) ? firstName : "Player");
 		return """
 				<div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #f8f9fa; border-radius: 12px;">
 				    <h2 style="color: #1a1a2e; margin-bottom: 8px;">Password Changed 🔐</h2>

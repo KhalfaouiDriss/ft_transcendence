@@ -103,7 +103,7 @@ public class SecurityConfig {
 						.sessionRegistry(sessionRegistry))
 				.exceptionHandling(exceptions -> exceptions
 						.defaultAuthenticationEntryPointFor((request, response, authException) -> {
-							// The SPA's initial /users/me probe must also bootstrap its CSRF cookie.
+							// Ensure API clients can recover from an unauthorized response with a valid CSRF cookie.
 							csrfTokenRepository.loadDeferredToken(request, response).get();
 							response.setStatus(HttpStatus.UNAUTHORIZED.value());
 							response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -113,6 +113,7 @@ public class SecurityConfig {
 								&& !request.getRequestURI().startsWith("/api/v1/auth/oauth/")))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(
+								"/api/v1/auth/session",
 								"/api/v1/auth/register",
 								"/api/v1/auth/login",
 								"/api/v1/auth/login/verify",
@@ -121,11 +122,12 @@ public class SecurityConfig {
 								"/api/v1/auth/forgot-password",
 								"/api/v1/auth/reset-password",
 								"/api/v1/auth/oauth/**",
-								"/actuator/**",
+								"/actuator/health",
 								"/swagger-ui/**",
 								"/swagger-ui.html",
 								"/v3/api-docs/**")
 						.permitAll()
+						.requestMatchers("/actuator/**").denyAll()
 						.anyRequest().authenticated())
 				.oauth2Login(oauth2 -> oauth2
 						.authorizationEndpoint(auth -> auth
@@ -154,7 +156,7 @@ public class SecurityConfig {
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
+		return new BCryptPasswordEncoder(12);
 	}
 
 	@Bean

@@ -1,6 +1,7 @@
 package com.quizgame.backend.auth.oauth;
 
 import com.quizgame.backend.auth.security.SessionAuthenticationService;
+import com.quizgame.backend.auth.service.IdentityNormalizer;
 import com.quizgame.backend.common.config.AppProperties;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
@@ -11,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -45,7 +47,7 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		String oauthId = String.valueOf(attributes.get("id"));
 		String login = (String) attributes.get("login");
-		String email = (String) attributes.get("email");
+		String email = IdentityNormalizer.normalizeEmail((String) attributes.get("email"));
 		String firstName = (String) attributes.get("first_name");
 		String lastName = (String) attributes.get("last_name");
 		String avatarUrl = null;
@@ -60,8 +62,19 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		final String finalAvatarUrl = avatarUrl;
 
-		User user = userRepository.findByOauthProviderAndOauthId("FORTY_TWO", oauthId)
-				.orElseGet(() -> {
+		User existingOAuthUser = userRepository.findByOauthProviderAndOauthId("FORTY_TWO", oauthId).orElse(null);
+		if (existingOAuthUser == null && (email == null || email.isBlank())) {
+			response.sendRedirect(oauthErrorRedirect("missing_email"));
+			return;
+		}
+		if (existingOAuthUser == null && userRepository.existsByEmail(email)) {
+			response.sendRedirect(oauthErrorRedirect("email_conflict"));
+			return;
+		}
+
+		User user;
+		try {
+			user = java.util.Optional.ofNullable(existingOAuthUser).orElseGet(() -> {
 					String nickname = generateUniqueNickname(login);
 					User newUser = User.builder()
 							.firstName(firstName != null ? firstName : login)
@@ -73,9 +86,13 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 							.avatarUrl(finalAvatarUrl)
 							.emailVerified(true)
 							.build();
-					log.info("Created new OAuth user: {} ({})", nickname, email);
+					log.info("Created new OAuth user {}", nickname);
 					return userRepository.save(newUser);
 				});
+		} catch (DataIntegrityViolationException ex) {
+			response.sendRedirect(oauthErrorRedirect("identity_conflict"));
+			return;
+		}
 
 		if (user.getAvatarUrl() == null && finalAvatarUrl != null) {
 			user.setAvatarUrl(finalAvatarUrl);
@@ -91,7 +108,7 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 			} else {
 				redirectUrl = frontendUrl + (frontendUrl.contains("?") ? "&" : "?") + "requires2fa=true";
 			}
-			log.info("2FA required for OAuth login of user {}. Redirecting to {}", user.getEmail(), redirectUrl);
+			log.info("2FA required for OAuth login of user {}", user.getId());
 			response.sendRedirect(redirectUrl);
 			return;
 		}
@@ -101,17 +118,23 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 	}
 
 	private String generateUniqueNickname(String login) {
+		if (login == null || login.isBlank())
+			login = "player";
 		String base = login.length() > 25 ? login.substring(0, 25) : login;
-		if (!userRepository.existsByNickname(base)) {
+		if (!userRepository.existsByNicknameIgnoreCase(base))
 			return base;
-		}
 		for (int i = 1; i <= 999; i++) {
 			String candidate = base + i;
-			if (candidate.length() <= 30 && !userRepository.existsByNickname(candidate)) {
+			if (candidate.length() <= 30 && !userRepository.existsByNicknameIgnoreCase(candidate))
 				return candidate;
-			}
 		}
 		return base + UUID.randomUUID().toString().substring(0, 4);
+	}
+
+	private String oauthErrorRedirect(String error) {
+		String frontendUrl = appProperties.getOauth().getFrontendRedirectUrl();
+		String loginUrl = frontendUrl.contains("/home") ? frontendUrl.replace("/home", "/login") : frontendUrl;
+		return loginUrl + (loginUrl.contains("?") ? "&" : "?") + "oauth_error=" + error;
 	}
 
 }
