@@ -202,6 +202,30 @@ public class PlayerStatsService {
 				.build();
 	}
 
+	@Transactional(readOnly = true)
+	public int getCurrentGlobalRank(UUID userId) {
+		return calculateCurrentGlobalRank(userId, false);
+	}
+
+	@Transactional(readOnly = true)
+	public Integer getCurrentGlobalRankIfRanked(UUID userId) {
+		return calculateCurrentGlobalRank(userId, true);
+	}
+
+	private Integer calculateCurrentGlobalRank(UUID userId, boolean requireCompletedGame) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
+		PlayerStats stats = playerStatsRepository.findById(userId).orElse(null);
+		long totalScore = stats != null && stats.getTotalScore() != null ? stats.getTotalScore() : 0L;
+		int totalRooms = stats != null && stats.getTotalRooms() != null ? stats.getTotalRooms() : 0;
+
+		if (requireCompletedGame && totalRooms == 0)
+			return null;
+
+		return Math.toIntExact(
+				playerStatsRepository.countOrdinalRank(totalScore, totalRooms, user.getCreatedAt(), userId) + 1);
+	}
+
 	@Transactional
 	public void recordGameResults(Map<User, Integer> userScores, Category category) {
 		if (userScores == null || userScores.isEmpty())

@@ -2,6 +2,7 @@ package com.quizgame.backend.user.service;
 
 import com.quizgame.backend.game.entity.Game;
 import com.quizgame.backend.game.entity.GameAnswer;
+import com.quizgame.backend.game.entity.GameStatus;
 import com.quizgame.backend.game.repository.GameAnswerRepository;
 import com.quizgame.backend.game.repository.GameRepository;
 import com.quizgame.backend.room.entity.RoomParticipant;
@@ -129,6 +130,8 @@ public class MatchHistoryService {
 			actualGameId = game.getId();
 		}
 
+		Game currentGame = gameRepository.findById(actualGameId)
+				.orElseThrow(() -> new ResourceNotFoundException("Game not found: " + gameIdOrCode));
 		List<GameAnswer> answers = gameAnswerRepository.findByGameIdAndUserId(actualGameId, userId);
 		
 		int correctAnswers = 0;
@@ -163,30 +166,44 @@ public class MatchHistoryService {
 			avgSpeedSeconds = Math.round(avgSpeedSeconds * 10.0) / 10.0;
 		}
 
-		int previousRank = 0;
+		Integer previousRank = null;
 		int newRank = 0;
-		int rankGained = 0;
+		Integer rankGained = null;
 		long currentTotalScore = 0;
 
 		User user = userRepository.findById(userId).orElse(null);
 		if (user != null) {
+			RoomParticipant currentParticipant = currentGame.getRoom().getParticipants().stream()
+					.filter(participant -> participant.getUser() != null
+							&& participant.getUser().getId().equals(userId))
+					.findFirst()
+					.orElse(null);
 			var playerStats = playerStatsRepository.findById(userId).orElse(null);
-			if (playerStats != null) {
-				currentTotalScore = playerStats.getTotalScore();
-				long currentScore = playerStats.getTotalScore();
-				int currentRooms = playerStats.getTotalRooms();
+			List<GameAnswer> allUserAnswers = gameAnswerRepository.findByUserIdOrderByAnsweredAtAsc(userId);
+			long answerScoreTotal = allUserAnswers.stream()
+					.mapToLong(answer -> answer.getPointsEarned() != null ? answer.getPointsEarned() : 0L)
+					.sum();
+			long finishedGameCount = gameRepository.countGamesByUserIdAndStatus(userId, GameStatus.FINISHED);
+			int gamesIncludingCurrent = (int) finishedGameCount
+					+ (currentGame.getStatus() == GameStatus.FINISHED ? 0 : 1);
 
-				// Current (new) rank
-				newRank = (int) playerStatsRepository.countOrdinalRank(currentScore, currentRooms, user.getCreatedAt(), userId) + 1;
+			long currentScore = Math.max(
+					playerStats != null && playerStats.getTotalScore() != null ? playerStats.getTotalScore() : 0L,
+					answerScoreTotal);
+			int currentRooms = Math.max(
+					playerStats != null && playerStats.getTotalRooms() != null ? playerStats.getTotalRooms() : 0,
+					gamesIncludingCurrent);
+			currentTotalScore = currentScore;
 
-				// Previous rank: simulate what the rank was before this match's score was added
-				long prevScore = Math.max(0, currentScore - score);
-				int prevRooms = Math.max(0, currentRooms - 1);
-				previousRank = (int) playerStatsRepository.countOrdinalRank(prevScore, prevRooms, user.getCreatedAt(), userId) + 1;
-
-				// Positive = climbed, negative = dropped, zero = stayed
-				rankGained = previousRank - newRank;
+			if (currentParticipant != null && currentParticipant.getNewGlobalRank() != null) {
+				previousRank = currentParticipant.getPreviousGlobalRank();
+				newRank = currentParticipant.getNewGlobalRank();
+				rankGained = previousRank != null ? previousRank - newRank : null;
+			} else {
+				newRank = (int) playerStatsRepository.countOrdinalRank(
+						currentScore, currentRooms, user.getCreatedAt(), userId) + 1;
 			}
+
 		}
 
 		return MatchPersonalStatsDto.builder()

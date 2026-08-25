@@ -296,10 +296,16 @@ public class GameService {
 
 		List<RoomParticipant> participants = game.getRoom().getParticipants();
 		Map<User, Integer> scoresMap = new HashMap<>();
-		
+		Map<UUID, Integer> previousRanks = new HashMap<>();
+
 		if (participants != null) {
 			for (RoomParticipant p : participants) {
-				if (p.getUser() != null) scoresMap.put(p.getUser(), 0);
+				if (p.getUser() != null) {
+					scoresMap.put(p.getUser(), 0);
+					previousRanks.put(
+							p.getUser().getId(),
+							playerStatsService.getCurrentGlobalRankIfRanked(p.getUser().getId()));
+				}
 			}
 		}
 		List<GameAnswer> allAnswers = gameAnswerRepository.findByGameId(game.getId());
@@ -324,6 +330,17 @@ public class GameService {
 		}
 
 		playerStatsService.recordGameResults(scoresMap, categoryEntity);
+		if (participants != null) {
+			for (RoomParticipant participant : participants) {
+				if (participant.getUser() == null)
+					continue;
+				UUID participantUserId = participant.getUser().getId();
+				participant.setPreviousGlobalRank(previousRanks.get(participantUserId));
+				participant.setNewGlobalRank(
+						playerStatsService.getCurrentGlobalRank(participantUserId));
+			}
+			roomRepository.save(game.getRoom());
+		}
 		log.info("Game {} finished for room {}. Denormalized stats updated.", game.getId(), game.getRoom().getCode());
 	}
 

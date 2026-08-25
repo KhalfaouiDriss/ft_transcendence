@@ -19,9 +19,9 @@ public class MatchPersonalStatsDto {
     private double avgSpeedSeconds;
     private int bestStreak;
     private Map<String, Integer> categoryPerformance;
-    private int previousRank;
+    private Integer previousRank;
     private int newRank;
-    private int rankGained;
+    private Integer rankGained;
     private int pointsGained;
     private long currentTotalScore;
 }

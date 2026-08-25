@@ -1,6 +1,7 @@
 package com.quizgame.backend.game.repository;
 
 import com.quizgame.backend.game.entity.Game;
+import com.quizgame.backend.game.entity.GameStatus;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -25,4 +26,10 @@ public interface GameRepository extends JpaRepository<Game, UUID> {
            "WHERE (ga.user.id = :userId OR p.user.id = :userId) " +
            "ORDER BY g.startedAt DESC")
     List<Game> findRecentFinishedGamesByUserId(@Param("userId") UUID userId, Pageable pageable);
+
+    @Query("SELECT COUNT(DISTINCT g.id) FROM Game g " +
+           "JOIN g.room r " +
+           "JOIN r.participants p " +
+           "WHERE p.user.id = :userId AND g.status = :status")
+    long countGamesByUserIdAndStatus(@Param("userId") UUID userId, @Param("status") GameStatus status);
 }

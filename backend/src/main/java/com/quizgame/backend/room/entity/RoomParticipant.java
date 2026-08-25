@@ -39,4 +39,10 @@ public class RoomParticipant {
     @Column(name = "is_ready", nullable = false)
     @Builder.Default
     private Boolean isReady = false;
+
+    @Column(name = "previous_global_rank")
+    private Integer previousGlobalRank;
+
+    @Column(name = "new_global_rank")
+    private Integer newGlobalRank;
 }
