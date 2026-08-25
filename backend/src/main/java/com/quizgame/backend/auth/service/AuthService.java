@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +38,7 @@ public class AuthService {
 	private final UserRepository userRepository;
 	private final EmailVerificationTokenRepository verificationTokenRepository;
 	private final PasswordResetTokenRepository passwordResetTokenRepository;
-	private final PasswordEncoder passwordEncoder;
+	private final PasswordHashingService passwordHashingService;
 	private final AppProperties appProperties;
 	private final TwoFactorService twoFactorService;
 	private final SessionInvalidationService sessionInvalidationService;
@@ -50,7 +49,7 @@ public class AuthService {
 	public AuthService(UserRepository userRepository,
 			EmailVerificationTokenRepository verificationTokenRepository,
 			PasswordResetTokenRepository passwordResetTokenRepository,
-			PasswordEncoder passwordEncoder,
+			PasswordHashingService passwordHashingService,
 			AppProperties appProperties,
 			TwoFactorService twoFactorService,
 			SessionInvalidationService sessionInvalidationService,
@@ -60,7 +59,7 @@ public class AuthService {
 		this.userRepository = userRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
 		this.passwordResetTokenRepository = passwordResetTokenRepository;
-		this.passwordEncoder = passwordEncoder;
+		this.passwordHashingService = passwordHashingService;
 		this.appProperties = appProperties;
 		this.twoFactorService = twoFactorService;
 		this.sessionInvalidationService = sessionInvalidationService;
@@ -90,7 +89,7 @@ public class AuthService {
 					.lastName(IdentityNormalizer.normalizeText(request.getLastName()))
 					.nickname(nickname)
 					.email(email)
-					.passwordHash(passwordEncoder.encode(request.getPassword()))
+					.passwordHash(passwordHashingService.hash(request.getPassword()))
 					.emailVerified(false)
 					.build();
 			user = userRepository.saveAndFlush(user);
@@ -147,14 +146,14 @@ public class AuthService {
 		User user = userRepository.findByEmail(email)
 				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 		if (user.getPasswordHash() == null ||
-				!passwordEncoder.matches(request.getPassword(), user.getPasswordHash()))
+				!passwordHashingService.matches(request.getPassword(), user.getPasswordHash()))
 			throw new BadCredentialsException("Invalid email or password");
 		if (!Boolean.TRUE.equals(user.getEmailVerified()))
 			throw new EmailNotVerifiedException(
 					"Please verify your email before logging in. Check your inbox for a verification code.");
 
-		if (passwordEncoder.upgradeEncoding(user.getPasswordHash())) {
-			user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+		if (passwordHashingService.needsRehash(user.getPasswordHash())) {
+			user.setPasswordHash(passwordHashingService.hash(request.getPassword()));
 			userRepository.save(user);
 		}
 		return Boolean.TRUE.equals(user.getIs2faEnabled())
@@ -198,7 +197,7 @@ public class AuthService {
 				.orElseThrow(InvalidOneTimeCodeException::new);
 		validateResetToken(token, code);
 		token.setUsed(true);
-		user.setPasswordHash(passwordEncoder.encode(newPassword));
+		user.setPasswordHash(passwordHashingService.hash(newPassword));
 		passwordResetTokenRepository.save(token);
 		userRepository.saveAndFlush(user);
 		sessionInvalidationService.invalidateUserSessions(user.getId());

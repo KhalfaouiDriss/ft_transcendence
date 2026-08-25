@@ -4,6 +4,7 @@ import com.quizgame.backend.auth.security.SessionInvalidationService;
 import com.quizgame.backend.auth.service.AuthMailEvent;
 import com.quizgame.backend.auth.service.AuthService;
 import com.quizgame.backend.auth.service.IdentityNormalizer;
+import com.quizgame.backend.auth.service.PasswordHashingService;
 import com.quizgame.backend.common.exception.DuplicateResourceException;
 import com.quizgame.backend.common.exception.ResourceNotFoundException;
 import com.quizgame.backend.user.dto.ChangePasswordRequest;
@@ -14,7 +15,6 @@ import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
 import com.quizgame.backend.user.entity.User;
 import com.quizgame.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,20 +28,20 @@ public class UserService {
 
 	private final UserRepository userRepository;
 	private final PlayerStatsRepository playerStatsRepository;
-	private final PasswordEncoder passwordEncoder;
+	private final PasswordHashingService passwordHashingService;
 	private final AuthService authService;
 	private final ApplicationEventPublisher eventPublisher;
 	private final SessionInvalidationService sessionInvalidationService;
 
 	public UserService(UserRepository userRepository,
 			PlayerStatsRepository playerStatsRepository,
-			PasswordEncoder passwordEncoder,
+			PasswordHashingService passwordHashingService,
 			AuthService authService,
 			ApplicationEventPublisher eventPublisher,
 			SessionInvalidationService sessionInvalidationService) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
-		this.passwordEncoder = passwordEncoder;
+		this.passwordHashingService = passwordHashingService;
 		this.authService = authService;
 		this.eventPublisher = eventPublisher;
 		this.sessionInvalidationService = sessionInvalidationService;
@@ -89,12 +89,12 @@ public class UserService {
 
 		if (user.getPasswordHash() == null)
 			throw new IllegalArgumentException("OAuth accounts (42 Intra) do not have a local password to change.");
-		if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash()))
+		if (!passwordHashingService.matches(request.getCurrentPassword(), user.getPasswordHash()))
 			throw new IllegalArgumentException("Current password is incorrect.");
-		if (passwordEncoder.matches(request.getNewPassword(), user.getPasswordHash()) ||
+		if (passwordHashingService.matches(request.getNewPassword(), user.getPasswordHash()) ||
 				request.getCurrentPassword().equals(request.getNewPassword()))
 			throw new IllegalArgumentException("New password cannot be the same as current password.");
-		user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+		user.setPasswordHash(passwordHashingService.hash(request.getNewPassword()));
 		userRepository.saveAndFlush(user);
 		sessionInvalidationService.invalidateUserSessions(userId);
 		log.info("Password changed and active sessions invalidated for user {}", userId);
