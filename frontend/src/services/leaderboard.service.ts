@@ -50,7 +50,7 @@ export const LeaderboardAPI = {
       
       // Handle error or empty response
       if (!res || !res.success || !res.data || !res.data.content) {
-        return { data: [], totalPages: 1 };
+        return { data: [], totalPages: 1, totalElements: 0 };
       }
 
       // Map backend data to frontend component model
@@ -70,10 +70,11 @@ export const LeaderboardAPI = {
 
       return { 
         data: transformedPlayers, 
-        totalPages: res.data.totalPages === 0 ? 1 : res.data.totalPages 
+        totalPages: res.data.totalPages === 0 ? 1 : res.data.totalPages,
+        totalElements: res.data.totalElements || 0,
       };
     } catch {
-      return { data: [], totalPages: 1 };
+      return { data: [], totalPages: 1, totalElements: 0 };
     }
   },
   

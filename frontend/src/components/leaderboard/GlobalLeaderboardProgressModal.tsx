@@ -19,33 +19,43 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
   stats,
   onNavigateHome,
 }) => {
-  const [topScore, setTopScore] = useState<number>(0);
+  const [totalPlayers, setTotalPlayers] = useState<number>(0);
 
   useEffect(() => {
-    if (isOpen) {
-      LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
-        .then((res) => {
-          if (res.data && res.data.length > 0) {
-            setTopScore(res.data[0].score);
-          }
-        })
-        .catch(() => {
-          setTopScore(0);
-        });
-    }
+    if (!isOpen) return;
+
+    let ignore = false;
+    setTotalPlayers(0);
+
+    LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
+      .then((res) => {
+        if (!ignore) setTotalPlayers(res.totalElements);
+      })
+      .catch(() => {
+        if (!ignore) setTotalPlayers(0);
+      });
+
+    return () => {
+      ignore = true;
+    };
   }, [isOpen]);
 
+  const hasPreviousRank = stats.previousRank != null && stats.previousRank > 0;
   const rankChange = stats.rankGained ?? 0;
-  const currentScore = stats.currentTotalScore ?? 0;
-  const progressPercent = topScore > 0 ? Math.min(100, (currentScore / topScore) * 100) : 0;
+  const currentRank = stats.newRank;
+  const progressPercent = currentRank === 1
+    ? 100
+    : totalPlayers > 1 && currentRank > 0
+      ? Math.max(0, Math.min(100, ((totalPlayers - currentRank) / (totalPlayers - 1)) * 100))
+      : 0;
 
   // Determine badge variant and label based on rank change direction
   let badgeVariant: 'yellow' | 'red' | 'outline' = 'outline';
-  let badgeLabel = 'Rank Maintained';
-  if (rankChange > 0) {
+  let badgeLabel = hasPreviousRank ? 'Rank Maintained' : 'New to the leaderboard';
+  if (hasPreviousRank && rankChange > 0) {
     badgeVariant = 'yellow';
     badgeLabel = `+${rankChange} Rank${rankChange > 1 ? 's' : ''} Elevated!`;
-  } else if (rankChange < 0) {
+  } else if (hasPreviousRank && rankChange < 0) {
     badgeVariant = 'red';
     badgeLabel = `${Math.abs(rankChange)} Rank${Math.abs(rankChange) > 1 ? 's' : ''} Dropped`;
   }
@@ -68,14 +78,18 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
         <div className="flex items-center justify-around gap-[15px] p-[20px] rounded-[18px] bg-white/5 border border-white/10">
           <div className="flex flex-col gap-[4px]">
             <span className="text-[0.72rem] text-muted font-bold">PREVIOUS RANK</span>
-            <strong className="text-[1.8rem] text-muted">#{stats.previousRank}</strong>
+            <strong className="text-[1.8rem] text-muted">
+              {hasPreviousRank ? `#${stats.previousRank}` : '-'}
+            </strong>
           </div>
 
           <div className="text-[1.5rem] text-yellow">→</div>
 
           <div className="flex flex-col gap-[4px]">
             <span className="text-[0.72rem] text-muted font-bold">NEW RANK</span>
-            <strong className="text-[2.2rem] text-yellow">#{stats.newRank}</strong>
+            <strong className="text-[2.2rem] text-yellow">
+              {stats.newRank > 0 ? `#${stats.newRank}` : '-'}
+            </strong>
           </div>
         </div>
 
