@@ -8,3 +8,6 @@ class InvalidApiKeyError(AiServiceError):
 
 class RateLimitError(AiServiceError):
     """The provider rejected the request because its quota was exhausted."""
+
+class LLMTimeoutError(AiServiceError):
+    """LLM Timeout Error"""

@@ -1,11 +1,14 @@
-import asyncio
 import json
 import random
 
 import httpx
 
 from config import get_settings
-from services.errors import InvalidApiKeyError, RateLimitError
+from services.errors import (
+    InvalidApiKeyError,
+    RateLimitError,
+    LLMTimeoutError,
+)
 
 
 def random_temperature() -> float:
@@ -32,7 +35,7 @@ async def generate_json(prompt: str) -> dict:
         "messages": [
             {
                 "role": "user",
-                "content": prompt
+                "content": prompt,
             }
         ],
         "temperature": random_temperature(),
@@ -42,24 +45,20 @@ async def generate_json(prompt: str) -> dict:
         "Authorization": f"Bearer {settings.groq_api_key}"
     }
 
-    async with httpx.AsyncClient(
-        base_url=settings.groq_base_url,
-        timeout=30
-    ) as client:
-
-        for attempt in range(3):
+    try:
+        async with httpx.AsyncClient(
+            base_url=settings.groq_base_url,
+            timeout=20,
+        ) as client:
 
             response = await client.post(
                 "/chat/completions",
                 json=payload,
-                headers=headers
+                headers=headers,
             )
 
-            if response.status_code != 429:
-                break
-
-            if attempt < 2:
-                await asyncio.sleep(2 ** attempt)
+    except httpx.TimeoutException:
+        raise LLMTimeoutError("Groq took too long to respond")
 
     if response.status_code == 429:
         raise RateLimitError("Groq rate limit reached")
