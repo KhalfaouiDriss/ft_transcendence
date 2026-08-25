@@ -33,6 +33,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+interface AuthSessionResponse {
+  authenticated: boolean;
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +65,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const loadUser = async () => {
       try {
+        const session = await ApiClient.get<{ data: AuthSessionResponse }>("/auth/session");
+        if (!session.data.authenticated) {
+          ApiClient.setAuthenticationActive(false);
+          setUser(null);
+          return;
+        }
+
         const res = await ApiClient.get<any>("/users/me");
         ApiClient.setAuthenticationActive(true);
 

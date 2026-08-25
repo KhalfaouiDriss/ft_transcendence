@@ -125,12 +125,21 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const unsubscribeStart = wsService.on('room:started', () => {
+      setIsStarting(false);
       setShowRulesOverlay(true);
       // Give players time to read rules while AI generation happens in the background
       setTimeout(() => {
         setShowRulesOverlay(false);
         navigate(`/game/${room.code}`);
       }, 5000);
+    });
+
+    const unsubscribeError = wsService.on('room:error', (message: unknown) => {
+      setIsStarting(false);
+      const errorMessage = typeof message === 'string'
+        ? message.replace(/^Error:\s*/, '')
+        : 'Unable to start the game. Please try again.';
+      showToast(errorMessage, 'error');
     });
 
     const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
@@ -146,6 +155,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubscribeLeave();
       unsubscribeReady();
       unsubscribeStart();
+      unsubscribeError();
       unsubscribeDisbanded();
     };
   }, [room?.code, navigate, showToast]);
