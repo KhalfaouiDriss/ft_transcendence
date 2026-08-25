@@ -44,9 +44,9 @@ export const ResultsPage: React.FC = () => {
     avgSpeedSeconds: 0,
     bestStreak: 0,
     categoryPerformance: {},
-    previousRank: user?.globalRank || 1,
-    newRank: user?.globalRank || 1,
-    rankGained: 0,
+    previousRank: null,
+    newRank: 0,
+    rankGained: null,
     pointsGained: 0,
   });
 
@@ -80,25 +80,26 @@ export const ResultsPage: React.FC = () => {
       if (gameId) {
         UserService.getMatchPersonalStats(gameId)
           .then((stats) => {
-            const newRankVal = stats.newRank || calculatedRank;
-            const prevRankVal = user?.globalRank && user.globalRank !== newRankVal
-              ? user.globalRank
-              : (stats.previousRank || newRankVal);
-            const rankGainedVal = prevRankVal - newRankVal;
+            const newRankVal = stats.newRank > 0 ? stats.newRank : calculatedRank;
+            const prevRankVal = stats.previousRank > 0 ? stats.previousRank : null;
+            const rankGainedVal = prevRankVal == null ? null : prevRankVal - newRankVal;
+            const pointsGainedVal = typeof stats.pointsGained === 'number'
+              ? stats.pointsGained
+              : calculatedScore;
 
             setPersonalStats((prev) => ({
               ...prev,
               score: calculatedScore,
-              pointsGained: stats.pointsGained || calculatedScore,
+              pointsGained: pointsGainedVal,
               newRank: newRankVal,
               previousRank: prevRankVal,
               rankGained: rankGainedVal,
-              currentTotalScore: stats.currentTotalScore || 0,
-              correctAnswers: stats.correctAnswers || 0,
-              incorrectAnswers: stats.incorrectAnswers || 0,
-              accuracy: stats.accuracy || 0,
-              avgSpeedSeconds: stats.avgSpeedSeconds || 0,
-              bestStreak: stats.bestStreak || 0,
+              currentTotalScore: stats.currentTotalScore ?? 0,
+              correctAnswers: stats.correctAnswers ?? 0,
+              incorrectAnswers: stats.incorrectAnswers ?? 0,
+              accuracy: stats.accuracy ?? 0,
+              avgSpeedSeconds: stats.avgSpeedSeconds ?? 0,
+              bestStreak: stats.bestStreak ?? 0,
             }));
           })
           .catch(() => {
@@ -110,8 +111,8 @@ export const ResultsPage: React.FC = () => {
           score: calculatedScore,
           pointsGained: calculatedScore,
           newRank: calculatedRank,
-          previousRank: user?.globalRank || calculatedRank,
-          rankGained: (user?.globalRank || calculatedRank) - calculatedRank,
+          previousRank: null,
+          rankGained: null,
         }));
       }
       return;
@@ -142,25 +143,26 @@ export const ResultsPage: React.FC = () => {
             if (gameId) {
               UserService.getMatchPersonalStats(gameId)
                 .then((stats) => {
-                  const newRankVal = stats.newRank || latestMatch.userRank || 1;
-                  const prevRankVal = user?.globalRank && user.globalRank !== newRankVal
-                    ? user.globalRank
-                    : (stats.previousRank || newRankVal);
-                  const rankGainedVal = prevRankVal - newRankVal;
+                  const newRankVal = stats.newRank > 0 ? stats.newRank : latestMatch.userRank || 1;
+                  const prevRankVal = stats.previousRank > 0 ? stats.previousRank : null;
+                  const rankGainedVal = prevRankVal == null ? null : prevRankVal - newRankVal;
+                  const pointsGainedVal = typeof stats.pointsGained === 'number'
+                    ? stats.pointsGained
+                    : scoreVal;
 
                   setPersonalStats((prev) => ({
                     ...prev,
                     score: scoreVal,
-                    pointsGained: stats.pointsGained || scoreVal,
+                    pointsGained: pointsGainedVal,
                     newRank: newRankVal,
                     previousRank: prevRankVal,
                     rankGained: rankGainedVal,
-                    currentTotalScore: stats.currentTotalScore || 0,
-                    correctAnswers: stats.correctAnswers || 0,
-                    incorrectAnswers: stats.incorrectAnswers || 0,
-                    accuracy: stats.accuracy || 0,
-                    avgSpeedSeconds: stats.avgSpeedSeconds || 0,
-                    bestStreak: stats.bestStreak || 0,
+                    currentTotalScore: stats.currentTotalScore ?? 0,
+                    correctAnswers: stats.correctAnswers ?? 0,
+                    incorrectAnswers: stats.incorrectAnswers ?? 0,
+                    accuracy: stats.accuracy ?? 0,
+                    avgSpeedSeconds: stats.avgSpeedSeconds ?? 0,
+                    bestStreak: stats.bestStreak ?? 0,
                   }));
                 })
                 .catch(() => {
@@ -172,8 +174,8 @@ export const ResultsPage: React.FC = () => {
                 score: scoreVal,
                 pointsGained: scoreVal,
                 newRank: latestMatch.userRank || 1,
-                previousRank: user?.globalRank || latestMatch.userRank || 1,
-                rankGained: (user?.globalRank || latestMatch.userRank || 1) - (latestMatch.userRank || 1),
+                previousRank: null,
+                rankGained: null,
               }));
             }
           }
@@ -182,7 +184,7 @@ export const ResultsPage: React.FC = () => {
           // Results can still render with the current user's fallback values.
         });
     }
-  }, [location.state, user?.id, user?.nickname, user?.globalRank]);
+  }, [location.state, user?.id, user?.nickname]);
 
   const firstPlace = podium[0] || { rank: 1, nickname: 'Champion', avatarUrl: '', score: userScore };
   const secondPlace = podium[1] || null;

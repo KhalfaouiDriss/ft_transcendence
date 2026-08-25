@@ -19,7 +19,7 @@ export const LobbyPage: React.FC = () => {
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const { room, players, isLoading, isStarting, setRoom, setPlayers } = useRoom();
+  const { room, players, isLoading, isStarting, setRoom, setPlayers, setIsStarting } = useRoom();
 
   const [isSelfReady, setIsSelfReady] = useState(false);
 
@@ -35,24 +35,28 @@ export const LobbyPage: React.FC = () => {
     const targetCode = room?.code || roomId;
     if (!targetCode) return;
     wsService.send('room:player_ready', { roomCode: targetCode });
+    showToast(isSelfReady ? 'Ready status updated.' : 'You are ready for the game!', 'success');
   };
 
   const handleStartGame = () => {
     const targetCode = room?.code || roomId;
     if (!targetCode) return;
+    setIsStarting(true);
     wsService.send('room:started', { roomCode: targetCode });
+    showToast('Game is starting...', 'info');
   };
 
   const handleLeaveRoom = async () => {
     if (!roomId) return;
     try {
+      const wasHost = isHost;
       if (isHost) {
         await RoomService.disbandRoom(roomId);
       } else {
         await RoomService.leaveRoom(roomId);
       }
       wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
-      showToast('Left the lobby', 'info');
+      showToast(wasHost ? 'Room deleted successfully.' : 'Left the lobby successfully.', 'success');
       setRoom(null);
       setPlayers([]);
       navigate('/home');
