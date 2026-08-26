@@ -27,6 +27,7 @@ import org.springframework.security.web.context.RequestAttributeSecurityContextR
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -93,13 +94,12 @@ public class SecurityConfig {
 				.cors(cors -> cors.configurationSource(corsConfigurationSource()))
 				.csrf(csrf -> csrf
 						.csrfTokenRepository(csrfTokenRepository)
-						.csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
+						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
 						.ignoringRequestMatchers("/ws/**", "/ws-quiz/**"))
 				.securityContext(context -> context.securityContextRepository(securityContextRepository))
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
 						.sessionAuthenticationStrategy(sessionAuthenticationStrategy)
-						// Installs ConcurrentSessionFilter for explicit all-device invalidation; no login limit.
 						.maximumSessions(-1)
 						.sessionRegistry(sessionRegistry))
 				.exceptionHandling(exceptions -> exceptions
