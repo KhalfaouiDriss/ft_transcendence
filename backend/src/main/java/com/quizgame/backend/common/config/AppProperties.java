@@ -65,6 +65,10 @@ public class AppProperties {
         @Min(1)
         private int codeIssueClientLimit = 20;
         @Min(1)
+        private int registrationAttemptLimit = 20;
+        @Min(1)
+        private int registrationAttemptWindowMinutes = 60;
+        @Min(1)
         private int loginLimit = 10;
         @Min(1)
         private int loginClientLimit = 50;

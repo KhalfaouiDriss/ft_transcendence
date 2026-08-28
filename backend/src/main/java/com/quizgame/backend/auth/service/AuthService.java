@@ -5,6 +5,7 @@ import com.quizgame.backend.auth.dto.LoginVerifyRequest;
 import com.quizgame.backend.auth.dto.RegisterRequest;
 import com.quizgame.backend.auth.entity.EmailVerificationToken;
 import com.quizgame.backend.auth.entity.PasswordResetToken;
+import com.quizgame.backend.auth.security.AuthRateLimiter;
 import com.quizgame.backend.auth.repository.EmailVerificationTokenRepository;
 import com.quizgame.backend.auth.repository.PasswordResetTokenRepository;
 import com.quizgame.backend.auth.security.SessionInvalidationService;
@@ -45,6 +46,7 @@ public class AuthService {
 	private final AuthCodeHasher codeHasher;
 	private final ApplicationEventPublisher eventPublisher;
 	private final Clock clock;
+	private final AuthRateLimiter authRateLimiter;
 
 	public AuthService(UserRepository userRepository,
 			EmailVerificationTokenRepository verificationTokenRepository,
@@ -55,7 +57,8 @@ public class AuthService {
 			SessionInvalidationService sessionInvalidationService,
 			AuthCodeHasher codeHasher,
 			ApplicationEventPublisher eventPublisher,
-			Clock clock) {
+			Clock clock,
+			AuthRateLimiter authRateLimiter) {
 		this.userRepository = userRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
 		this.passwordResetTokenRepository = passwordResetTokenRepository;
@@ -66,16 +69,18 @@ public class AuthService {
 		this.codeHasher = codeHasher;
 		this.eventPublisher = eventPublisher;
 		this.clock = clock;
+		this.authRateLimiter = authRateLimiter;
 	}
 
 	@Transactional
-	public void register(RegisterRequest request) {
+	public void register(RegisterRequest request, String clientAddress) {
 		String email = IdentityNormalizer.normalizeEmail(request.getEmail());
 		String nickname = IdentityNormalizer.normalizeText(request.getNickname());
 		User existingUser = userRepository.findWithLockByEmail(email).orElse(null);
 		if (existingUser != null) {
 			if (Boolean.TRUE.equals(existingUser.getEmailVerified()))
 				throw new DuplicateResourceException("Email is already in use");
+			authRateLimiter.checkCodeIssue(email, clientAddress);
 			sendVerificationCode(existingUser);
 			return;
 		}
@@ -83,6 +88,7 @@ public class AuthService {
 		if (userRepository.existsByNicknameIgnoreCase(nickname))
 			throw new DuplicateResourceException("Nickname is already taken");
 
+		authRateLimiter.checkCodeIssue(email, clientAddress);
 		try {
 			User user = User.builder()
 					.firstName(IdentityNormalizer.normalizeText(request.getFirstName()))

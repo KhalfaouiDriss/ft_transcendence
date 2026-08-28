@@ -31,6 +31,11 @@ public class AuthRateLimiter {
 				Duration.ofMinutes(properties.getClientIssueWindowMinutes()));
 	}
 
+	public void checkRegistrationAttempt(String clientAddress) {
+		consume("register:client:" + clientAddress, properties.getRegistrationAttemptLimit(),
+				Duration.ofMinutes(properties.getRegistrationAttemptWindowMinutes()));
+	}
+
 	public void checkLogin(String identity, String clientAddress) {
 		consume("login:identity:" + identity, properties.getLoginLimit(),
 				Duration.ofMinutes(properties.getRateWindowMinutes()));
