@@ -8,7 +8,6 @@ import com.quizgame.backend.leaderboard.entity.PlayerCategoryStats;
 import com.quizgame.backend.leaderboard.entity.PlayerStats;
 import com.quizgame.backend.leaderboard.repository.PlayerCategoryStatsRepository;
 import com.quizgame.backend.leaderboard.repository.PlayerStatsRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -28,11 +27,6 @@ public class LeaderboardService {
 	private final CategoryRepository categoryRepository;
 	private final GameAnswerRepository gameAnswerRepository;
 
-	public LeaderboardService(PlayerStatsRepository playerStatsRepository) {
-		this(playerStatsRepository, null, null, null);
-	}
-
-	@Autowired
 	public LeaderboardService(PlayerStatsRepository playerStatsRepository,
 							  PlayerCategoryStatsRepository playerCategoryStatsRepository,
 							  CategoryRepository categoryRepository,

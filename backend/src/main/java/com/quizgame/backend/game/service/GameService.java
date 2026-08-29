@@ -56,20 +56,6 @@ public class GameService {
 			RoomRepository roomRepository,
 			QuestionService questionService,
 			PlayerStatsService playerStatsService,
-			AppProperties appProperties) {
-		this(gameRepository, gameQuestionRepository, gameAnswerRepository, answerRepository, userRepository,
-				roomRepository, questionService, playerStatsService, appProperties, null, null);
-	}
-
-	@org.springframework.beans.factory.annotation.Autowired
-	public GameService(GameRepository gameRepository,
-			GameQuestionRepository gameQuestionRepository,
-			GameAnswerRepository gameAnswerRepository,
-			AnswerRepository answerRepository,
-			UserRepository userRepository,
-			RoomRepository roomRepository,
-			QuestionService questionService,
-			PlayerStatsService playerStatsService,
 			AppProperties appProperties,
 			CategoryRepository categoryRepository,
 			@org.springframework.context.annotation.Lazy GameOrchestrator gameOrchestrator) {
