@@ -40,7 +40,10 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (activeRoom) {
-      navigate(`/lobby/${activeRoom.code}`, { replace: true });
+      const destination = activeRoom.status === 'in_game'
+        ? `/game/${activeRoom.code}`
+        : `/lobby/${activeRoom.code}`;
+      navigate(destination, { replace: true });
     }
   }, [activeRoom, navigate]);
 
