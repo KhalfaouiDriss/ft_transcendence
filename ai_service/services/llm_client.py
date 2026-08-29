@@ -10,7 +10,6 @@ from services.errors import (
     LLMTimeoutError,
 )
 
-
 def random_temperature() -> float:
     return round(random.uniform(0.1, 1.0), 2)
 

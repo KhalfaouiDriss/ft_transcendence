@@ -13,7 +13,6 @@ class Settings(BaseModel):
     groq_base_url: str = "https://api.groq.com/openai/v1"
 
 
-@lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings(
         groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
