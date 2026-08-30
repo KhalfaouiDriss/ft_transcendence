@@ -3,17 +3,11 @@
 from textwrap import dedent
 
 
-def build_quiz_prompt(category: str, subcategory: str, number_of_questions: int) -> str:
-    """Build the JSON-only quiz-generation instruction sent to the LLM."""
+def build_quiz_system_prompt() -> str:
+    """Build the persistent instructions for the quiz-generation model."""
     return dedent(
-        f"""
+        """
         You are an expert quiz designer. Create an accurate, engaging multiple-choice quiz.
-
-        Topic:
-        - Category: {category}
-        - Subcategory: {subcategory}
-
-        Create exactly {number_of_questions} questions about the subcategory.
 
         Rules:
         - Keep every question factual, clear, and unambiguous.
@@ -26,17 +20,30 @@ def build_quiz_prompt(category: str, subcategory: str, number_of_questions: int)
 
         Return only valid JSON, with no Markdown, comments, prose, or extra fields.
         Use this exact schema:
-        {{
+        {
           "questions": [
-            {{
+            {
               "question": "Question text",
               "choices": ["Choice 1", "Choice 2", "Choice 3", "Choice 4"],
               "answer": "Exact text of the correct choice"
-            }}
+            }
           ]
-        }}
+        }
 
-        Before responding, verify that there are exactly {number_of_questions} questions,
-        every choices array has four unique strings, and every answer exactly matches one choice.
+        Before responding, verify that every choices array has four unique strings and every
+        answer exactly matches one choice.
+        """
+    ).strip()
+
+
+def build_quiz_prompt(category: str, subcategory: str, number_of_questions: int) -> str:
+    """Build the specific quiz request sent as the user message."""
+    return dedent(
+        f"""
+        Create exactly {number_of_questions} questions about this topic:
+        - Category: {category}
+        - Subcategory: {subcategory}
+
+        Verify that the response contains exactly {number_of_questions} questions.
         """
     ).strip()
