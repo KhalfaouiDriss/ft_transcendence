@@ -17,7 +17,6 @@ def build_quiz_prompt(category: str, subcategory: str, number_of_questions: int)
 
         Rules:
         - Keep every question factual, clear, and unambiguous.
-        - Do not repeat a question, fact, concept, or wording.
         - Vary the questions across factual, conceptual, practical, and reasoning knowledge when appropriate.
         - Each question must have exactly four distinct choices.
         - Each question must have exactly one objectively correct choice.
