@@ -10,6 +10,7 @@ from services.errors import (
     LLMTimeoutError,
 )
 
+
 def random_temperature() -> float:
     return round(random.uniform(0.1, 1.0), 2)
 
@@ -44,28 +45,29 @@ async def generate_json(prompt: str) -> dict:
         "Authorization": f"Bearer {settings.groq_api_key}"
     }
 
-    try:
-        async with httpx.AsyncClient(
-            base_url=settings.groq_base_url,
-            timeout=20,
-        ) as client:
+    client = httpx.AsyncClient(
+        base_url=settings.groq_base_url,
+        timeout=20,
+    )
 
-            response = await client.post(
-                "/chat/completions",
-                json=payload,
-                headers=headers,
-            )
+    try:
+        response = await client.post(
+            "/chat/completions",
+            json=payload,
+            headers=headers,
+        )
 
     except httpx.TimeoutException:
         raise LLMTimeoutError("Groq took too long to respond")
+
+    finally:
+        await client.aclose()
 
     if response.status_code == 429:
         raise RateLimitError("Groq rate limit reached")
 
     if response.status_code in (401, 403):
         raise InvalidApiKeyError("Invalid GROQ_API_KEY")
-
-    response.raise_for_status()
 
     data = response.json()
 
