@@ -85,6 +85,7 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 							.oauthId(oauthId)
 							.avatarUrl(finalAvatarUrl)
 							.emailVerified(true)
+							.hasVerifiedEmail(true)
 							.build();
 					log.info("Created new OAuth user {}", nickname);
 					return userRepository.save(newUser);

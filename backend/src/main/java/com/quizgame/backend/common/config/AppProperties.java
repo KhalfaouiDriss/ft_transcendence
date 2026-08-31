@@ -71,6 +71,8 @@ public class AppProperties {
         @Min(1)
         private int verificationClientLimit = 30;
         @Min(1)
+        private int unverifiedUserRetentionDays = 7;
+        @Min(1)
         private int rateWindowSeconds = 30;
         @Min(1)
         private int clientIssueWindowSeconds = 30;

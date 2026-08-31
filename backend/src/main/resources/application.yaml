@@ -74,6 +74,7 @@ app:
     login-client-limit: 50
     verification-limit: 10
     verification-client-limit: 30
+    unverified-user-retention-days: ${UNVERIFIED_USER_RETENTION_DAYS:7}
     rate-window-seconds: 30
     client-issue-window-seconds: 30
 
