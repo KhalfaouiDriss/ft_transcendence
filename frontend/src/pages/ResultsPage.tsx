@@ -24,7 +24,7 @@ interface PodiumPlayer {
 }
 
 export const ResultsPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, addNotification } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { gameId } = useParams<{ gameId: string }>();
@@ -76,6 +76,14 @@ export const ResultsPage: React.FC = () => {
 
       setUserRank(calculatedRank);
       setUserScore(calculatedScore);
+
+      if (gameId) {
+        addNotification(
+          `Match complete — you finished #${calculatedRank} with ${calculatedScore.toLocaleString()} points.`,
+          'success',
+          `match-complete-${gameId}`,
+        );
+      }
 
       if (gameId) {
         UserService.getMatchPersonalStats(gameId)
@@ -141,6 +149,14 @@ export const ResultsPage: React.FC = () => {
             setUserScore(scoreVal);
 
             if (gameId) {
+              addNotification(
+                `Match complete — you finished #${latestMatch.userRank || 1} with ${scoreVal.toLocaleString()} points.`,
+                'success',
+                `match-complete-${gameId}`,
+              );
+            }
+
+            if (gameId) {
               UserService.getMatchPersonalStats(gameId)
                 .then((stats) => {
                   const newRankVal = stats.newRank > 0 ? stats.newRank : latestMatch.userRank || 1;
@@ -184,7 +200,7 @@ export const ResultsPage: React.FC = () => {
           // Results can still render with the current user's fallback values.
         });
     }
-  }, [location.state, user?.id, user?.nickname]);
+  }, [location.state, user?.id, user?.nickname, addNotification]);
 
   const firstPlace = podium[0] || { rank: 1, nickname: 'Champion', avatarUrl: '', score: userScore };
   const secondPlace = podium[1] || null;

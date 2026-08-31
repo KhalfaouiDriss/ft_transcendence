@@ -25,7 +25,7 @@ import { getApiErrorMessage } from '@/services/api';
 import { useRoom } from '@/app/providers/RoomProvider';
 
 export const HomePage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, addNotification } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -124,6 +124,7 @@ export const HomePage: React.FC = () => {
         })));
       }
       showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
+      addNotification(`Room "${room.name}" was created.`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: true } });
     } catch (e: unknown) {
       showToast(getApiErrorMessage(e, 'Failed to create room'), 'error');
@@ -145,6 +146,7 @@ export const HomePage: React.FC = () => {
         })));
       }
       showToast(`Joined private room! Entering lobby...`, 'success');
+      addNotification(`You joined the private room "${room.name}".`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {
       showToast(getApiErrorMessage(e, 'Failed to join room'), 'error');
@@ -166,6 +168,7 @@ export const HomePage: React.FC = () => {
         })));
       }
       showToast(`Joining ${room.name}...`, 'info');
+      addNotification(`You joined "${room.name}".`, 'success');
       navigate(`/lobby/${room.code}`, { state: { roomData: room, isHost: false } });
     } catch (e: unknown) {
       showToast(getApiErrorMessage(e, 'Failed to join room'), 'error');

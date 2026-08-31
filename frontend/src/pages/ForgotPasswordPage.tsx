@@ -23,7 +23,7 @@ export const ForgotPasswordPage: React.FC = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [timeLeft, setTimeLeft] = useState(60);
+  const [timeLeft, setTimeLeft] = useState(30);
 
   useEffect(() => {
     let timerId: ReturnType<typeof setTimeout>;
@@ -40,7 +40,7 @@ export const ForgotPasswordPage: React.FC = () => {
     try {
       setIsLoading(true);
       await ApiClient.post('/auth/forgot-password', { email });
-      setTimeLeft(60);
+      setTimeLeft(30);
       showToast('Reset code resent successfully.', 'success');
     } catch (err: unknown) {
       showToast(getApiErrorMessage(err, 'Failed to resend code.'), 'error');

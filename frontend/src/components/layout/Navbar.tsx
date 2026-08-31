@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { AppNotification } from '@/types';
 import { Avatar } from '@/components/ui/Avatar';
 import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
@@ -36,6 +37,27 @@ export const Navbar: React.FC = () => {
   const handleLogout = async () => {
     await logout();
     navigate('/login', { replace: true });
+  };
+
+  const getNotificationIcon = (notification: AppNotification) => {
+    switch (notification.kind) {
+      case 'achievement':
+        return '🏆';
+      case 'security':
+        return '🔒';
+      case 'success':
+        return '✓';
+      default:
+        return '✦';
+    }
+  };
+
+  const formatNotificationTime = (createdAt: string) => {
+    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 1000));
+    if (elapsedSeconds < 60) return 'Just now';
+    if (elapsedSeconds < 3600) return `${Math.floor(elapsedSeconds / 60)}m ago`;
+    if (elapsedSeconds < 86400) return `${Math.floor(elapsedSeconds / 3600)}h ago`;
+    return `${Math.floor(elapsedSeconds / 86400)}d ago`;
   };
 
   return (
@@ -98,6 +120,8 @@ export const Navbar: React.FC = () => {
               <button
                 onClick={() => setIsNotifOpen((prev) => !prev)}
                 className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex items-center justify-center p-[4px] rounded-full hover:bg-white/10 transition-colors"
+                aria-label={`Notifications${notifications.length ? ` (${notifications.length})` : ''}`}
+                aria-expanded={isNotifOpen}
               >
                 <img src={notificationImg} alt="Notifications" className="w-[22px] h-[22px] block" />
                 {notifications && notifications.length > 0 && (
@@ -108,23 +132,36 @@ export const Navbar: React.FC = () => {
               </button>
               
               {isNotifOpen && (
-                <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[8px] w-[280px] p-[10px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100]">
-                  <div className="flex justify-between items-center mb-[10px] border-b border-white/10 pb-[5px]">
-                    <h4 className="m-0 text-[0.9rem] text-white">Notifications</h4>
+                <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100]">
+                  <div className="flex justify-between items-center mb-[10px] border-b border-white/10 pb-[8px]">
+                    <div>
+                      <h4 className="m-0 text-[0.9rem] text-white">Notifications</h4>
+                      <span className="text-[0.7rem] text-muted">Room activity, results & account updates</span>
+                    </div>
                     {notifications && notifications.length > 0 && (
                       <button onClick={clearNotifications} className="bg-transparent border-none text-muted text-[0.8rem] cursor-pointer hover:text-white transition-colors">Clear</button>
                     )}
                   </div>
                   {notifications && notifications.length > 0 ? (
                     <ul className="list-none m-0 p-0 max-h-[200px] overflow-y-auto">
-                      {notifications.map((notif, idx) => (
-                        <li key={idx} className="py-[8px] border-b border-white/5 text-[0.85rem] text-muted">
-                          {notif}
+                      {notifications.map((notif) => (
+                        <li key={notif.id} className="flex gap-[10px] py-[10px] border-b border-white/5 last:border-b-0">
+                          <span className={`mt-[1px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[0.72rem] ${notif.kind === 'achievement' ? 'bg-yellow/15' : notif.kind === 'security' ? 'bg-purple/20' : notif.kind === 'success' ? 'bg-green/15 text-green' : 'bg-white/10 text-yellow'}`} aria-hidden="true">
+                            {getNotificationIcon(notif)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="m-0 text-[0.82rem] leading-[1.35] text-white">{notif.message}</p>
+                            <time className="mt-[3px] block text-[0.68rem] text-muted" dateTime={notif.createdAt}>{formatNotificationTime(notif.createdAt)}</time>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <div className="py-[10px] text-center text-[0.85rem] text-muted">No new notifications</div>
+                    <div className="py-[14px] text-center">
+                      <div className="text-[1.25rem]" aria-hidden="true">✓</div>
+                      <div className="mt-[5px] text-[0.85rem] text-white">You’re all caught up</div>
+                      <p className="m-0 mt-[4px] text-[0.72rem] leading-[1.4] text-muted">New room activity, match results, achievements, and security updates will appear here.</p>
+                    </div>
                   )}
                 </div>
               )}

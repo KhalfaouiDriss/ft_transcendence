@@ -25,7 +25,7 @@ export const SignupPage: React.FC = () => {
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [otpCode, setOtpCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [timeLeft, setTimeLeft] = useState(60);
+  const [timeLeft, setTimeLeft] = useState(30);
   const [loadingType, setLoadingType] = useState<'local' | '42' | null>(null);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export const SignupPage: React.FC = () => {
     if (timeLeft > 0) return;
     try {
       await resendVerification(formData.email);
-      setTimeLeft(60);
+      setTimeLeft(30);
       showToast('Verification code resent successfully.', 'success');
     } catch (err: unknown) {
       showToast(getApiErrorMessage(err, 'Failed to resend code.'), 'error');

@@ -27,7 +27,7 @@ interface ProfilePageProps {
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytics' }) => {
   const { username } = useParams<{ username: string }>();
-  const { user, updateUser, logout, enable2FA, disable2FA } = useAuth();
+  const { user, updateUser, logout, enable2FA, disable2FA, addNotification } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -79,7 +79,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       ]).then(([statsRes, matchesRes, achRes]) => {
         if (statsRes.status === 'fulfilled') setStats(statsRes.value);
         if (matchesRes.status === 'fulfilled') setMatches(matchesRes.value);
-        if (achRes.status === 'fulfilled') setAchievements(achRes.value);
+        if (achRes.status === 'fulfilled') {
+          setAchievements(achRes.value);
+          achRes.value
+            .filter((achievement) => Boolean(achievement.unlockedAt))
+            .forEach((achievement) => {
+              addNotification(`Achievement unlocked: ${achievement.name}.`, 'achievement', `achievement-${achievement.id}`);
+            });
+        }
         setIsLoading(false);
       });
     };
@@ -99,7 +106,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       window.removeEventListener('focus', fetchAllProfileData);
       unsubStomp();
     };
-  }, [user?.id]);
+  }, [user?.id, addNotification]);
 
   const displayUser = {
     name: user?.firstName ? `${user.firstName} ${user.lastName}` : (user?.nickname || username || 'Player'),
@@ -120,6 +127,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       const updatedUser = await UserService.updateMe({ nickname, email });
       updateUser(updatedUser);
       showToast('Account information updated successfully!', 'success');
+      addNotification('Your account information was updated.', 'security');
     } catch (e: unknown) {
       showToast(getApiErrorMessage(e, 'Failed to update profile'), 'error');
     }
@@ -156,6 +164,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     try {
       await UserService.changePassword({ currentPassword, newPassword });
       showToast('Password updated successfully.', 'success');
+      addNotification('Your password was changed successfully.', 'security');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -178,6 +187,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       setIsTwoFactorActive(false);
       setIsDisable2FAModalOpen(false);
       showToast('Two-Factor Authentication disabled.', 'success');
+      addNotification('Two-factor authentication was disabled.', 'security');
     } catch (e: any) {
       showToast(e.message || 'Failed to disable 2FA. Incorrect code.', 'error');
     }
@@ -189,6 +199,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       setIsTwoFactorActive(true);
       setIs2FAModalOpen(false);
       showToast('Two-Factor Authentication enabled successfully!', 'success');
+      addNotification('Two-factor authentication is now enabled on your account.', 'security');
     } catch (e: any) {
       showToast(e.message || 'Failed to verify code', 'error');
     }
