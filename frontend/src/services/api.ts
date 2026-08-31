@@ -104,7 +104,11 @@ let authenticationActive = false;
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (authenticationActive && error.response?.status === 401) {
+    const requestUrl = error.config?.url || '';
+    const isTwoFactorCodeCheck = /\/auth\/2fa\/(verify|disable)$/.test(requestUrl);
+
+    // A wrong 2FA code is an expected validation failure, not an expired session.
+    if (authenticationActive && error.response?.status === 401 && !isTwoFactorCodeCheck) {
       authenticationActive = false;
       if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
         window.location.href = '/login';

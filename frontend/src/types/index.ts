@@ -11,13 +11,22 @@ export interface User {
   achievements?: Achievement[];
 }
 
+export type NotificationKind = 'info' | 'success' | 'achievement' | 'security';
+
+export interface AppNotification {
+  id: string;
+  message: string;
+  createdAt: string;
+  kind: NotificationKind;
+}
+
 export interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitializing: boolean;
-  notifications: string[];
-  addNotification: (msg: string) => void;
+  notifications: AppNotification[];
+  addNotification: (message: string, kind?: NotificationKind, id?: string) => void;
   clearNotifications: () => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: Partial<User> & { password?: string }) => Promise<void>;

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
+import { getApiErrorCode, getApiErrorMessage } from '@/services/api';
 
 const ShieldIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -15,16 +16,23 @@ const ShieldIcon = () => (
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, loginWith42, verify2FALogin, isLoading } = useAuth();
+  const { login, loginWith42, verify2FALogin, verifyOTP, resendVerification, isLoading } = useAuth();
   const { showToast } = useToast();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; twoFactorCode?: string }>({});
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+    twoFactorCode?: string;
+    emailVerificationCode?: string;
+  }>({});
   const [loadingType, setLoadingType] = useState<'local' | '42' | null>(null);
   
-  const [step, setStep] = useState<'credentials' | '2fa'>('credentials');
+  const [step, setStep] = useState<'credentials' | '2fa' | 'emailVerification'>('credentials');
   const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [emailVerificationCode, setEmailVerificationCode] = useState('');
+  const [verificationResendCooldown, setVerificationResendCooldown] = useState(0);
   
   const location = useLocation();
 
@@ -37,6 +45,16 @@ export const LoginPage: React.FC = () => {
       }
     }
   }, [location.search]);
+
+  React.useEffect(() => {
+    if (step !== 'emailVerification' || verificationResendCooldown <= 0) return;
+
+    const timerId = window.setTimeout(() => {
+      setVerificationResendCooldown((current) => current - 1);
+    }, 1000);
+
+    return () => window.clearTimeout(timerId);
+  }, [step, verificationResendCooldown]);
 
   const validate = () => {
     const errs: { email?: string; password?: string } = {};
@@ -65,8 +83,49 @@ export const LoginPage: React.FC = () => {
         navigate('/home');
       }
     } catch (err: any) {
-      showToast(err.message || 'Failed to sign in. Check your credentials.', 'error');
+      if (getApiErrorCode(err) === 'EMAIL_NOT_VERIFIED') {
+        setEmailVerificationCode('');
+        setVerificationResendCooldown(30);
+        setErrors({});
+        setStep('emailVerification');
+        showToast('Please verify your email address to finish signing in.', 'info');
+      } else {
+        showToast(getApiErrorMessage(err, 'Failed to sign in. Check your credentials.'), 'error');
+      }
       setLoadingType(null);
+    }
+  };
+
+  const handleEmailVerification = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = emailVerificationCode.trim();
+    if (code.length !== 6) {
+      setErrors({ emailVerificationCode: 'Enter the 6-digit verification code' });
+      return;
+    }
+
+    setLoadingType('local');
+    try {
+      await verifyOTP(email, code);
+      showToast('Email verified. Welcome back!', 'success');
+      navigate('/home');
+    } catch (err: any) {
+      const message = getApiErrorMessage(err, 'Invalid or expired verification code.');
+      setErrors({ emailVerificationCode: message });
+      showToast(message, 'error');
+      setLoadingType(null);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (verificationResendCooldown > 0) return;
+
+    try {
+      await resendVerification(email);
+      setVerificationResendCooldown(30);
+      showToast('Verification code resent successfully.', 'success');
+    } catch (err: any) {
+      showToast(getApiErrorMessage(err, 'Failed to resend verification code.'), 'error');
     }
   };
 
@@ -141,7 +200,7 @@ export const LoginPage: React.FC = () => {
               Continue with 42 Intra
             </Button>
           </form>
-        ) : (
+        ) : step === '2fa' ? (
           <div className="flex flex-col">
             <div className="w-[48px] h-[48px] bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-[16px] text-indigo-400 text-[1.5rem]">
               <ShieldIcon />
@@ -158,7 +217,9 @@ export const LoginPage: React.FC = () => {
                   showToast('2FA verified. Welcome back!', 'success');
                   navigate('/home');
                 } catch (err: any) {
-                  setErrors({ twoFactorCode: err.message || 'Invalid code' });
+                  const message = err.message || 'Invalid 2FA code';
+                  setErrors({ twoFactorCode: message });
+                  showToast(message, 'error');
                   setLoadingType(null);
                 }
               } else {
@@ -183,6 +244,66 @@ export const LoginPage: React.FC = () => {
             </form>
             
             <button type="button" className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+              ← Back to Login
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col">
+            <div className="w-[48px] h-[48px] bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-[16px] text-indigo-400 text-[1.5rem]">
+              <ShieldIcon />
+            </div>
+            <h2 className="text-[1.35rem] font-bold mb-[8px] text-white text-center">Verify your email</h2>
+            <p className="text-muted text-[0.95rem] mb-[24px] text-center">
+              Enter the 6-digit code sent to {email} to finish signing in.
+            </p>
+
+            <form style={{ width: '100%', marginTop: '10px' }} onSubmit={handleEmailVerification} noValidate>
+              <Input
+                label="6-Digit Verification Code"
+                type="text"
+                id="emailVerificationCode"
+                placeholder="123456"
+                value={emailVerificationCode}
+                onChange={(e) => setEmailVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                error={errors.emailVerificationCode}
+                required
+              />
+              <div style={{ marginTop: 20 }}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  isLoading={isLoading && loadingType === 'local'}
+                  disabled={emailVerificationCode.length !== 6}
+                >
+                  Verify Email & Login →
+                </Button>
+              </div>
+            </form>
+
+            <div style={{ marginTop: 20, textAlign: 'center' }}>
+              {verificationResendCooldown > 0 ? (
+                <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  Resend code in {verificationResendCooldown}s
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResendVerification}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
+                  disabled={isLoading}
+                >
+                  Resend Code
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80"
+              onClick={() => setStep('credentials')}
+              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+            >
               ← Back to Login
             </button>
           </div>
