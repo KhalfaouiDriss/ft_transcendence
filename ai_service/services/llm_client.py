@@ -24,7 +24,7 @@ def parse_json(content: str) -> dict:
     return json.loads(content[start:])
 
 
-async def generate_json(prompt: str) -> dict:
+async def generate_json(prompt: str, system_prompt: str) -> dict:
     settings = get_settings()
 
     if not settings.groq_api_key:
@@ -33,6 +33,10 @@ async def generate_json(prompt: str) -> dict:
     payload = {
         "model": settings.groq_model,
         "messages": [
+            {
+                "role": "system",
+                "content": system_prompt,
+            },
             {
                 "role": "user",
                 "content": prompt,

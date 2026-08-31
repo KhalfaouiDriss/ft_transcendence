@@ -10,7 +10,7 @@ app = FastAPI(title="Quiz service")
 
 
 @app.get("/health", include_in_schema=False)
-async def health() -> dict[str, str]:
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 @app.post("/quiz/generate", response_model=QuizResponse)
