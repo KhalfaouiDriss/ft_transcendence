@@ -26,7 +26,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isStarting, setIsStarting] = useState(false);
   const [showRulesOverlay, setShowRulesOverlay] = useState(false);
 
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, addNotification } = useAuth();
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -76,6 +76,9 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setPlayers((prev) => {
         if (prev.some((p) => String(p.id).toLowerCase() === String(pId).toLowerCase())) return prev;
         showToast(`${nickname} joined the lobby!`, 'info');
+        if (String(pId).toLowerCase() !== String(user?.id).toLowerCase()) {
+          addNotification(`${nickname} joined ${room.name || 'your lobby'}.`, 'info');
+        }
         return [...prev, {
           id: pId,
           nickname,
@@ -94,6 +97,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setPlayers((prev) => {
         if (!prev.some((p) => String(p.id).toLowerCase() === String(playerId).toLowerCase())) return prev;
         showToast(`${nickname} left the room`, 'info');
+        addNotification(`${nickname} left ${room.name || 'your lobby'}.`, 'info');
         return prev.filter((p) => String(p.id).toLowerCase() !== String(playerId).toLowerCase());
       });
     });
@@ -127,6 +131,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribeStart = wsService.on('room:started', () => {
       setIsStarting(false);
       setShowRulesOverlay(true);
+      addNotification(`The game in ${room.name || 'your lobby'} is starting.`, 'success', `game-started-${room.code}`);
       // Give players time to read rules while AI generation happens in the background
       setTimeout(() => {
         setShowRulesOverlay(false);
@@ -140,10 +145,12 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ? message.replace(/^Error:\s*/, '')
         : 'Unable to start the game. Please try again.';
       showToast(errorMessage, 'error');
+      addNotification(errorMessage, 'info');
     });
 
     const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
       showToast('The room has been canceled by the host.', 'warning');
+      addNotification('Your room was canceled by the host.', 'info');
       setRoom(null);
       setPlayers([]);
       navigate('/home');
@@ -158,7 +165,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubscribeError();
       unsubscribeDisbanded();
     };
-  }, [room?.code, navigate, showToast]);
+  }, [room?.code, navigate, showToast, addNotification, user?.id]);
 
   return (
     <RoomContext.Provider

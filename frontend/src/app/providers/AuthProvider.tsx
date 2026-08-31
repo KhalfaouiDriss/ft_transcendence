@@ -2,11 +2,12 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useCallback,
   useRef,
   useState,
 } from "react";
 
-import { User } from "@/types";
+import { AppNotification, NotificationKind, User } from "@/types";
 import { stompService } from "@/services/stomp.service";
 import { API_BASE_URL, ApiClient, toApiError } from "../../services/api";
 
@@ -15,8 +16,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isInitializing: boolean;
-  notifications: string[];
-  addNotification: (msg: string) => void;
+  notifications: AppNotification[];
+  addNotification: (message: string, kind?: NotificationKind, id?: string) => void;
   clearNotifications: () => void;
   login: (email: string, password: string) => Promise<{ requires2fa: boolean }>;
   verify2FALogin: (code: string) => Promise<void>;
@@ -41,16 +42,94 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
-  const [notifications, setNotifications] = useState<string[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const initializationStarted = useRef(false);
+  const notificationHydrationPending = useRef(false);
 
-  const addNotification = (msg: string) => {
-    setNotifications(prev => [msg, ...prev]);
-  };
+  const addNotification = useCallback(
+    (message: string, kind: NotificationKind = 'info', id?: string) => {
+      setNotifications((prev) => {
+        if (id && prev.some((notification) => notification.id === id)) return prev;
 
-  const clearNotifications = () => {
-    setNotifications([]);
-  };
+        return [
+          {
+            id: id || `notification-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            message,
+            createdAt: new Date().toISOString(),
+            kind,
+          },
+          ...prev,
+        ].slice(0, 25);
+      });
+    },
+    [],
+  );
+
+  const clearNotifications = useCallback(() => setNotifications([]), []);
+
+  // Keep notifications available after navigation or a page refresh, scoped to the account.
+  useEffect(() => {
+    if (!user?.id) {
+      notificationHydrationPending.current = false;
+      setNotifications([]);
+      return;
+    }
+
+    notificationHydrationPending.current = true;
+    const storageKey = `aitquiz.notifications.${user.id}`;
+    try {
+      const stored = window.localStorage.getItem(storageKey);
+      const parsed = stored ? JSON.parse(stored) : [];
+      const restored: AppNotification[] = Array.isArray(parsed)
+        ? parsed.map((item, index) => {
+            // Migrate the previous string-only notification shape if one exists.
+            if (typeof item === 'string') {
+              return {
+                id: `legacy-${index}`,
+                message: item,
+                createdAt: new Date().toISOString(),
+                kind: 'info' as const,
+              };
+            }
+            return item;
+          })
+        : [];
+
+      setNotifications(
+        stored !== null && Array.isArray(parsed)
+          ? restored
+          : [
+              {
+                id: `welcome-${user.id}`,
+                message: `Welcome back, ${user.nickname}! Your next quiz is waiting.`,
+                createdAt: new Date().toISOString(),
+                kind: 'info',
+              },
+            ],
+      );
+    } catch {
+      setNotifications([
+        {
+          id: `welcome-${user.id}`,
+          message: `Welcome back, ${user.nickname}! Your next quiz is waiting.`,
+          createdAt: new Date().toISOString(),
+          kind: 'info',
+        },
+      ]);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id || notificationHydrationPending.current) {
+      notificationHydrationPending.current = false;
+      return;
+    }
+    try {
+      window.localStorage.setItem(`aitquiz.notifications.${user.id}`, JSON.stringify(notifications));
+    } catch {
+      // Notifications still work for the current session if storage is unavailable.
+    }
+  }, [notifications, user?.id]);
 
   const isAuthenticated = !!user;
 
@@ -145,23 +224,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const verify2FALogin = async (code: string) => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      await ApiClient.post("/auth/login/verify", { code: parseInt(code) });
+      try {
+        await ApiClient.post("/auth/login/verify", { code: parseInt(code) });
+      } catch (error: any) {
+        ApiClient.setAuthenticationActive(false);
+        throw toApiError(error, "Invalid 2FA code.");
+      }
 
-      ApiClient.setAuthenticationActive(true);
-      const me = await ApiClient.get<any>("/users/me");
-      
-      const userData = me.data;
-      setUser({
-        ...userData,
-        score: userData.score,
-        globalRank: userData.globalRank,
-        is2faEnabled: true,
-      });
-    } catch (error: any) {
-      ApiClient.setAuthenticationActive(false);
-      throw toApiError(error, "Invalid 2FA code.");
+      try {
+        ApiClient.setAuthenticationActive(true);
+        const me = await ApiClient.get<any>("/users/me");
+
+        const userData = me.data;
+        setUser({
+          ...userData,
+          score: userData.score,
+          globalRank: userData.globalRank,
+          is2faEnabled: true,
+        });
+      } catch (error: any) {
+        ApiClient.setAuthenticationActive(false);
+        throw toApiError(error, "2FA was verified, but your account could not be loaded.");
+      }
     } finally {
       setIsLoading(false);
     }
