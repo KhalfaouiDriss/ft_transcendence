@@ -67,18 +67,15 @@ app:
   auth:
     code-hmac-secret: ${AUTH_CODE_HMAC_SECRET:}
     max-code-attempts: 5
-    resend-cooldown-seconds: 60
-    pending-two-factor-max-attempts: 5
+    pending-two-factor-max-attempts: 10
     code-issue-limit: 3
     code-issue-client-limit: 20
-    registration-attempt-limit: 20
-    registration-attempt-window-minutes: 60
     login-limit: 10
     login-client-limit: 50
     verification-limit: 10
     verification-client-limit: 30
-    rate-window-minutes: 15
-    client-issue-window-minutes: 60
+    rate-window-seconds: 30
+    client-issue-window-seconds: 30
 
   security:
     cookie-secure: ${COOKIE_SECURE:true}

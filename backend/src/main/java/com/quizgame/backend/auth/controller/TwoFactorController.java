@@ -2,6 +2,7 @@ package com.quizgame.backend.auth.controller;
 
 import com.quizgame.backend.auth.dto.TwoFactorSetupResponse;
 import com.quizgame.backend.auth.dto.TwoFactorVerifyRequest;
+import com.quizgame.backend.auth.security.AuthRateLimiter;
 import com.quizgame.backend.auth.service.TwoFactorService;
 import com.quizgame.backend.common.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -9,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,9 +25,11 @@ import java.util.UUID;
 public class TwoFactorController {
 
 	private final TwoFactorService twoFactorService;
+	private final AuthRateLimiter authRateLimiter;
 
-	public TwoFactorController(TwoFactorService twoFactorService) {
+	public TwoFactorController(TwoFactorService twoFactorService, AuthRateLimiter authRateLimiter) {
 		this.twoFactorService = twoFactorService;
+		this.authRateLimiter = authRateLimiter;
 	}
 
 	@Operation(summary = "Setup 2FA", description = "Generates a TOTP secret and returns a QR code URI for the authenticator app.")
@@ -52,9 +56,11 @@ public class TwoFactorController {
 	@PostMapping("/verify")
 	public ResponseEntity<ApiResponse<String>> verify(
 			@AuthenticationPrincipal UserDetails userDetails,
+			HttpServletRequest httpRequest,
 			@Valid @RequestBody TwoFactorVerifyRequest request) {
 
 		UUID userId = UUID.fromString(userDetails.getUsername());
+		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
 		twoFactorService.verify(userId, request.getCode());
 		return ResponseEntity.ok(ApiResponse.success("2FA has been enabled successfully."));
 	}
@@ -67,9 +73,11 @@ public class TwoFactorController {
 	@PostMapping("/disable")
 	public ResponseEntity<ApiResponse<String>> disable(
 			@AuthenticationPrincipal UserDetails userDetails,
+			HttpServletRequest httpRequest,
 			@Valid @RequestBody TwoFactorVerifyRequest request) {
 
 		UUID userId = UUID.fromString(userDetails.getUsername());
+		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
 		twoFactorService.disable(userId, request.getCode());
 		return ResponseEntity.ok(ApiResponse.success("2FA has been disabled."));
 	}

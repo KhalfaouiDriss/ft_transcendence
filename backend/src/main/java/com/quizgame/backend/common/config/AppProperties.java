@@ -57,17 +57,11 @@ public class AppProperties {
         @Min(1)
         private int maxCodeAttempts = 5;
         @Min(1)
-        private int resendCooldownSeconds = 60;
-        @Min(1)
-        private int pendingTwoFactorMaxAttempts = 5;
+        private int pendingTwoFactorMaxAttempts = 10;
         @Min(1)
         private int codeIssueLimit = 3;
         @Min(1)
         private int codeIssueClientLimit = 20;
-        @Min(1)
-        private int registrationAttemptLimit = 20;
-        @Min(1)
-        private int registrationAttemptWindowMinutes = 60;
         @Min(1)
         private int loginLimit = 10;
         @Min(1)
@@ -77,9 +71,9 @@ public class AppProperties {
         @Min(1)
         private int verificationClientLimit = 30;
         @Min(1)
-        private int rateWindowMinutes = 15;
+        private int rateWindowSeconds = 30;
         @Min(1)
-        private int clientIssueWindowMinutes = 60;
+        private int clientIssueWindowSeconds = 30;
     }
 
     @Getter

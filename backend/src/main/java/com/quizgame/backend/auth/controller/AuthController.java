@@ -63,7 +63,6 @@ public class AuthController {
 	@PostMapping("/register")
 	public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request,
 			HttpServletRequest httpRequest) {
-		authRateLimiter.checkRegistrationAttempt(httpRequest.getRemoteAddr());
 		authService.register(request, httpRequest.getRemoteAddr());
 		return ResponseEntity.status(HttpStatus.CREATED)
 				.body(ApiResponse.success("Registration successful. Please check your email for a verification code."));

@@ -100,7 +100,7 @@ public class SessionAuthenticationService {
 		if (!(value instanceof PendingTwoFactor pending))
 			return;
 		int attempts = pending.failedAttempts() + 1;
-		if (attempts >= pendingTwoFactorMaxAttempts) {
+		if (attempts > pendingTwoFactorMaxAttempts) {
 			session.removeAttribute(PENDING_2FA);
 			return;
 		}

@@ -24,30 +24,24 @@ public class AuthRateLimiter {
 	}
 
 	public void checkCodeIssue(String identity, String clientAddress) {
-		consume("issue:cooldown:" + identity, 1, Duration.ofSeconds(properties.getResendCooldownSeconds()));
 		consume("issue:identity:" + identity, properties.getCodeIssueLimit(),
-				Duration.ofMinutes(properties.getRateWindowMinutes()));
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
 		consume("issue:client:" + clientAddress, properties.getCodeIssueClientLimit(),
-				Duration.ofMinutes(properties.getClientIssueWindowMinutes()));
-	}
-
-	public void checkRegistrationAttempt(String clientAddress) {
-		consume("register:client:" + clientAddress, properties.getRegistrationAttemptLimit(),
-				Duration.ofMinutes(properties.getRegistrationAttemptWindowMinutes()));
+				Duration.ofSeconds(properties.getClientIssueWindowSeconds()));
 	}
 
 	public void checkLogin(String identity, String clientAddress) {
 		consume("login:identity:" + identity, properties.getLoginLimit(),
-				Duration.ofMinutes(properties.getRateWindowMinutes()));
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
 		consume("login:client:" + clientAddress, properties.getLoginClientLimit(),
-				Duration.ofMinutes(properties.getRateWindowMinutes()));
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
 	}
 
 	public void checkCodeVerification(String identity, String clientAddress) {
 		consume("verify:identity:" + identity, properties.getVerificationLimit(),
-				Duration.ofMinutes(properties.getRateWindowMinutes()));
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
 		consume("verify:client:" + clientAddress, properties.getVerificationClientLimit(),
-				Duration.ofMinutes(properties.getRateWindowMinutes()));
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
 	}
 
 	private void consume(String key, int limit, Duration duration) {
@@ -55,7 +49,7 @@ public class AuthRateLimiter {
 		if (windows.size() >= MAX_BUCKETS) {
 			windows.entrySet().removeIf(entry -> !entry.getValue().expiresAt.isAfter(now));
 			if (windows.size() >= MAX_BUCKETS && !windows.containsKey(key))
-				throw new RateLimitExceededException(60);
+				throw new RateLimitExceededException(30);
 		}
 
 		Window window = windows.compute(key, (ignored, current) -> {

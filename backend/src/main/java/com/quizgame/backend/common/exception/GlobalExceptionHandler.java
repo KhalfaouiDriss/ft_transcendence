@@ -2,6 +2,7 @@ package com.quizgame.backend.common.exception;
 
 import com.quizgame.backend.common.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -44,9 +45,13 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(BadCredentialsException.class)
-	public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex) {
+	public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex,
+			HttpServletRequest request) {
+		String message = request.getRequestURI().endsWith("/auth/login/verify")
+				? "Invalid 2FA code"
+				: "Invalid email or password";
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-				.body(ApiResponse.error("BAD_CREDENTIALS", "Invalid email or password"));
+				.body(ApiResponse.error("BAD_CREDENTIALS", message));
 	}
 
 	@ExceptionHandler(InvalidOneTimeCodeException.class)
