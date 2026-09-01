@@ -77,13 +77,23 @@ export const ForgotPasswordPage: React.FC = () => {
     if (!code) {
       setErrors({ code: 'Verification code is required' });
       return;
-    } else if (code.length < 4) {
-      setErrors({ code: 'Enter a valid verification code' });
+    } else if (!/^\d{6}$/.test(code)) {
+      setErrors({ code: 'Enter the 6-digit verification code' });
       return;
     }
 
     setErrors({});
-    setIsResetModalOpen(true);
+    setIsLoading(true);
+    try {
+      await ApiClient.post('/auth/verify-reset-code', { email, code });
+      setIsResetModalOpen(true);
+    } catch (err: unknown) {
+      const message = getApiErrorMessage(err, 'Invalid or expired verification code.');
+      setErrors({ code: message });
+      showToast(message, 'error');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
@@ -91,8 +101,8 @@ export const ForgotPasswordPage: React.FC = () => {
     const newErrors: any = {};
     if (!newPassword) {
       newErrors.newPassword = 'Password is required';
-    } else if (newPassword.length < 6) {
-      newErrors.newPassword = 'Password must be at least 6 characters';
+    } else if (newPassword.length < 8) {
+      newErrors.newPassword = 'Password must be at least 8 characters';
     }
 
     if (newPassword !== confirmPassword) {
@@ -167,7 +177,7 @@ export const ForgotPasswordPage: React.FC = () => {
               id="forgotCode"
               placeholder="Enter code"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               error={errors.code}
               required
             />
