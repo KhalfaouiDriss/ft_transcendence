@@ -162,4 +162,16 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success(
 				"Password has been reset successfully. You can now log in with your new password."));
 	}
+
+	@Operation(summary = "Verify password reset code")
+	@SecurityRequirements
+	@PostMapping("/verify-reset-code")
+	public ResponseEntity<ApiResponse<String>> verifyResetCode(
+			@Valid @RequestBody ResetPasswordCodeRequest request,
+			HttpServletRequest httpRequest) {
+		authRateLimiter.checkCodeVerification(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
+		authService.verifyResetCode(request.getEmail(), request.getCode());
+		return ResponseEntity.ok(ApiResponse.success("Reset code verified."));
+	}
 }

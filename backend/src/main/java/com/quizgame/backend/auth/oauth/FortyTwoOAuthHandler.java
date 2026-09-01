@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Map;
-import java.util.UUID;
 
 @Component
 @Slf4j
@@ -75,11 +74,10 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 		User user;
 		try {
 			user = java.util.Optional.ofNullable(existingOAuthUser).orElseGet(() -> {
-					String nickname = generateUniqueNickname(login);
 					User newUser = User.builder()
 							.firstName(firstName != null ? firstName : login)
 							.lastName(lastName != null ? lastName : "")
-							.nickname(nickname)
+							.nickname(login)
 							.email(email)
 							.oauthProvider("FORTY_TWO")
 							.oauthId(oauthId)
@@ -87,9 +85,9 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 							.emailVerified(true)
 							.hasVerifiedEmail(true)
 							.build();
-					log.info("Created new OAuth user {}", nickname);
+					log.info("Created new OAuth user {}", login);
 					return userRepository.save(newUser);
-				});
+			});
 		} catch (DataIntegrityViolationException ex) {
 			response.sendRedirect(oauthErrorRedirect("identity_conflict"));
 			return;
@@ -116,20 +114,6 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		sessionAuthenticationService.replaceOAuthAuthentication(user.getId(), request, response);
 		response.sendRedirect(appProperties.getOauth().getFrontendRedirectUrl());
-	}
-
-	private String generateUniqueNickname(String login) {
-		if (login == null || login.isBlank())
-			login = "player";
-		String base = login.length() > 25 ? login.substring(0, 25) : login;
-		if (!userRepository.existsByNicknameIgnoreCase(base))
-			return base;
-		for (int i = 1; i <= 999; i++) {
-			String candidate = base + i;
-			if (candidate.length() <= 30 && !userRepository.existsByNicknameIgnoreCase(candidate))
-				return candidate;
-		}
-		return base + UUID.randomUUID().toString().substring(0, 4);
 	}
 
 	private String oauthErrorRedirect(String error) {

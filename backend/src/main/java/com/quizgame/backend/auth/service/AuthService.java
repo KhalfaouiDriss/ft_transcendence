@@ -213,6 +213,16 @@ public class AuthService {
 		log.info("Password reset successfully for user {}", user.getId());
 	}
 
+	@Transactional(noRollbackFor = InvalidOneTimeCodeException.class)
+	public void verifyResetCode(String rawEmail, String code) {
+		String email = IdentityNormalizer.normalizeEmail(rawEmail);
+		User user = userRepository.findByEmail(email).orElseThrow(InvalidOneTimeCodeException::new);
+		PasswordResetToken token = passwordResetTokenRepository
+				.findFirstByUserIdAndUsedFalseOrderByCreatedAtDesc(user.getId())
+				.orElseThrow(InvalidOneTimeCodeException::new);
+		validateResetToken(token, code);
+	}
+
 	private void sendVerificationCode(User user) {
 		String code = generateCode();
 		verificationTokenRepository.invalidateActiveTokens(user.getId());
