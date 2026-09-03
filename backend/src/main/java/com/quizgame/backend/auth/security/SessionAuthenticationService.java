@@ -77,6 +77,14 @@ public class SessionAuthenticationService {
 		rotateCsrfToken(request, response);
 	}
 
+	public void clearAuthentication(HttpServletRequest request, HttpServletResponse response) {
+		removeCurrentSessionRegistration(request);
+		SecurityContext emptyContext = securityContextHolderStrategy.createEmptyContext();
+		securityContextHolderStrategy.setContext(emptyContext);
+		securityContextRepository.saveContext(emptyContext, request, response);
+		clearPendingTwoFactor(request);
+	}
+
 	public UUID requirePendingTwoFactorUser(HttpServletRequest request) {
 		HttpSession session = request.getSession(false);
 		if (session == null)

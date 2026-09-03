@@ -63,10 +63,12 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		User existingOAuthUser = userRepository.findByOauthProviderAndOauthId("FORTY_TWO", oauthId).orElse(null);
 		if (existingOAuthUser == null && (email == null || email.isBlank())) {
+			sessionAuthenticationService.clearAuthentication(request, response);
 			response.sendRedirect(oauthErrorRedirect("missing_email"));
 			return;
 		}
 		if (existingOAuthUser == null && userRepository.existsByEmail(email)) {
+			sessionAuthenticationService.clearAuthentication(request, response);
 			response.sendRedirect(oauthErrorRedirect("email_conflict"));
 			return;
 		}
@@ -89,6 +91,7 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 					return userRepository.save(newUser);
 			});
 		} catch (DataIntegrityViolationException ex) {
+			sessionAuthenticationService.clearAuthentication(request, response);
 			response.sendRedirect(oauthErrorRedirect("identity_conflict"));
 			return;
 		}
