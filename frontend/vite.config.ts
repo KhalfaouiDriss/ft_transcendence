@@ -20,7 +20,8 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8080',
-        changeOrigin: true,
+        // Keep the browser's host so Spring can build a LAN-safe OAuth callback.
+        changeOrigin: false,
       },
     },
   },

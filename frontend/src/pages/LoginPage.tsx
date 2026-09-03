@@ -37,6 +37,19 @@ export const LoginPage: React.FC = () => {
   const location = useLocation();
 
   React.useEffect(() => {
+    const oauthError = new URLSearchParams(location.search).get('oauth_error');
+    if (!oauthError) return;
+
+    const messages: Record<string, string> = {
+      email_conflict: 'This email is already registered. Log in with your email and password instead.',
+      identity_conflict: 'This 42 account could not be linked because its email or nickname is already in use.',
+      missing_email: '42 did not provide an email address, so the account could not be created.',
+    };
+    showToast(messages[oauthError] || '42 login could not be completed.', 'error');
+    navigate('/login', { replace: true });
+  }, [location.search, navigate, showToast]);
+
+  React.useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get('requires2fa') === 'true') {
       setStep('2fa');
