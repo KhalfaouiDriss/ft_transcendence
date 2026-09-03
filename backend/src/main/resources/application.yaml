@@ -44,7 +44,7 @@ spring:
             client-id: ${FORTY_TWO_CLIENT_ID}
             client-secret: ${FORTY_TWO_CLIENT_SECRET}
             authorization-grant-type: authorization_code
-            redirect-uri: ${FORTY_TWO_REDIRECT_URI:https://localhost:3000/api/v1/auth/oauth/forty-two/callback}
+            redirect-uri: ${FORTY_TWO_REDIRECT_URI:{baseUrl}/api/v1/auth/oauth/forty-two/callback}
             scope: public
         provider:
           forty-two:
@@ -95,7 +95,7 @@ app:
     answer-time-limit-seconds: 30
 
   oauth:
-    frontend-redirect-url: ${OAUTH_FRONTEND_REDIRECT:https://localhost:3000/home}
+    frontend-redirect-url: ${OAUTH_FRONTEND_REDIRECT:/home}
 
   websocket:
     use-external-broker: ${USE_EXTERNAL_BROKER:false}

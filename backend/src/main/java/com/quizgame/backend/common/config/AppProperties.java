@@ -95,7 +95,7 @@ public class AppProperties {
     @Getter
     @Setter
     public static class OAuth {
-        private String frontendRedirectUrl = "https://localhost:3000/home";
+        private String frontendRedirectUrl = "/home";
     }
 
     @Getter
