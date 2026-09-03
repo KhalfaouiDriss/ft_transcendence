@@ -39,9 +39,9 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-[20px] flex items-center justify-center p-[20px] z-[1000] animate-[fadeIn_0.25s_ease]" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-[20px] flex items-center justify-center p-[20px] z-[1000] overflow-y-auto animate-[fadeIn_0.25s_ease]" onClick={onClose}>
       <div
-        className="w-full bg-[#141414] border border-border rounded-[24px] p-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.5)] animate-[modalAppear_0.3s_cubic-bezier(0.16,1,0.3,1)] max-h-[90vh] overflow-y-auto"
+        className="w-full my-auto bg-[#141414] border border-border rounded-[24px] p-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.5)] animate-[modalAppear_0.3s_cubic-bezier(0.16,1,0.3,1)] max-h-[90vh] overflow-y-auto"
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"

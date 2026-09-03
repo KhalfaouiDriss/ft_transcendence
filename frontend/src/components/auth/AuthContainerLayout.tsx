@@ -16,10 +16,16 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
   const isForgot = mode === 'forgot-password';
 
   return (
-    <main className="min-h-screen flex items-center justify-center py-[24px] px-[20px] relative overflow-x-hidden">
+    <main className="min-h-screen w-full flex flex-col justify-center items-center py-[40px] px-[20px] relative overflow-y-auto overflow-x-hidden">
       <BackgroundDecoration />
 
-      <div className={`w-full max-w-[1050px] grid grid-cols-2 gap-[35px] items-center z-10 transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[850px]:grid-cols-1 max-[850px]:max-w-[520px] max-[850px]:![grid-template-areas:'intro'_'card'] ${isSignup ? "[grid-template-areas:'card_intro']" : "[grid-template-areas:'intro_card']"}`}>
+      <div className={`w-full max-w-[1050px] my-auto grid grid-cols-2 gap-[35px] items-center z-10 transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[850px]:grid-cols-1 max-[850px]:max-w-[520px] max-[850px]:my-[16px] ${
+        isForgot
+          ? "max-[850px]:![grid-template-areas:'card'_'intro'] [grid-template-areas:'intro_card']"
+          : isSignup
+            ? "max-[850px]:![grid-template-areas:'card'_'intro'] [grid-template-areas:'card_intro']"
+            : "max-[850px]:![grid-template-areas:'card'_'intro'] [grid-template-areas:'intro_card']"
+      }`}>
         {/* INTRO SIDEBAR (SWAPS PLACES ACCORDING TO MODE) */}
         <section className="[grid-area:intro] py-[20px] px-[30px] transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[850px]:text-center max-[850px]:p-[15px]">
           <div className="inline-flex items-center gap-[10px] text-[1.35rem] font-extrabold tracking-[-0.04em] mb-[35px] max-[850px]:mb-[20px]">

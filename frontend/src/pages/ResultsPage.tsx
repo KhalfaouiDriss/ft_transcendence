@@ -222,10 +222,10 @@ export const ResultsPage: React.FC = () => {
         </div>
 
         {/* 3D PODIUM SECTION */}
-        <div className="max-w-[950px] mx-auto mb-[60px] grid grid-cols-[1fr_1.15fr_1fr] items-end gap-[20px] max-[800px]:grid-cols-1 max-[800px]:items-stretch">
+        <div className="max-w-[950px] mx-auto mb-[60px] grid grid-cols-[1fr_1.15fr_1fr] items-end gap-[20px] max-[800px]:grid-cols-1 max-[800px]:items-stretch max-[800px]:max-w-[420px]">
           {/* SECOND PLACE */}
           {secondPlace ? (
-            <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] !bg-cover !bg-center" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBg})` }}>
+            <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] !bg-cover !bg-center max-[800px]:order-2" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBg})` }}>
               <div className="text-[1.5rem]"></div>
               <Avatar src={secondPlace.avatarUrl} name={secondPlace.nickname} size="lg" />
               <strong className="text-[1.1rem] text-white">{secondPlace.nickname}</strong>
@@ -233,12 +233,12 @@ export const ResultsPage: React.FC = () => {
               <div className="w-full p-[12px] rounded-[12px] font-[900] tracking-[0.1em] mt-[10px] bg-slate-200/20 text-slate-200">2ND</div>
             </Card>
           ) : (
-            <div className="flex flex-col items-center text-center gap-[10px] opacity-30" />
+            <div className="flex flex-col items-center text-center gap-[10px] opacity-30 max-[800px]:order-2" />
           )}
 
           {/* FIRST PLACE */}
-          <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] min-h-[330px] border-yellow/55 shadow-[0_20px_70px_rgba(250,204,21,0.15)] !bg-cover !bg-center" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBg})` }}>
-            <div className="text-[1.5rem]">👑</div>
+          <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] min-h-[330px] border-yellow/55 shadow-[0_20px_70px_rgba(250,204,21,0.15)] !bg-cover !bg-center max-[800px]:order-1 max-[800px]:min-h-auto" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBg})` }}>
+            <div className="text-[1.5rem]"></div>
             <Avatar src={firstPlace.avatarUrl} name={firstPlace.nickname} size="xl" />
             <strong className="text-[1.3rem] text-yellow font-[900]">{firstPlace.nickname}</strong>
             <span className="text-[0.85rem] font-[800] text-yellow-light">{firstPlace.score.toLocaleString()} PTS</span>
@@ -247,7 +247,7 @@ export const ResultsPage: React.FC = () => {
 
           {/* THIRD PLACE */}
           {thirdPlace ? (
-            <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] !bg-cover !bg-center" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBg})` }}>
+            <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] !bg-cover !bg-center max-[800px]:order-3" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBg})` }}>
               <div className="text-[1.5rem]"></div>
               <Avatar src={thirdPlace.avatarUrl} name={thirdPlace.nickname} size="lg" />
               <strong className="text-[1.1rem] text-white">{thirdPlace.nickname}</strong>
@@ -255,7 +255,7 @@ export const ResultsPage: React.FC = () => {
               <div className="w-full p-[12px] rounded-[12px] font-[900] tracking-[0.1em] mt-[10px] bg-amber-600/20 text-amber-500">3RD</div>
             </Card>
           ) : (
-            <div className="flex flex-col items-center text-center gap-[10px] opacity-30" />
+            <div className="flex flex-col items-center text-center gap-[10px] opacity-30 max-[800px]:order-3" />
           )}
         </div>
 
