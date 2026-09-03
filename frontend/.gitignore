@@ -12,14 +12,6 @@ out/
 .vite/
 frontend/.vite/
 
-# Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-frontend/.env*
-
 # Log files
 logs
 *.log
