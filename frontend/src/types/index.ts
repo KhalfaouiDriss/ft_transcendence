@@ -60,6 +60,7 @@ export interface Player {
   isHost: boolean;
   selectedAnswerIndex?: number | null;
   hasAnswered?: boolean;
+  hasLeft?: boolean;
 }
 
 export interface QuizRoom {

@@ -12,6 +12,7 @@ import { QuestionOptionCard } from '@/components/game/QuestionOptionCard';
 import { Player, Question } from '@/types';
 import { wsService } from '@/services/websocket.service';
 import { ApiClient, getApiErrorMessage } from '@/services/api';
+import { RoomService } from '@/services/room.service';
 import { useToast } from '@/components/ui/Toast';
 import { useRoom } from '@/app/providers/RoomProvider';
 
@@ -87,10 +88,64 @@ export const GamePage: React.FC = () => {
   const timeLimitRef = useRef<number>(30);
 
   const [players, setPlayers] = useState<Player[]>([]);
+  const [leftPlayerIds, setLeftPlayerIds] = useState<Set<string>>(new Set());
+  const leftPlayerIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => { leftPlayerIdsRef.current = leftPlayerIds; }, [leftPlayerIds]);
+
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   // Use a ref to always have the latest players for navigation
   const playersRef = useRef<Player[]>([]);
   useEffect(() => { playersRef.current = players; }, [players]);
+
+  // Intercept browser back button and unload while inside the game
+  useEffect(() => {
+    // Push dummy history entry so the back button is trapped initially
+    window.history.pushState({ inGame: true }, '', window.location.href);
+
+    const handlePopState = () => {
+      // Re-push history entry so the browser doesn't change route
+      window.history.pushState({ inGame: true }, '', window.location.href);
+      setIsLeaveModalOpen(true);
+    };
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
+
+  const handleConfirmLeave = async () => {
+    if (!gameId || isLeaving) return;
+    setIsLeaving(true);
+    try {
+      // Notify backend via REST API that player left room
+      await RoomService.leaveRoom(gameId);
+      // Broadcast via WebSocket
+      wsService.send('room:player_left', {
+        playerId: user?.id,
+        nickname: user?.nickname,
+        roomCode: gameId,
+      });
+    } catch (err) {
+      console.warn('Error notifying server of leave:', err);
+    } finally {
+      setGlobalRoom(null);
+      setGlobalPlayers([]);
+      showToast('You left the game. This match will not count for you.', 'info');
+      setIsLeaveModalOpen(false);
+      navigate('/home', { replace: true });
+    }
+  };
 
   /**
    * Format a question broadcast (from WebSocket or REST) into the local Question type.
@@ -245,16 +300,45 @@ export const GamePage: React.FC = () => {
         setLiveQuestion((prev) => prev ? { ...prev, correctOptionId: data.correctAnswerId } : null);
       }
       if (data.playerScores && data.playerScores.length > 0) {
-        setPlayers(
-          data.playerScores.map((ps: any) => ({
-            id: ps.userId || ps.playerId || ps.id,
-            nickname: ps.nickname,
-            avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId || ps.playerId || ps.id}`,
-            score: ps.score || 0,
-            isReady: true,
-            isHost: false,
-          }))
-        );
+        setPlayers((prevPlayers) => {
+          const incomingMap = new Map<string, any>(
+            data.playerScores.map((ps: any) => [
+              String(ps.userId || ps.playerId || ps.id).toLowerCase(),
+              ps,
+            ])
+          );
+
+          // Update existing players while preserving those who left
+          const updated = prevPlayers.map((p) => {
+            const pIdLower = String(p.id).toLowerCase();
+            const ps = incomingMap.get(pIdLower);
+            const isLeft = leftPlayerIdsRef.current.has(pIdLower) || Boolean(p.hasLeft);
+            if (ps) {
+              incomingMap.delete(pIdLower);
+              return {
+                ...p,
+                score: ps.score || 0,
+                hasLeft: isLeft,
+              };
+            }
+            return { ...p, hasLeft: isLeft };
+          });
+
+          // Append any newly reported players
+          incomingMap.forEach((ps: any, pIdLower: string) => {
+            updated.push({
+              id: ps.userId || ps.playerId || ps.id,
+              nickname: ps.nickname,
+              avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pIdLower}`,
+              score: ps.score || 0,
+              isReady: true,
+              isHost: false,
+              hasLeft: leftPlayerIdsRef.current.has(pIdLower),
+            });
+          });
+
+          return updated;
+        });
       }
       // Jackson may serialize boolean isFinal as "final" (JavaBean convention) — check both
       const isFinalScore = data.isFinal ?? data.final ?? false;
@@ -268,6 +352,34 @@ export const GamePage: React.FC = () => {
           navigate(`/game/${gameId}/results`, { state: { players: playersRef.current }, replace: true });
         }, 4500);
       }
+    });
+
+    const unsubscribePlayerLeft = wsService.on('room:player_left', (data: any) => {
+      const playerId = String(data?.id || data?.userId || data?.playerId || '');
+      if (!playerId) return;
+      const nickname = data?.nickname || data?.userNickname || 'A player';
+      showToast(`${nickname} left the game`, 'info');
+
+      setLeftPlayerIds((prev) => {
+        const next = new Set(prev);
+        next.add(playerId.toLowerCase());
+        return next;
+      });
+
+      setPlayers((prev) =>
+        prev.map((p) =>
+          String(p.id).toLowerCase() === playerId.toLowerCase()
+            ? { ...p, hasLeft: true }
+            : p
+        )
+      );
+    });
+
+    const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
+      showToast('The game was terminated because the host left.', 'warning');
+      setGlobalRoom(null);
+      setGlobalPlayers([]);
+      navigate('/home', { replace: true });
     });
 
     // The backend publishes this only after scores and rank snapshots are committed.
@@ -285,6 +397,8 @@ export const GamePage: React.FC = () => {
       if (resultsFallbackTimer) clearTimeout(resultsFallbackTimer);
       unsubscribeQuestion();
       unsubscribeScores();
+      unsubscribePlayerLeft();
+      unsubscribeDisbanded();
       unsubscribeState();
     };
   }, [gameId, navigate, showToast, formatQuestion]);
@@ -363,29 +477,54 @@ export const GamePage: React.FC = () => {
             </div>
             {/* Scrollable list */}
             <div className="flex flex-col gap-[12px] max-h-[520px] overflow-y-auto pl-[8px] pr-[4px] py-[8px] custom-scrollbar">
-              {sortedPlayers.map((player, idx) => (
-                <div
-                  key={player.id}
-                  className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border bg-white/5 transition-all duration-250 overflow-visible ${
-                    player.id === user?.id 
-                      ? 'border-yellow/55 bg-[linear-gradient(135deg,rgba(250,204,21,0.12),rgba(255,255,255,0.04))]' 
-                      : 'border-border'
-                  }`}
-                >
-                  <span className="absolute -top-[8px] -left-[8px] w-[26px] h-[26px] rounded-full bg-yellow text-[#111] text-[0.76rem] font-[900] flex items-center justify-center z-[5] shadow-[0_0_12px_rgba(250,204,21,0.35)]">
-                    #{idx + 1}
-                  </span>
-                  <Avatar src={player.avatarUrl} name={player.nickname} size="md" />
-                  <div className="min-w-0">
-                    <div className="max-w-[150px] overflow-hidden whitespace-nowrap text-ellipsis text-[0.9rem] font-[800] text-white">
-                      {player.nickname}
+              {sortedPlayers.map((player, idx) => {
+                const isLeft = Boolean(player.hasLeft || leftPlayerIds.has(String(player.id).toLowerCase()));
+                return (
+                  <div
+                    key={player.id}
+                    className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border transition-all duration-250 overflow-visible ${
+                      isLeft
+                        ? 'border-white/5 bg-zinc-900/60 opacity-50 grayscale'
+                        : player.id === user?.id 
+                          ? 'border-yellow/55 bg-[linear-gradient(135deg,rgba(250,204,21,0.12),rgba(255,255,255,0.04))]' 
+                          : 'border-border bg-white/5'
+                    }`}
+                  >
+                    <span className={`absolute -top-[8px] -left-[8px] w-[26px] h-[26px] rounded-full text-[0.76rem] font-[900] flex items-center justify-center z-[5] ${
+                      isLeft
+                        ? 'bg-zinc-700 text-zinc-400 shadow-none'
+                        : 'bg-yellow text-[#111] shadow-[0_0_12px_rgba(250,204,21,0.35)]'
+                    }`}>
+                      #{idx + 1}
+                    </span>
+                    <div className="relative">
+                      <Avatar src={player.avatarUrl} name={player.nickname} size="md" />
+                      {isLeft && (
+                        <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-zinc-600 rounded-full border-2 border-[#191723]" />
+                      )}
                     </div>
-                    <div className="mt-[3px] text-[0.82rem] text-yellow font-[700]">
-                      {player.score.toLocaleString()} PTS
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <div className={`max-w-[110px] overflow-hidden whitespace-nowrap text-ellipsis text-[0.9rem] font-[800] ${
+                          isLeft ? 'text-zinc-400 line-through' : 'text-white'
+                        }`}>
+                          {player.nickname}
+                        </div>
+                        {isLeft && (
+                          <span className="text-[0.62rem] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 tracking-wider">
+                            LEFT
+                          </span>
+                        )}
+                      </div>
+                      <div className={`mt-[3px] text-[0.82rem] font-[700] ${
+                        isLeft ? 'text-zinc-500' : 'text-yellow'
+                      }`}>
+                        {player.score.toLocaleString()} PTS
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </aside>
 
@@ -430,6 +569,52 @@ export const GamePage: React.FC = () => {
           </div>
         </Card>
       </div>      </div>
+
+      {/* LEAVE GAME CONFIRMATION MODAL */}
+      <Modal
+        isOpen={isLeaveModalOpen}
+        onClose={() => {
+          if (!isLeaving) setIsLeaveModalOpen(false);
+        }}
+        title="Leave Game?"
+        subtitle="Are you sure you want to exit the match?"
+        maxWidth="480px"
+      >
+        <div className="flex flex-col gap-[20px] pt-[10px]">
+          <div className="p-[16px] rounded-[16px] bg-red-500/10 border border-red-500/30 text-red-200 text-[0.9rem] leading-[1.5]">
+            <strong className="block text-red-400 font-bold mb-[4px] text-[0.95rem]">
+              ⚠️ Match Forfeiture Notice
+            </strong>
+            Leaving now means this game <strong>will not count for you</strong>. Your score will be forfeited, and other players will see that you have left the match.
+          </div>
+
+          <p className="text-muted text-[0.88rem] leading-[1.5]">
+            Do you wish to leave and return to the Home page, or stay and continue playing with your opponents?
+          </p>
+
+          <div className="flex items-center justify-end gap-[12px] mt-[10px] max-[500px]:flex-col-reverse">
+            <Button
+              variant="secondary"
+              size="md"
+              fullWidth
+              onClick={() => setIsLeaveModalOpen(false)}
+              disabled={isLeaving}
+            >
+              Stay in Game
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              fullWidth
+              onClick={handleConfirmLeave}
+              isLoading={isLeaving}
+              className="!bg-red-500 hover:!bg-red-600 !text-white !shadow-[0_0_20px_rgba(239,68,68,0.35)]"
+            >
+              Leave Game
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

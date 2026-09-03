@@ -135,7 +135,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Give players time to read rules while AI generation happens in the background
       setTimeout(() => {
         setShowRulesOverlay(false);
-        navigate(`/game/${room.code}`);
+        navigate(`/game/${room.code}`, { replace: true });
       }, 5000);
     });
 
