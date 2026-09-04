@@ -61,12 +61,12 @@ public class GameOrchestrator {
 	private final Map<String, ActiveGameSession> activeSessions = new ConcurrentHashMap<>();
 
 	public GameOrchestrator(GameService gameService,
-			RoomService roomService,
-			GameRepository gameRepository,
-			GameQuestionRepository gameQuestionRepository,
-			GameEventPublisher eventPublisher,
-			ThreadPoolTaskScheduler gameScheduler,
-			@org.springframework.context.annotation.Lazy GameOrchestrator self) {
+							RoomService roomService,
+							GameRepository gameRepository,
+							GameQuestionRepository gameQuestionRepository,
+							GameEventPublisher eventPublisher,
+							ThreadPoolTaskScheduler gameScheduler,
+							@org.springframework.context.annotation.Lazy GameOrchestrator self) {
 		this.gameService = gameService;
 		this.roomService = roomService;
 		this.gameRepository = gameRepository;
@@ -183,6 +183,30 @@ public class GameOrchestrator {
 			}
 		}
 		return response;
+	}
+
+	public void handlePlayerLeft(String roomCode, UUID userId) {
+		ActiveGameSession session = activeSessions.get(roomCode);
+		if (session == null)
+			return;
+
+		synchronized (session) {
+			session.getSubmittedUserIds().remove(userId);
+			if (session.isQuestionActive()) {
+				RoomDto roomDetails = roomService.getRoomDetails(roomCode);
+				int expectedParticipants = roomDetails != null ? roomDetails.getCurrentPlayersCount() : 0;
+				if (expectedParticipants > 0 && session.getSubmittedUserIds().size() >= expectedParticipants) {
+					log.info("After player {} left, all {} remaining participants have submitted for question {} in room {}. Advancing early.",
+							userId, expectedParticipants, session.getCurrentQuestionIndex(), roomCode);
+					session.setQuestionActive(false);
+					session.cancelTimer();
+					int currentIndex = session.getCurrentQuestionIndex();
+					gameScheduler.schedule(
+							() -> self.advanceQuestionOrScore(roomCode, currentIndex),
+							Instant.now().plusMillis(1000));
+				}
+			}
+		}
 	}
 
 	/**
@@ -304,7 +328,7 @@ public class GameOrchestrator {
 			QuestionDto questionDto = toQuestionDto(gq);
 
 			long elapsedMs = System.currentTimeMillis() - session.getQuestionStartedAtEpochMs();
-			int remaining = session.isQuestionActive() 
+			int remaining = session.isQuestionActive()
 					? Math.max(0, session.getCurrentTimeLimitSecs() - (int)(elapsedMs / 1000))
 					: 0;
 
@@ -335,26 +359,26 @@ public class GameOrchestrator {
 
 	private static class ActiveGameSession {
 		@Getter
-        private final String roomCode;
+		private final String roomCode;
 		@Getter
-        private final UUID gameId;
+		private final UUID gameId;
 		@Getter
-        private final int totalQuestions;
+		private final int totalQuestions;
 		@Getter
-        @Setter
-        private int currentQuestionIndex = 0;
+		@Setter
+		private int currentQuestionIndex = 0;
 		@Getter
-        @Setter
-        private boolean questionActive = false;
+		@Setter
+		private boolean questionActive = false;
 		@Getter
-        private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
+		private final Set<UUID> submittedUserIds = Collections.synchronizedSet(new HashSet<>());
 		private ScheduledFuture<?> scheduledTimer;
 		@Getter
-        @Setter
-        private long questionStartedAtEpochMs = 0;
+		@Setter
+		private long questionStartedAtEpochMs = 0;
 		@Getter
-        @Setter
-        private int currentTimeLimitSecs = 30;
+		@Setter
+		private int currentTimeLimitSecs = 30;
 
 		public ActiveGameSession(String roomCode, UUID gameId, int totalQuestions) {
 			this.roomCode = roomCode;
@@ -362,7 +386,7 @@ public class GameOrchestrator {
 			this.totalQuestions = totalQuestions;
 		}
 
-        public void setScheduledTimer(ScheduledFuture<?> scheduledTimer) {
+		public void setScheduledTimer(ScheduledFuture<?> scheduledTimer) {
 			cancelTimer();
 			this.scheduledTimer = scheduledTimer;
 		}
@@ -372,5 +396,5 @@ public class GameOrchestrator {
 				scheduledTimer.cancel(false);
 			}
 		}
-    }
+	}
 }

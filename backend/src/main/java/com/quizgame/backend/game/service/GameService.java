@@ -49,16 +49,16 @@ public class GameService {
 	private final GameOrchestrator gameOrchestrator;
 
 	public GameService(GameRepository gameRepository,
-			GameQuestionRepository gameQuestionRepository,
-			GameAnswerRepository gameAnswerRepository,
-			AnswerRepository answerRepository,
-			UserRepository userRepository,
-			RoomRepository roomRepository,
-			QuestionService questionService,
-			PlayerStatsService playerStatsService,
-			AppProperties appProperties,
-			CategoryRepository categoryRepository,
-			@org.springframework.context.annotation.Lazy GameOrchestrator gameOrchestrator) {
+					   GameQuestionRepository gameQuestionRepository,
+					   GameAnswerRepository gameAnswerRepository,
+					   AnswerRepository answerRepository,
+					   UserRepository userRepository,
+					   RoomRepository roomRepository,
+					   QuestionService questionService,
+					   PlayerStatsService playerStatsService,
+					   AppProperties appProperties,
+					   CategoryRepository categoryRepository,
+					   @org.springframework.context.annotation.Lazy GameOrchestrator gameOrchestrator) {
 		this.gameRepository = gameRepository;
 		this.gameQuestionRepository = gameQuestionRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
@@ -188,7 +188,7 @@ public class GameService {
 
 	@Transactional
 	public AnswerSubmissionResponse submitAnswer(String roomCode, UUID userId, AnswerSubmissionRequest request,
-			Integer questionIndexOverride, Integer timeTakenMs) {
+												 Integer questionIndexOverride, Integer timeTakenMs) {
 		Game game = gameRepository.findByRoomCode(roomCode)
 				.orElseThrow(() -> new ResourceNotFoundException("Game not found for room code: " + roomCode));
 
@@ -271,6 +271,19 @@ public class GameService {
 		gameRepository.findByRoomCode(roomCode).ifPresent(this::finishGame);
 	}
 
+	@Transactional
+	public void handlePlayerLeft(String roomCode, UUID userId) {
+		gameRepository.findByRoomCode(roomCode).ifPresent(game -> {
+			List<GameAnswer> answers = gameAnswerRepository.findByGameIdAndUserId(game.getId(), userId);
+			if (answers != null && !answers.isEmpty()) {
+				gameAnswerRepository.deleteAll(answers);
+				log.info("Deleted {} answers for user {} who left active game {}", answers.size(), userId, game.getId());
+			}
+			if (gameOrchestrator != null)
+				gameOrchestrator.handlePlayerLeft(roomCode, userId);
+		});
+	}
+
 	private void finishGame(Game game) {
 		if (game.getStatus() == GameStatus.FINISHED)
 			return;
@@ -297,7 +310,8 @@ public class GameService {
 		List<GameAnswer> allAnswers = gameAnswerRepository.findByGameId(game.getId());
 		if (allAnswers != null) {
 			for (GameAnswer ga : allAnswers) {
-				if (ga.getUser() != null) scoresMap.merge(ga.getUser(), ga.getPointsEarned(), Integer::sum);
+				if (ga.getUser() != null && scoresMap.containsKey(ga.getUser()))
+					scoresMap.merge(ga.getUser(), ga.getPointsEarned(), Integer::sum);
 			}
 		}
 		Category categoryEntity = game.getRoom().getCategoryEntity();
@@ -308,9 +322,9 @@ public class GameService {
 					.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugCat, slugCat))
 					.or(() -> categoryRepository.findAll().stream()
 							.filter(c -> c.getName().equalsIgnoreCase(catStr) ||
-										 c.getSlug().equalsIgnoreCase(slugCat) ||
-										 c.getName().toLowerCase().contains(catStr.toLowerCase()) ||
-										 catStr.toLowerCase().contains(c.getName().toLowerCase()))
+									c.getSlug().equalsIgnoreCase(slugCat) ||
+									c.getName().toLowerCase().contains(catStr.toLowerCase()) ||
+									catStr.toLowerCase().contains(c.getName().toLowerCase()))
 							.findFirst())
 					.orElse(null);
 		}
