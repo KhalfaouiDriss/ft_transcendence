@@ -116,7 +116,7 @@ export const Navbar: React.FC = () => {
       <div className="flex items-center gap-[14px] shrink-0">
         {user && (
           <>
-            <div className="relative mr-[15px]" ref={notifRef}>
+            <div className="relative max-[600px]:static mr-[6px] max-[600px]:mr-0" ref={notifRef}>
               <button
                 onClick={() => setIsNotifOpen((prev) => !prev)}
                 className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex items-center justify-center p-[4px] rounded-full hover:bg-white/10 transition-colors"
@@ -132,34 +132,34 @@ export const Navbar: React.FC = () => {
               </button>
               
               {isNotifOpen && (
-                <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100]">
+                <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100] max-[600px]:fixed max-[600px]:top-[74px] max-[600px]:left-[14px] max-[600px]:right-[14px] max-[600px]:w-auto max-[600px]:max-w-none max-[600px]:shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-[600px]:bg-[#141414]/98 max-[600px]:backdrop-blur-[25px]">
                   <div className="flex justify-between items-center mb-[10px] border-b border-white/10 pb-[8px]">
                     <div>
-                      <h4 className="m-0 text-[0.9rem] text-white">Notifications</h4>
-                      <span className="text-[0.7rem] text-muted">Room activity, results & account updates</span>
+                      <h4 className="m-0 text-[0.9rem] font-[850] text-white">Notifications</h4>
+                      <span className="text-[0.7rem] text-muted block mt-[1px]">Room activity, results & account updates</span>
                     </div>
                     {notifications && notifications.length > 0 && (
-                      <button onClick={clearNotifications} className="bg-transparent border-none text-muted text-[0.8rem] cursor-pointer hover:text-white transition-colors">Clear</button>
+                      <button onClick={clearNotifications} className="bg-transparent border-none text-muted text-[0.8rem] font-[750] cursor-pointer hover:text-white transition-colors shrink-0 ml-[8px]">Clear</button>
                     )}
                   </div>
                   {notifications && notifications.length > 0 ? (
-                    <ul className="list-none m-0 p-0 max-h-[200px] overflow-y-auto">
+                    <ul className="list-none m-0 p-0 max-h-[260px] max-[600px]:max-h-[50vh] overflow-y-auto">
                       {notifications.map((notif) => (
-                        <li key={notif.id} className="flex gap-[10px] py-[10px] border-b border-white/5 last:border-b-0">
-                          <span className={`mt-[1px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[0.72rem] ${notif.kind === 'achievement' ? 'bg-yellow/15' : notif.kind === 'security' ? 'bg-purple/20' : notif.kind === 'success' ? 'bg-green/15 text-green' : 'bg-white/10 text-yellow'}`} aria-hidden="true">
+                        <li key={notif.id} className="flex gap-[10px] py-[10px] border-b border-white/5 last:border-b-0 items-start">
+                          <span className={`mt-[2px] flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-[0.75rem] ${notif.kind === 'achievement' ? 'bg-yellow/15' : notif.kind === 'security' ? 'bg-purple/20' : notif.kind === 'success' ? 'bg-green/15 text-green' : 'bg-white/10 text-yellow'}`} aria-hidden="true">
                             {getNotificationIcon(notif)}
                           </span>
-                          <div className="min-w-0">
-                            <p className="m-0 text-[0.82rem] leading-[1.35] text-white">{notif.message}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="m-0 text-[0.82rem] leading-[1.35] text-white break-words">{notif.message}</p>
                             <time className="mt-[3px] block text-[0.68rem] text-muted" dateTime={notif.createdAt}>{formatNotificationTime(notif.createdAt)}</time>
                           </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <div className="py-[14px] text-center">
-                      <div className="text-[1.25rem]" aria-hidden="true">✓</div>
-                      <div className="mt-[5px] text-[0.85rem] text-white">You’re all caught up</div>
+                    <div className="py-[16px] text-center">
+                      <div className="text-[1.25rem] text-yellow" aria-hidden="true">✓</div>
+                      <div className="mt-[5px] text-[0.85rem] font-[800] text-white">You’re all caught up</div>
                       <p className="m-0 mt-[4px] text-[0.72rem] leading-[1.4] text-muted">New room activity, match results, achievements, and security updates will appear here.</p>
                     </div>
                   )}
