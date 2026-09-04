@@ -20,6 +20,7 @@ import speedImg from '@/assets/speed.png';
 import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
 import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
 import { DeleteAccountModal } from '@/components/profile/DeleteAccountModal';
+import { AvatarSelectModal } from '@/components/profile/AvatarSelectModal';
 import { getApiErrorMessage } from '@/services/api';
 
 interface ProfilePageProps {
@@ -31,7 +32,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const { user, updateUser, logout, enable2FA, disable2FA, addNotification } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  
 
   const [activeTab, setActiveTab] = useState<'analytics' | 'settings'>(initialTab);
 
@@ -47,6 +48,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
   const [selectedGame, setSelectedGame] = useState<MatchHistory | null>(null);
 
   // Real Backend Data States
@@ -227,27 +230,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     }
   };
 
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        showToast('Please select a valid image file', 'error');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        if (reader.result && typeof reader.result === 'string') {
-          try {
-            const updatedUser = await UserService.updateMe({ avatarUrl: reader.result });
-            updateUser(updatedUser);
-            showToast('Profile picture updated!', 'success');
-          } catch (err: any) {
-            updateUser({ avatarUrl: reader.result });
-            showToast('Avatar preview updated!', 'success');
-          }
-        }
-      };
-      reader.readAsDataURL(file);
+  const handleSelectAvatar = async (avatarUrl: string) => {
+    try {
+      setIsUpdatingAvatar(true);
+      const updatedUser = await UserService.updateMe({ avatarUrl });
+      updateUser(updatedUser);
+      showToast('Profile picture updated successfully!', 'success');
+      setIsAvatarModalOpen(false);
+    } catch (err: any) {
+      updateUser({ avatarUrl });
+      showToast('Avatar preview updated!', 'success');
+      setIsAvatarModalOpen(false);
+    } finally {
+      setIsUpdatingAvatar(false);
     }
   };
 
@@ -272,7 +267,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         {/* PROFILE HEADER BANNER */}
         <section className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] border border-border bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
           <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
-            <div className="relative w-[105px] h-[105px] cursor-pointer rounded-full overflow-hidden border-[3px] border-yellow shadow-[0_0_35px_rgba(250,204,21,0.2)] group" onClick={() => fileInputRef.current?.click()}>
+            <div className="relative w-[105px] h-[105px] cursor-pointer rounded-full overflow-hidden border-[3px] border-yellow shadow-[0_0_35px_rgba(250,204,21,0.2)] group" onClick={() => setIsAvatarModalOpen(true)}>
               <img
                 src={displayUser.avatarUrl}
                 alt={displayUser.name}
@@ -282,13 +277,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 <span className="text-white text-[0.8rem] font-bold uppercase">Change</span>
               </div>
             </div>
-            <input 
-              type="file" 
-              ref={fileInputRef} 
-              style={{ display: 'none' }} 
-              accept="image/*"
-              onChange={handleAvatarChange} 
-            />
+
             <div>
               <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
               <div className="mt-[5px] text-muted text-[0.85rem]">{displayUser.username}</div>
@@ -725,6 +714,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleConfirmDeleteAccount}
         isLoading={isDeletingAccount}
+      />
+
+      <AvatarSelectModal
+        isOpen={isAvatarModalOpen}
+        onClose={() => setIsAvatarModalOpen(false)}
+        currentAvatarUrl={displayUser.avatarUrl}
+        onSelectAvatar={handleSelectAvatar}
+        isLoading={isUpdatingAvatar}
       />
 
       {/* All Matches Modal */}
