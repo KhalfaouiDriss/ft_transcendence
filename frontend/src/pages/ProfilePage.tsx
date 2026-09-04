@@ -19,6 +19,7 @@ import accuracyImg from '@/assets/accuracy.png';
 import speedImg from '@/assets/speed.png';
 import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal';
 import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
+import { DeleteAccountModal } from '@/components/profile/DeleteAccountModal';
 import { getApiErrorMessage } from '@/services/api';
 
 interface ProfilePageProps {
@@ -44,6 +45,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.is2faEnabled ?? false);
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [selectedGame, setSelectedGame] = useState<MatchHistory | null>(null);
 
   // Real Backend Data States
@@ -205,19 +208,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     }
   };
 
-  const handleDeleteAccount = async () => {
-    const confirmed = window.confirm(
-      'Are you sure you want to permanently delete your Aitquiz account?'
-    );
-    if (confirmed) {
-      try {
-        await UserService.deleteMe();
-        showToast('Account deleted successfully.', 'info');
-        await logout();
-        navigate('/login');
-      } catch (e: unknown) {
-        showToast(getApiErrorMessage(e, 'Failed to delete account'), 'error');
-      }
+  const handleOpenDeleteModal = () => {
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    try {
+      setIsDeletingAccount(true);
+      await UserService.deleteMe();
+      showToast('Account deleted successfully.', 'info');
+      await logout();
+      navigate('/login');
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to delete account'), 'error');
+    } finally {
+      setIsDeletingAccount(false);
+      setIsDeleteModalOpen(false);
     }
   };
 
@@ -654,7 +660,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   <button
                     type="button"
                     className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-white"
-                    onClick={handleDeleteAccount}
+                    onClick={handleOpenDeleteModal}
                   >
                     Delete My Account
                   </button>
@@ -712,6 +718,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         isOpen={isDisable2FAModalOpen}
         onClose={() => setIsDisable2FAModalOpen(false)}
         onConfirm={handleConfirmDisable2FA}
+      />
+
+      <DeleteAccountModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleConfirmDeleteAccount}
+        isLoading={isDeletingAccount}
       />
 
       {/* All Matches Modal */}
