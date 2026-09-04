@@ -97,7 +97,6 @@ public class AuthService {
 					.email(email)
 					.passwordHash(passwordHashingService.hash(request.getPassword()))
 					.emailVerified(false)
-					.hasVerifiedEmail(false)
 					.build();
 			user = userRepository.saveAndFlush(user);
 			sendVerificationCode(user);
@@ -119,7 +118,6 @@ public class AuthService {
 		validateVerificationToken(token, code);
 		token.setUsed(true);
 		user.setEmailVerified(true);
-		user.setHasVerifiedEmail(true);
 		verificationTokenRepository.save(token);
 		userRepository.save(user);
 		log.info("Email verified for user {}", user.getId());

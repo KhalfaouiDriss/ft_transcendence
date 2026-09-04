@@ -24,7 +24,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Modifying
     @Query("DELETE FROM User user WHERE user.emailVerified = false "
-            + "AND user.hasVerifiedEmail = false "
             + "AND user.isDeleted = false "
             + "AND user.createdAt < :cutoff")
     int deleteStaleUnverifiedRegistrations(@Param("cutoff") LocalDateTime cutoff);

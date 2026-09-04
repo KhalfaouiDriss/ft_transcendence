@@ -65,9 +65,6 @@ public class User {
 	@Builder.Default
 	private Boolean emailVerified = false;
 
-	@Column(name = "has_verified_email", nullable = false)
-	@Builder.Default
-	private Boolean hasVerifiedEmail = false;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
