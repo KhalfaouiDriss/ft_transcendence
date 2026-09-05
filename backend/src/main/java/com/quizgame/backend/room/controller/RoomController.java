@@ -64,6 +64,12 @@ public class RoomController {
         return ResponseEntity.ok(ApiResponse.success(room));
     }
 
+    @Operation(summary = "Check room existence", description = "Checks whether a room code exists without returning room details.")
+    @GetMapping("/{code}/exists")
+    public ResponseEntity<ApiResponse<Boolean>> roomExists(@PathVariable String code) {
+        return ResponseEntity.ok(ApiResponse.success(roomService.roomExists(code)));
+    }
+
     @Operation(summary = "Join a room", description = "Adds the authenticated user as a participant to a room by its code.")
     @PostMapping("/{code}/join")
     public ResponseEntity<ApiResponse<RoomDto>> joinRoom(

@@ -18,6 +18,8 @@ import java.util.UUID;
 public interface RoomRepository extends JpaRepository<Room, UUID> {
 	Optional<Room> findByCode(String code);
 
+	boolean existsByCode(String code);
+
 	Page<Room> findByIsPublicTrueAndStatus(RoomStatus status, Pageable pageable);
 
 	@Query("SELECT r FROM Room r JOIN r.participants rp WHERE rp.user.id = :userId AND r.status IN (:statuses)")

@@ -132,6 +132,11 @@ public class RoomService {
 	}
 
 	@Transactional(readOnly = true)
+	public boolean roomExists(String code) {
+		return roomRepository.existsByCode(code);
+	}
+
+	@Transactional(readOnly = true)
 	public RoomDto getActiveRoom(UUID userId) {
 		return roomRepository.findActiveRoomByUserId(userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS))
 				.map(this::toDto)
