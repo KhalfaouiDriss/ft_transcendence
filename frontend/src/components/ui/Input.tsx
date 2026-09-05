@@ -44,9 +44,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {isPasswordToggleable && (
             <button
               type="button"
-              className="absolute right-[14px] top-1/2 -translate-y-1/2 border-none bg-transparent text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow"
+              className="absolute right-[14px] top-1/2 -translate-y-1/2 border-none bg-transparent text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded-[4px] focus:outline-none"
               onClick={() => setShowPassword((prev) => !prev)}
-              tabIndex={-1}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? 'Hide' : 'Show'}
             </button>

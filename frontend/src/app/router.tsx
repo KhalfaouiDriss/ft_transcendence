@@ -1,20 +1,36 @@
+import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ProtectedRoute, GuestRoute } from '@/layouts/RouteGuards';
-import {
-  LandingPage,
-  LoginPage,
-  ForgotPasswordPage,
-  SignupPage,
-  HomePage,
-  LobbyPage,
-  GamePage,
-  ResultsPage,
-  ProfilePage,
-  SettingsPage,
-  PrivacyPolicyPage,
-  TermsOfServicePage,
-  GlobalLeaderboardPage,
-} from '@/pages';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+
+// Eagerly load primary entry pages
+import { LandingPage } from '@/pages/LandingPage';
+import { LoginPage } from '@/pages/LoginPage';
+
+// Lazy-load other pages for optimal chunking and initial load performance
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const SignupPage = lazy(() => import('@/pages/SignupPage').then(m => ({ default: m.SignupPage })));
+const HomePage = lazy(() => import('@/pages/HomePage').then(m => ({ default: m.HomePage })));
+const LobbyPage = lazy(() => import('@/pages/LobbyPage').then(m => ({ default: m.LobbyPage })));
+const GamePage = lazy(() => import('@/pages/GamePage').then(m => ({ default: m.GamePage })));
+const ResultsPage = lazy(() => import('@/pages/ResultsPage').then(m => ({ default: m.ResultsPage })));
+const ProfilePage = lazy(() => import('@/pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
+const TermsOfServicePage = lazy(() => import('@/pages/TermsOfServicePage').then(m => ({ default: m.TermsOfServicePage })));
+const GlobalLeaderboardPage = lazy(() => import('@/pages/GlobalLeaderboardPage').then(m => ({ default: m.GlobalLeaderboardPage })));
+
+const SuspenseWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <Suspense
+    fallback={
+      <div className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c]">
+        <LoadingSpinner size="lg" label="Loading page..." />
+      </div>
+    }
+  >
+    {children}
+  </Suspense>
+);
 
 export const router = createBrowserRouter([
   // Public Routes
@@ -24,11 +40,19 @@ export const router = createBrowserRouter([
   },
   {
     path: '/privacy',
-    element: <PrivacyPolicyPage />,
+    element: (
+      <SuspenseWrapper>
+        <PrivacyPolicyPage />
+      </SuspenseWrapper>
+    ),
   },
   {
     path: '/terms',
-    element: <TermsOfServicePage />,
+    element: (
+      <SuspenseWrapper>
+        <TermsOfServicePage />
+      </SuspenseWrapper>
+    ),
   },
 
   // Guest Only Routes (Redirect to /home if authenticated)
@@ -41,11 +65,19 @@ export const router = createBrowserRouter([
       },
       {
         path: '/signup',
-        element: <SignupPage />,
+        element: (
+          <SuspenseWrapper>
+            <SignupPage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/forgot-password',
-        element: <ForgotPasswordPage />,
+        element: (
+          <SuspenseWrapper>
+            <ForgotPasswordPage />
+          </SuspenseWrapper>
+        ),
       },
     ],
   },
@@ -56,31 +88,59 @@ export const router = createBrowserRouter([
     children: [
       {
         path: '/home',
-        element: <HomePage />,
+        element: (
+          <SuspenseWrapper>
+            <HomePage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/lobby/:roomId',
-        element: <LobbyPage />,
+        element: (
+          <SuspenseWrapper>
+            <LobbyPage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/game/:gameId',
-        element: <GamePage />,
+        element: (
+          <SuspenseWrapper>
+            <GamePage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/game/:gameId/results',
-        element: <ResultsPage />,
+        element: (
+          <SuspenseWrapper>
+            <ResultsPage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/profile/:username',
-        element: <ProfilePage />,
+        element: (
+          <SuspenseWrapper>
+            <ProfilePage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/leaderboard',
-        element: <GlobalLeaderboardPage />,
+        element: (
+          <SuspenseWrapper>
+            <GlobalLeaderboardPage />
+          </SuspenseWrapper>
+        ),
       },
       {
         path: '/settings',
-        element: <SettingsPage />,
+        element: (
+          <SuspenseWrapper>
+            <SettingsPage />
+          </SuspenseWrapper>
+        ),
       },
     ],
   },

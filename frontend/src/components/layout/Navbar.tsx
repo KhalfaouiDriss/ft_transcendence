@@ -69,13 +69,15 @@ export const Navbar: React.FC = () => {
           <button 
             className="p-[6px] text-white bg-transparent border-none cursor-pointer rounded-[8px] hover:bg-white/10 transition-colors flex items-center justify-center"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle Menu"
+            aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation-menu"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           
           {isMobileMenuOpen && (
-            <div className="absolute top-[68px] left-[14px] right-[14px] bg-[#141414]/95 backdrop-blur-[20px] border border-white/10 rounded-[14px] p-[10px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50 flex flex-col gap-[6px]">
+            <div id="mobile-navigation-menu" className="absolute top-[68px] left-[14px] right-[14px] bg-[#141414]/95 backdrop-blur-[20px] border border-white/10 rounded-[14px] p-[10px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50 flex flex-col gap-[6px]">
               <NavLink to="/home" className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Home</NavLink>
               <NavLink to="/leaderboard" className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Leaderboard</NavLink>
               <NavLink to={user ? `/profile/${user.nickname}` : '/login'} className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Profile</NavLink>

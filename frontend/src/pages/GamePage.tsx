@@ -128,14 +128,8 @@ export const GamePage: React.FC = () => {
     if (!gameId || isLeaving) return;
     setIsLeaving(true);
     try {
-      // Notify backend via REST API that player left room
+      // Notify backend via REST API that player left room (backend broadcasts PLAYER_LEFT to remaining participants)
       await RoomService.leaveRoom(gameId);
-      // Broadcast via WebSocket
-      wsService.send('room:player_left', {
-        playerId: user?.id,
-        nickname: user?.nickname,
-        roomCode: gameId,
-      });
     } catch (err) {
       console.warn('Error notifying server of leave:', err);
     } finally {
@@ -264,7 +258,7 @@ export const GamePage: React.FC = () => {
     if (!gameId) return;
 
     let resultsFallbackTimer: ReturnType<typeof setTimeout> | undefined;
-    wsService.subscribeToRoom(gameId);
+    const unsubRoom = wsService.subscribeToRoom(gameId);
 
     const unsubscribeQuestion = wsService.on('game:question', (data: any) => {
       const qData = data.question;
@@ -395,6 +389,7 @@ export const GamePage: React.FC = () => {
 
     return () => {
       if (resultsFallbackTimer) clearTimeout(resultsFallbackTimer);
+      if (typeof unsubRoom === 'function') unsubRoom();
       unsubscribeQuestion();
       unsubscribeScores();
       unsubscribePlayerLeft();

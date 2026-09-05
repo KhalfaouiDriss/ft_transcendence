@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { QuizRoom, Player } from '@/types';
-import { RoomService } from '@/services/room.service';
+import { RoomService, mapRoomParticipantToPlayer } from '@/services/room.service';
 import { wsService } from '@/services/websocket.service';
 import { useAuth } from './AuthProvider';
 import { useToast } from '@/components/ui/Toast';
@@ -25,6 +25,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
   const [isStarting, setIsStarting] = useState(false);
   const [showRulesOverlay, setShowRulesOverlay] = useState(false);
+  const startTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { user, isAuthenticated, addNotification } = useAuth();
   const navigate = useNavigate();
@@ -44,14 +45,9 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((activeRoom) => {
         if (activeRoom) {
           setRoom(activeRoom);
-          const mappedPlayers = activeRoom.players.map((p: any) => ({
-            id: p.userId || p.id,
-            nickname: p.nickname,
-            avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
-            score: p.score || 0,
-            isReady: p.isReady ?? p.ready ?? false,
-            isHost: (p.userId || p.id) === activeRoom.hostId,
-          }));
+          const mappedPlayers = (activeRoom.players || []).map((p: any) =>
+            mapRoomParticipantToPlayer(p, activeRoom.hostId)
+          );
           setPlayers(mappedPlayers);
         }
       })
@@ -105,17 +101,9 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribeReady = wsService.on('room:player_ready', (updatedData: any) => {
       const roomPlayers = updatedData?.players || updatedData?.participants;
       if (roomPlayers) {
-        const mapped = roomPlayers.map((p: any) => {
-          const pId = p.id || p.userId;
-          return {
-            id: pId,
-            nickname: p.nickname || p.userNickname,
-            avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId}`,
-            score: p.score || 0,
-            isReady: Boolean(p.isReady ?? p.ready ?? false),
-            isHost: Boolean(p.isHost ?? (pId && updatedData.hostId && String(pId).toLowerCase() === String(updatedData.hostId).toLowerCase())),
-          };
-        });
+        const mapped = roomPlayers.map((p: any) =>
+          mapRoomParticipantToPlayer(p, updatedData.hostId)
+        );
         setPlayers(mapped);
       } else if (updatedData?.playerId) {
         setPlayers((prev) =>
@@ -132,8 +120,8 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsStarting(false);
       setShowRulesOverlay(true);
       addNotification(`The game in ${room.name || 'your lobby'} is starting.`, 'success', `game-started-${room.code}`);
-      // Give players time to read rules while AI generation happens in the background
-      setTimeout(() => {
+      if (startTimeoutRef.current) clearTimeout(startTimeoutRef.current);
+      startTimeoutRef.current = setTimeout(() => {
         setShowRulesOverlay(false);
         navigate(`/game/${room.code}`, { replace: true });
       }, 5000);
@@ -149,6 +137,11 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const unsubscribeDisbanded = wsService.on('room:disbanded', () => {
+      if (startTimeoutRef.current) {
+        clearTimeout(startTimeoutRef.current);
+        startTimeoutRef.current = null;
+      }
+      setShowRulesOverlay(false);
       showToast('The room has been canceled by the host.', 'warning');
       addNotification('Your room was canceled by the host.', 'info');
       setRoom(null);
@@ -157,6 +150,10 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     return () => {
+      if (startTimeoutRef.current) {
+        clearTimeout(startTimeoutRef.current);
+        startTimeoutRef.current = null;
+      }
       if (typeof unsubRoom === 'function') unsubRoom();
       unsubscribeJoin();
       unsubscribeLeave();

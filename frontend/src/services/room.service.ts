@@ -1,5 +1,17 @@
 import { ApiClient } from './api';
-import { QuizRoom } from '@/types';
+import { QuizRoom, Player } from '@/types';
+
+export const mapRoomParticipantToPlayer = (p: any, hostId?: string): Player => {
+  const pId = p.userId || p.id;
+  return {
+    id: pId,
+    nickname: p.nickname || p.userNickname || 'Player',
+    avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId || 'default'}`,
+    score: p.score || 0,
+    isReady: Boolean(p.isReady ?? p.ready ?? false),
+    isHost: Boolean(p.isHost ?? (pId && hostId && String(pId).toLowerCase() === String(hostId).toLowerCase())),
+  };
+};
 
 export interface ApiResponse<T> {
   success: boolean;

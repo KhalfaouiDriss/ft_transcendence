@@ -17,7 +17,7 @@ import createGameBgImg from '@/assets/create_game_bg.png';
 import joinRoomBgImg from '@/assets/join_room_bg.png';
 import quickPlayBgImg from '@/assets/quick_play_bg.png';
 import discoverRoomsBgImg from '@/assets/discover_rooms_bg.png';
-import { RoomService } from '@/services/room.service';
+import { RoomService, mapRoomParticipantToPlayer } from '@/services/room.service';
 import { stompService } from '@/services/stomp.service';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { UserService } from '@/services/user.service';
@@ -114,14 +114,7 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.createRoom(roomData);
       setRoom(room);
       if (room.players) {
-        setPlayers(room.players.map((p: any) => ({
-          id: p.userId || p.id,
-          nickname: p.nickname,
-          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
-          score: p.score || 0,
-          isReady: p.isReady ?? p.ready ?? false,
-          isHost: (p.userId || p.id) === room.hostId,
-        })));
+        setPlayers(room.players.map((p: any) => mapRoomParticipantToPlayer(p, room.hostId)));
       }
       showToast(`Room "${room.name}" created! Entering lobby...`, 'success');
       addNotification(`Room "${room.name}" was created.`, 'success');
@@ -136,14 +129,7 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.joinRoom(code);
       setRoom(room);
       if (room.players) {
-        setPlayers(room.players.map((p: any) => ({
-          id: p.userId || p.id,
-          nickname: p.nickname,
-          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
-          score: p.score || 0,
-          isReady: p.isReady ?? p.ready ?? false,
-          isHost: (p.userId || p.id) === room.hostId,
-        })));
+        setPlayers(room.players.map((p: any) => mapRoomParticipantToPlayer(p, room.hostId)));
       }
       showToast(`Joined private room! Entering lobby...`, 'success');
       addNotification(`You joined the private room "${room.name}".`, 'success');
@@ -158,14 +144,7 @@ export const HomePage: React.FC = () => {
       const room = await RoomService.joinRoom(roomToJoin.code!);
       setRoom(room);
       if (room.players) {
-        setPlayers(room.players.map((p: any) => ({
-          id: p.userId || p.id,
-          nickname: p.nickname,
-          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.userId || p.id}`,
-          score: p.score || 0,
-          isReady: p.isReady ?? p.ready ?? false,
-          isHost: (p.userId || p.id) === room.hostId,
-        })));
+        setPlayers(room.players.map((p: any) => mapRoomParticipantToPlayer(p, room.hostId)));
       }
       showToast(`Joining ${room.name}...`, 'info');
       addNotification(`You joined "${room.name}".`, 'success');

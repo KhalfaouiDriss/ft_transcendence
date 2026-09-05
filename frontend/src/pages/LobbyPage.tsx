@@ -55,7 +55,6 @@ export const LobbyPage: React.FC = () => {
       } else {
         await RoomService.leaveRoom(roomId);
       }
-      wsService.send('room:player_left', { playerId: user?.id, nickname: user?.nickname });
       showToast(wasHost ? 'Room deleted successfully.' : 'Left the lobby successfully.', 'success');
       setRoom(null);
       setPlayers([]);

@@ -53,6 +53,8 @@ export class QuizStompService {
   private client: Client | null = null;
   private isConnected = false;
   private onConnectCallbacks: Array<() => void> = [];
+  private activeSubscriptions = new Map<string, () => void>();
+  private subscriptionCounter = 0;
 
   connect(onConnected?: () => void, onError?: (err: any) => void) {
     if (onConnected) {
@@ -103,6 +105,8 @@ export class QuizStompService {
         const callbacks = [...this.onConnectCallbacks];
         this.onConnectCallbacks = [];
         callbacks.forEach((cb) => cb());
+        // Re-establish all active room and public topic subscriptions on reconnection
+        this.activeSubscriptions.forEach((resubscribe) => resubscribe());
       },
       onStompError: (frame) => {
         if (onError) onError(frame);
@@ -116,6 +120,7 @@ export class QuizStompService {
   }
 
   subscribeToRoom(roomCode: string, callbacks: RoomSubscriptions): () => void {
+    const subId = `room-${roomCode}-${++this.subscriptionCounter}`;
     let subscriptions: StompSubscription[] = [];
     let unsubscribed = false;
 
@@ -192,6 +197,8 @@ export class QuizStompService {
       }
     };
 
+    this.activeSubscriptions.set(subId, doSubscribe);
+
     if (this.isConnected) {
       doSubscribe();
     } else {
@@ -200,6 +207,7 @@ export class QuizStompService {
 
     return () => {
       unsubscribed = true;
+      this.activeSubscriptions.delete(subId);
       subscriptions.forEach((sub) => sub.unsubscribe());
       subscriptions = [];
       const idx = this.onConnectCallbacks.indexOf(doSubscribe);
@@ -210,6 +218,7 @@ export class QuizStompService {
   }
 
   subscribeToPublicRooms(onUpdate: () => void): () => void {
+    const subId = `public-rooms-${++this.subscriptionCounter}`;
     let sub: StompSubscription | null = null;
     let unsubscribed = false;
 
@@ -221,6 +230,8 @@ export class QuizStompService {
       });
     };
 
+    this.activeSubscriptions.set(subId, doSubscribe);
+
     if (this.isConnected) {
       doSubscribe();
     } else {
@@ -229,6 +240,7 @@ export class QuizStompService {
 
     return () => {
       unsubscribed = true;
+      this.activeSubscriptions.delete(subId);
       if (sub) {
         sub.unsubscribe();
         sub = null;
@@ -268,6 +280,8 @@ export class QuizStompService {
       this.client.deactivate();
       this.client = null;
     }
+    this.activeSubscriptions.clear();
+    this.onConnectCallbacks = [];
     this.isConnected = false;
   }
 }

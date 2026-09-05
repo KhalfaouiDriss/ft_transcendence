@@ -29,4 +29,16 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'chart-vendor': ['recharts'],
+          'socket-vendor': ['@stomp/stompjs', 'sockjs-client'],
+        },
+      },
+    },
+  },
 });
