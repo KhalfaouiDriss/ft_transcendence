@@ -49,16 +49,16 @@ public class AuthService {
 	private final AuthRateLimiter authRateLimiter;
 
 	public AuthService(UserRepository userRepository,
-			EmailVerificationTokenRepository verificationTokenRepository,
-			PasswordResetTokenRepository passwordResetTokenRepository,
-			PasswordHashingService passwordHashingService,
-			AppProperties appProperties,
-			TwoFactorService twoFactorService,
-			SessionInvalidationService sessionInvalidationService,
-			AuthCodeHasher codeHasher,
-			ApplicationEventPublisher eventPublisher,
-			Clock clock,
-			AuthRateLimiter authRateLimiter) {
+					   EmailVerificationTokenRepository verificationTokenRepository,
+					   PasswordResetTokenRepository passwordResetTokenRepository,
+					   PasswordHashingService passwordHashingService,
+					   AppProperties appProperties,
+					   TwoFactorService twoFactorService,
+					   SessionInvalidationService sessionInvalidationService,
+					   AuthCodeHasher codeHasher,
+					   ApplicationEventPublisher eventPublisher,
+					   Clock clock,
+					   AuthRateLimiter authRateLimiter) {
 		this.userRepository = userRepository;
 		this.verificationTokenRepository = verificationTokenRepository;
 		this.passwordResetTokenRepository = passwordResetTokenRepository;
@@ -185,6 +185,7 @@ public class AuthService {
 		boolean issued = userRepository.findWithLockByEmail(email)
 				.filter(user -> Boolean.TRUE.equals(user.getEmailVerified()))
 				.filter(user -> user.getPasswordHash() != null)
+				.filter(user -> !"FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()))
 				.map(user -> {
 					sendPasswordResetCode(user);
 					return true;
@@ -198,6 +199,8 @@ public class AuthService {
 	public void resetPassword(String rawEmail, String code, String newPassword) {
 		String email = IdentityNormalizer.normalizeEmail(rawEmail);
 		User user = userRepository.findByEmail(email).orElseThrow(InvalidOneTimeCodeException::new);
+		if ("FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()) || user.getPasswordHash() == null)
+			throw new InvalidOneTimeCodeException();
 		PasswordResetToken token = passwordResetTokenRepository
 				.findFirstByUserIdAndUsedFalseOrderByCreatedAtDesc(user.getId())
 				.orElseThrow(InvalidOneTimeCodeException::new);
@@ -215,6 +218,8 @@ public class AuthService {
 	public void verifyResetCode(String rawEmail, String code) {
 		String email = IdentityNormalizer.normalizeEmail(rawEmail);
 		User user = userRepository.findByEmail(email).orElseThrow(InvalidOneTimeCodeException::new);
+		if ("FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()) || user.getPasswordHash() == null)
+			throw new InvalidOneTimeCodeException();
 		PasswordResetToken token = passwordResetTokenRepository
 				.findFirstByUserIdAndUsedFalseOrderByCreatedAtDesc(user.getId())
 				.orElseThrow(InvalidOneTimeCodeException::new);

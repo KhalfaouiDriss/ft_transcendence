@@ -34,11 +34,11 @@ public class UserService {
 	private final SessionInvalidationService sessionInvalidationService;
 
 	public UserService(UserRepository userRepository,
-			PlayerStatsRepository playerStatsRepository,
-			PasswordHashingService passwordHashingService,
-			AuthService authService,
-			ApplicationEventPublisher eventPublisher,
-			SessionInvalidationService sessionInvalidationService) {
+					   PlayerStatsRepository playerStatsRepository,
+					   PasswordHashingService passwordHashingService,
+					   AuthService authService,
+					   ApplicationEventPublisher eventPublisher,
+					   SessionInvalidationService sessionInvalidationService) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
 		this.passwordHashingService = passwordHashingService;
@@ -59,13 +59,17 @@ public class UserService {
 		boolean emailChanged = false;
 
 		String nickname = IdentityNormalizer.normalizeText(request.getNickname());
+		String email = IdentityNormalizer.normalizeEmail(request.getEmail());
+
+		if ("FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()))
+			throw new IllegalArgumentException("42 Intra accounts are not permitted to change their nickname or email.");
+
 		if (nickname != null && !nickname.equals(user.getNickname())) {
 			if (userRepository.findByNicknameIgnoreCase(nickname)
 					.filter(other -> !other.getId().equals(userId)).isPresent())
 				throw new DuplicateResourceException("Nickname is already taken");
 			user.setNickname(nickname);
 		}
-		String email = IdentityNormalizer.normalizeEmail(request.getEmail());
 		if (email != null && !email.equals(user.getEmail())) {
 			if (userRepository.existsByEmail(email))
 				throw new DuplicateResourceException("Email is already in use");
@@ -87,7 +91,7 @@ public class UserService {
 	public void changePassword(UUID userId, ChangePasswordRequest request) {
 		User user = findUser(userId);
 
-		if (user.getPasswordHash() == null)
+		if (user.getPasswordHash() == null || "FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()))
 			throw new IllegalArgumentException("OAuth accounts (42 Intra) do not have a local password to change.");
 		if (!passwordHashingService.matches(request.getCurrentPassword(), user.getPasswordHash()))
 			throw new IllegalArgumentException("Current password is incorrect.");
