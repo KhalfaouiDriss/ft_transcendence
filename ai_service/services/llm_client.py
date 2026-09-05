@@ -10,19 +10,8 @@ from services.errors import (
     LLMTimeoutError,
 )
 
-
 def random_temperature() -> float:
     return round(random.uniform(0.1, 1.0), 2)
-
-
-def parse_json(content: str) -> dict:
-    start = content.find("{")
-
-    if start == -1:
-        raise ValueError("No JSON found in LLM response")
-
-    return json.loads(content[start:])
-
 
 async def generate_json(prompt: str, system_prompt: str) -> dict:
     settings = get_settings()
@@ -75,6 +64,26 @@ async def generate_json(prompt: str, system_prompt: str) -> dict:
 
     data = response.json()
 
+    choices = data.get("choices")
+
+    if not choices:
+        raise RuntimeError(
+            f"Groq returned no choices: {data}"
+        )
+
+    message = choices[0].get("message")
+
+    if not message:
+        raise RuntimeError(
+            f"Groq response missing message: {data}"
+        )
+
+    content = message.get("content")
+
+    if not content:
+        raise RuntimeError(
+            f"Groq response missing content: {data}"
+        )
     content = data["choices"][0]["message"]["content"]
 
-    return parse_json(content)
+    return json.loads(content)

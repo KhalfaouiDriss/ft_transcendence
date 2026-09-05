@@ -1,5 +1,4 @@
 import os
-from functools import lru_cache
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -16,6 +15,6 @@ class Settings(BaseModel):
 def get_settings() -> Settings:
     return Settings(
         groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
-        groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip(),
+        groq_model=os.getenv("GROQ_MODEL", "").strip(),
         groq_base_url = "https://api.groq.com/openai/v1",
     )

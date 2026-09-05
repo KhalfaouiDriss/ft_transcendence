@@ -17,11 +17,11 @@ def health() -> dict[str, str]:
 async def create_quiz(request: QuizRequest) -> QuizResponse:
     try:
         return await generate_quiz(request)
-    except RateLimitError as exc:
+    except RateLimitError:
         raise HTTPException(
             429,
             detail="AI rate limit reached. Please try again later.")
-    except InvalidApiKeyError as exc:
+    except InvalidApiKeyError:
         raise HTTPException(
             503,
             detail="AI service API key is missing or invalid.")
