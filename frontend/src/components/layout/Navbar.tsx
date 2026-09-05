@@ -30,8 +30,21 @@ export const Navbar: React.FC = () => {
         setIsMobileMenuOpen(false);
       }
     };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsProfileMenuOpen(false);
+        setIsNotifOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -171,9 +184,11 @@ export const Navbar: React.FC = () => {
 
             <div className="relative" ref={profileMenuRef}>
               <button
-                className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5"
+                className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                 aria-expanded={isProfileMenuOpen}
+                aria-haspopup="true"
+                aria-label={`User profile menu for ${user.nickname}`}
               >
                 <Avatar src={user.avatarUrl} name={user.nickname} size="md" />
                 <div className="text-left max-[820px]:hidden">

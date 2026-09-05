@@ -273,7 +273,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
 
-      <main className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px]">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px] outline-none">
         <Navbar />
 
         {/* PROFILE HEADER BANNER */}

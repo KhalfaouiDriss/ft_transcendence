@@ -82,6 +82,7 @@ export const GamePage: React.FC = () => {
   const [voterSelections, setVoterSelections] = useState<Record<string, Player[]>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [hasAnsweredCurrent, setHasAnsweredCurrent] = useState(false);
+  const [srAnnouncement, setSrAnnouncement] = useState<string>('');
 
   // Track server timing for synchronized countdown
   const questionStartedAtRef = useRef<number>(0);
@@ -266,6 +267,7 @@ export const GamePage: React.FC = () => {
         const formattedQ = formatQuestion(data);
         setLiveQuestion(formattedQ);
         setCurrentQuestionIndex(data.questionIndex || 0);
+        setSrAnnouncement(`Question ${formattedQ.number} of ${formattedQ.totalQuestions}: ${formattedQ.text}. Category: ${formattedQ.category}. Time limit: ${data.timeLimitSeconds || data.timeRemainingSeconds || 15} seconds.`);
 
         // Use server timestamp for synchronized countdown.
         // timeLimitSeconds is the total limit; timeRemainingSeconds is a snapshot at broadcast time.
@@ -291,7 +293,12 @@ export const GamePage: React.FC = () => {
     const unsubscribeScores = wsService.on('game:scores', (data: any) => {
       setIsRevealed(true);
       if (data.correctAnswerId) {
-        setLiveQuestion((prev) => prev ? { ...prev, correctOptionId: data.correctAnswerId } : null);
+        setLiveQuestion((prev) => {
+          if (!prev) return null;
+          const correctOpt = prev.options.find((o) => o.id === data.correctAnswerId);
+          setSrAnnouncement(`Round finished. The correct answer was: ${correctOpt?.text || 'revealed'}.`);
+          return { ...prev, correctOptionId: data.correctAnswerId };
+        });
       }
       if (data.playerScores && data.playerScores.length > 0) {
         setPlayers((prevPlayers) => {
@@ -421,16 +428,57 @@ export const GamePage: React.FC = () => {
     return () => clearInterval(interval);
   }, [timerSeconds, isRevealed, liveQuestion]);
 
+  // Screen reader timer countdown warning
+  useEffect(() => {
+    if (timerSeconds === 5 && !isRevealed && liveQuestion) {
+      setSrAnnouncement('Warning: 5 seconds remaining in this round!');
+    }
+  }, [timerSeconds, isRevealed, liveQuestion]);
+
   const currentUserPlayer = players.find((p) => String(p.id).toLowerCase() === String(user?.id).toLowerCase()) || players[0];
 
   // Handle option click
-  const handleSelectOption = (optionId: string) => {
+  const handleSelectOption = useCallback((optionId: string) => {
     if (selectedOptionId || isRevealed || !gameId || hasAnsweredCurrent) return;
     setSelectedOptionId(optionId);
     setHasAnsweredCurrent(true);
     wsService.send('room:answer', { roomCode: gameId, answerId: optionId });
     showToast('Answer submitted! Waiting for question countdown...', 'info');
-  };
+    if (liveQuestion) {
+      const selected = liveQuestion.options.find((o) => o.id === optionId);
+      setSrAnnouncement(`Answer selected: ${selected?.text || 'option'}. Waiting for round countdown.`);
+    }
+  }, [selectedOptionId, isRevealed, gameId, hasAnsweredCurrent, liveQuestion, showToast]);
+
+  // Keyboard navigation for answering questions (1-4 and A-D)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isLeaveModalOpen) return;
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (!liveQuestion || hasAnsweredCurrent || isRevealed || !gameId) return;
+
+      const key = e.key.toUpperCase();
+      let optionIndex = -1;
+
+      if (key === 'A' || key === '1') optionIndex = 0;
+      else if (key === 'B' || key === '2') optionIndex = 1;
+      else if (key === 'C' || key === '3') optionIndex = 2;
+      else if (key === 'D' || key === '4') optionIndex = 3;
+
+      if (optionIndex >= 0 && optionIndex < liveQuestion.options.length) {
+        e.preventDefault();
+        const targetOption = liveQuestion.options[optionIndex];
+        if (targetOption) {
+          handleSelectOption(targetOption.id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [liveQuestion, hasAnsweredCurrent, isRevealed, gameId, isLeaveModalOpen, handleSelectOption]);
 
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
@@ -455,7 +503,17 @@ export const GamePage: React.FC = () => {
     <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
       <BackgroundDecoration />
 
-      <div className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px]">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px] outline-none">
+        {/* Dynamic Screen Reader Live Region (WCAG 2.1 AA) */}
+        <div
+          role="status"
+          aria-live="assertive"
+          aria-atomic="true"
+          className="sr-only"
+        >
+          {srAnnouncement}
+        </div>
+
         {/* TOP BAR: ONLY QUESTION COUNTER */}
         <div className="flex items-center justify-end mb-[28px]">
           <div className="p-[10px_22px] rounded-[20px] bg-yellow/12 border border-yellow/35 text-yellow text-[0.95rem] font-[800] tracking-[0.02em] shadow-[0_0_25px_rgba(250,204,21,0.18)]">
@@ -547,7 +605,11 @@ export const GamePage: React.FC = () => {
           </h2>
 
           {/* ANSWER OPTIONS GRID */}
-          <div className="grid grid-cols-2 gap-[16px] max-[800px]:grid-cols-1">
+          <div
+            role="radiogroup"
+            aria-label={`Question ${currentQuestion.number} answer options`}
+            className="grid grid-cols-2 gap-[16px] max-[800px]:grid-cols-1"
+          >
             {currentQuestion.options.map((option, idx) => (
               <QuestionOptionCard
                 key={option.id}
@@ -563,7 +625,8 @@ export const GamePage: React.FC = () => {
             ))}
           </div>
         </Card>
-      </div>      </div>
+      </div>
+      </main>
 
       {/* LEAVE GAME CONFIRMATION MODAL */}
       <Modal

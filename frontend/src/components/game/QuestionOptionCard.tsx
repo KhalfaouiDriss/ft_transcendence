@@ -25,12 +25,14 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
   onSelect,
   disabled = false,
 }) => {
+  const optionLetter = OPTION_LETTERS[index] || String(index + 1);
+
   // Determine dynamic classes based on state
   let cardBgClass = 'bg-white/5 border-border';
   let badgeBgClass = 'bg-white/10 text-muted';
   let cardShadowClass = '';
   let cardHoverClass = 'hover:bg-white/10 hover:border-yellow/40 hover:-translate-y-[3px]';
-  
+
   if (isRevealed) {
     if (isCorrect) {
       cardBgClass = 'bg-[#22c55e]/15 border-green shadow-[0_0_25px_rgba(34,197,94,0.25)]';
@@ -51,29 +53,56 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
     cardHoverClass = '';
   }
 
+  const ariaLabel = `Option ${optionLetter}: ${option.text}${
+    isSelected ? ', selected' : ''
+  }${
+    isRevealed
+      ? isCorrect
+        ? ', correct answer'
+        : isSelected
+        ? ', incorrect answer'
+        : ''
+      : ''
+  }`;
+
   return (
     <button
-      className={`w-full p-[18px_22px] rounded-[16px] border backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all duration-250 relative outline-none cursor-pointer ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${disabled || isRevealed ? 'cursor-default' : ''}`}
+      role="radio"
+      aria-checked={isSelected}
+      aria-label={ariaLabel}
+      aria-keyshortcuts={`${optionLetter} ${index + 1}`}
+      className={`w-full p-[18px_22px] rounded-[16px] border backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all duration-250 relative cursor-pointer focus-visible:ring-2 focus-visible:ring-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e0e11] focus-visible:outline-none ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${
+        disabled || isRevealed ? 'cursor-default' : ''
+      }`}
       onClick={() => !disabled && !isRevealed && onSelect(option.id)}
       disabled={disabled || isRevealed}
     >
-      <div className={`w-[38px] h-[38px] rounded-[11px] font-[900] text-[1.1rem] flex items-center justify-center shrink-0 ${badgeBgClass}`}>
-        {OPTION_LETTERS[index] || index + 1}
+      <div
+        className={`w-[38px] h-[38px] rounded-[11px] font-[900] text-[1.1rem] flex items-center justify-center shrink-0 ${badgeBgClass}`}
+        aria-hidden="true"
+      >
+        {optionLetter}
       </div>
 
       <div className="flex-1 flex flex-col gap-[8px]">
-        <span className="text-[1.05rem] font-[600] leading-[1.4]">{option.text}</span>
+        <div className="flex items-center justify-between gap-[12px]">
+          <span className="text-[1.05rem] font-[600] leading-[1.4]">{option.text}</span>
+          {!isRevealed && !disabled && (
+            <kbd
+              className="text-[0.72rem] font-bold px-[7px] py-[2px] rounded-[6px] bg-white/5 border border-white/10 text-muted shrink-0 hidden sm:inline-block"
+              title={`Press ${optionLetter} or ${index + 1} on your keyboard`}
+            >
+              Key [{optionLetter}]
+            </kbd>
+          )}
+        </div>
 
         {/* REVEAL PHASE: SHOW VOTER AVATARS & REVEAL ICON */}
         {isRevealed && (
           <div className="flex items-center gap-[8px] flex-wrap mt-[4px]">
             {voters.map((p) => (
               <div key={p.id} className="shadow-[0_0_10px_rgba(0,0,0,0.5)] rounded-full">
-                <Avatar
-                  src={p.avatarUrl}
-                  name={p.nickname}
-                  size="sm"
-                />
+                <Avatar src={p.avatarUrl} name={p.nickname} size="sm" />
               </div>
             ))}
 

@@ -171,8 +171,9 @@ export const HomePage: React.FC = () => {
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[650px]:px-[18px] max-[650px]:pt-[20px] max-[650px]:pb-[60px]">
         <Navbar />
 
-        {/* WELCOME BANNER & RANK CARD */}
-        <div className="flex items-end justify-between gap-[30px] mb-[35px] max-[950px]:flex-col max-[950px]:items-start">
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          {/* WELCOME BANNER & RANK CARD */}
+          <div className="flex items-end justify-between gap-[30px] mb-[35px] max-[950px]:flex-col max-[950px]:items-start">
           <div>
             <Badge variant="eyebrow">Aitquiz Arena</Badge>
             <h1 className="text-[clamp(2.3rem,5vw,4.3rem)] tracking-[-0.07em] leading-none font-black mt-[10px]">
@@ -268,6 +269,7 @@ export const HomePage: React.FC = () => {
             </div>
           </Card>
         </div>
+        </main>
       </div>
 
       {/* MODALS & DRAWERS */}

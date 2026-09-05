@@ -36,7 +36,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseClasses = 'font-sans no-underline font-bold transition-all duration-[250ms] ease-in-out inline-flex items-center justify-center gap-[10px] cursor-pointer border border-transparent outline-none select-none whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed disabled:!transform-none disabled:!shadow-none';
+  const baseClasses = 'font-sans no-underline font-bold transition-all duration-[250ms] ease-in-out inline-flex items-center justify-center gap-[10px] cursor-pointer border border-transparent select-none whitespace-nowrap focus-visible:ring-2 focus-visible:ring-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none disabled:opacity-60 disabled:cursor-not-allowed disabled:!transform-none disabled:!shadow-none';
   
   const classNames = [
     baseClasses,
@@ -49,17 +49,22 @@ export const Button: React.FC<ButtonProps> = ({
     .join(' ');
 
   return (
-    <button className={classNames} disabled={disabled || isLoading} {...props}>
+    <button
+      className={classNames}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading ? 'true' : undefined}
+      {...props}
+    >
       {isLoading ? (
         <>
-          <span className="inline-block w-[18px] h-[18px] border-2 border-black/20 border-t-current rounded-full animate-spin" />
+          <span className="inline-block w-[18px] h-[18px] border-2 border-black/20 border-t-current rounded-full animate-spin" aria-hidden="true" />
           <span>Loading...</span>
         </>
       ) : (
         <>
-          {leftIcon && <span>{leftIcon}</span>}
+          {leftIcon && <span aria-hidden="true">{leftIcon}</span>}
           <span>{children}</span>
-          {rightIcon && <span>{rightIcon}</span>}
+          {rightIcon && <span aria-hidden="true">{rightIcon}</span>}
         </>
       )}
     </button>

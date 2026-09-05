@@ -22,7 +22,7 @@ export const LandingPage: React.FC = () => {
       <BackgroundDecoration showWordTrains />
 
       {/* HERO */}
-      <main className="min-h-screen flex flex-col items-center justify-center text-center pt-[60px] px-[20px] pb-[40px] relative">
+      <main id="main-content" tabIndex={-1} className="min-h-screen flex flex-col items-center justify-center text-center pt-[60px] px-[20px] pb-[40px] relative outline-none">
         <div className="max-w-[900px] relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-[10px] text-[1.4rem] font-extrabold tracking-[-0.04em] mb-[35px]">
             <img src={logoImg} alt="Aitquiz Logo" className="h-[48px] w-auto object-contain drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" />

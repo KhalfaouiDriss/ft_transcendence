@@ -92,7 +92,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
     <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
 
-      <main className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px]">
+      <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px] outline-none">
         {/* TOPBAR NAVIGATION */}
         <Navbar />
 
