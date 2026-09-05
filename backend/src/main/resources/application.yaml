@@ -1,6 +1,8 @@
 spring:
   application:
     name: quiz-backend
+  dotenv:
+    directory: ../
 
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:quiz_db}
@@ -72,6 +74,7 @@ app:
     max-code-attempts: 5
     pending-two-factor-max-attempts: 10
     code-issue-limit: 3
+    password-reset-issue-limit: 10
     code-issue-client-limit: 20
     login-limit: 10
     login-client-limit: 50

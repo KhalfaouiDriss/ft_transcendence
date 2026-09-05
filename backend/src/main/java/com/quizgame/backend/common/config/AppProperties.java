@@ -61,6 +61,8 @@ public class AppProperties {
         @Min(1)
         private int codeIssueLimit = 3;
         @Min(1)
+        private int passwordResetIssueLimit;
+        @Min(1)
         private int codeIssueClientLimit = 20;
         @Min(1)
         private int loginLimit = 10;

@@ -191,7 +191,7 @@ public class AuthService {
 				})
 				.orElse(false);
 		if (!issued)
-			performDummyCodeWork(RESET_PURPOSE);
+			throw new ResourceNotFoundException("No account found with this email address");
 	}
 
 	@Transactional(noRollbackFor = InvalidOneTimeCodeException.class)

@@ -30,6 +30,13 @@ public class AuthRateLimiter {
 				Duration.ofSeconds(properties.getClientIssueWindowSeconds()));
 	}
 
+	public void checkPasswordResetIssue(String identity, String clientAddress) {
+		consume("issue:password-reset:identity:" + identity, properties.getPasswordResetIssueLimit(),
+				Duration.ofSeconds(properties.getRateWindowSeconds()));
+		consume("issue:client:" + clientAddress, properties.getCodeIssueClientLimit(),
+				Duration.ofSeconds(properties.getClientIssueWindowSeconds()));
+	}
+
 	public void checkLogin(String identity, String clientAddress) {
 		consume("login:identity:" + identity, properties.getLoginLimit(),
 				Duration.ofSeconds(properties.getRateWindowSeconds()));

@@ -133,9 +133,10 @@ public class AuthController {
 	}
 
 	@Operation(summary = "Request password reset",
-			description = "Returns a generic response and sends a reset code only for an eligible local account.")
+			description = "Sends a reset code for an eligible local account or returns an error when no account is found.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Generic request accepted response"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset code sent"),
+			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No eligible account found", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Request rate limited", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
@@ -143,7 +144,7 @@ public class AuthController {
 	public ResponseEntity<ApiResponse<String>> forgotPassword(
 			@Valid @RequestBody ForgotPasswordRequest request,
 			HttpServletRequest httpRequest) {
-		authRateLimiter.checkCodeIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+		authRateLimiter.checkPasswordResetIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
 				httpRequest.getRemoteAddr());
 		authService.forgotPassword(request.getEmail());
 		return ResponseEntity.ok(
