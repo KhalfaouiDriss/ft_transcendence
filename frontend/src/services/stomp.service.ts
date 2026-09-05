@@ -108,6 +108,9 @@ export class QuizStompService {
         // Re-establish all active room and public topic subscriptions on reconnection
         this.activeSubscriptions.forEach((resubscribe) => resubscribe());
       },
+      onDisconnect: () => {
+        this.isConnected = false;
+      },
       onStompError: (frame) => {
         if (onError) onError(frame);
       },
@@ -201,8 +204,6 @@ export class QuizStompService {
 
     if (this.isConnected) {
       doSubscribe();
-    } else {
-      this.onConnectCallbacks.push(doSubscribe);
     }
 
     return () => {
@@ -210,10 +211,6 @@ export class QuizStompService {
       this.activeSubscriptions.delete(subId);
       subscriptions.forEach((sub) => sub.unsubscribe());
       subscriptions = [];
-      const idx = this.onConnectCallbacks.indexOf(doSubscribe);
-      if (idx !== -1) {
-        this.onConnectCallbacks.splice(idx, 1);
-      }
     };
   }
 
@@ -234,8 +231,6 @@ export class QuizStompService {
 
     if (this.isConnected) {
       doSubscribe();
-    } else {
-      this.onConnectCallbacks.push(doSubscribe);
     }
 
     return () => {
@@ -244,10 +239,6 @@ export class QuizStompService {
       if (sub) {
         sub.unsubscribe();
         sub = null;
-      }
-      const idx = this.onConnectCallbacks.indexOf(doSubscribe);
-      if (idx !== -1) {
-        this.onConnectCallbacks.splice(idx, 1);
       }
     };
   }
