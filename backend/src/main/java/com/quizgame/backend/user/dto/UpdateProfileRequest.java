@@ -22,4 +22,9 @@ public class UpdateProfileRequest {
 
     @Size(max = 500, message = "Avatar URL must not exceed 500 characters")
     private String avatarUrl;
+
+    public UpdateProfileRequest(String nickname, String email) {
+        this.nickname = nickname;
+        this.email = email;
+    }
 }

@@ -62,7 +62,7 @@ public class UserService {
 		String email = IdentityNormalizer.normalizeEmail(request.getEmail());
 
 		if ("FORTY_TWO".equalsIgnoreCase(user.getOauthProvider()))
-			throw new IllegalArgumentException("42 Intra accounts are not permitted to change their nickname or email.");
+			throw new IllegalArgumentException("42 Intra accounts are not permitted to change their profile details (nickname, email, or avatar).");
 
 		if (nickname != null && !nickname.equals(user.getNickname())) {
 			if (userRepository.findByNicknameIgnoreCase(nickname)
