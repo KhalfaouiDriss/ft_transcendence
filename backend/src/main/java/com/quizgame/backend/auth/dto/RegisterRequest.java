@@ -26,7 +26,7 @@ public class RegisterRequest {
     private String lastName;
 
     @NotBlank(message = "Nickname is required")
-    @Size(min = 3, max = 30, message = "Nickname must be between 3 and 30 characters")
+    @Size(min = 3, max = 10, message = "Nickname must be between 3 and 10 characters")
     private String nickname;
 
     @NotBlank(message = "Email is required")

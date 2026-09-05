@@ -77,6 +77,8 @@ public class UserService {
 			user.setEmailVerified(false);
 			emailChanged = true;
 		}
+		if (request.getAvatarUrl() != null)
+			user.setAvatarUrl(request.getAvatarUrl());
 
 		user = userRepository.saveAndFlush(user);
 		if (emailChanged) {

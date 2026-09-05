@@ -32,7 +32,7 @@ public class User {
 	@Column(name = "last_name", nullable = false, length = 50)
 	private String lastName;
 
-	@Column(nullable = false, unique = true, length = 30)
+	@Column(nullable = false, unique = true, length = 10)
 	private String nickname;
 
 	@Column(nullable = false, unique = true, length = 255)

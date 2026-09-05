@@ -13,10 +13,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UpdateProfileRequest {
 
-	@Size(min = 3, max = 30, message = "Nickname must be between 3 and 30 characters")
-	private String nickname;
+    @Size(min = 3, max = 10, message = "Nickname must be between 3 and 10 characters")
+    private String nickname;
 
-	@Email(message = "Email must be valid")
-	@Size(max = 255)
-	private String email;
+    @Email(message = "Email must be valid")
+    @Size(max = 255)
+    private String email;
+
+    @Size(max = 500, message = "Avatar URL must not exceed 500 characters")
+    private String avatarUrl;
 }

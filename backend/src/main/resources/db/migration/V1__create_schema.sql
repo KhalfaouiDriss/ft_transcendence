@@ -4,7 +4,7 @@ CREATE TABLE users (
     id                UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     first_name        VARCHAR(50)  NOT NULL,
     last_name         VARCHAR(50)  NOT NULL,
-    nickname          VARCHAR(30)  NOT NULL,
+    nickname          VARCHAR(10)  NOT NULL,
     email             VARCHAR(255) NOT NULL,
     password_hash     VARCHAR(255),               -- NULL for pure OAuth users
     avatar_url        VARCHAR(500),
