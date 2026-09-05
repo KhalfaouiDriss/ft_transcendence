@@ -37,6 +37,11 @@ public class AuthRateLimiter {
 				Duration.ofSeconds(properties.getClientIssueWindowSeconds()));
 	}
 
+	public void checkRegistrationAttempt(String clientAddress) {
+		consume("register:client:" + clientAddress, properties.getRegistrationAttemptLimit(),
+				Duration.ofSeconds(properties.getRegistrationAttemptWindowSeconds()));
+	}
+
 	public void checkLogin(String identity, String clientAddress) {
 		consume("login:identity:" + identity, properties.getLoginLimit(),
 				Duration.ofSeconds(properties.getRateWindowSeconds()));
@@ -65,8 +70,11 @@ public class AuthRateLimiter {
 			return new Window(current.count + 1, current.expiresAt);
 		});
 
-		if (window.count > limit)
-			throw new RateLimitExceededException(Duration.between(now, window.expiresAt).toSeconds());
+		if (window.count > limit) {
+			long remainingMillis = Duration.between(now, window.expiresAt).toMillis();
+			long retryAfterSeconds = (remainingMillis + 999) / 1000;
+			throw new RateLimitExceededException(retryAfterSeconds);
+		}
 	}
 
 	private record Window(int count, Instant expiresAt) {

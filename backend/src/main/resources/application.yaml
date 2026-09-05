@@ -76,6 +76,8 @@ app:
     code-issue-limit: 3
     password-reset-issue-limit: 10
     code-issue-client-limit: 20
+    registration-attempt-limit: 10
+    registration-attempt-window-seconds: 25
     login-limit: 10
     login-client-limit: 50
     verification-limit: 10
