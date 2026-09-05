@@ -5,6 +5,7 @@ export interface User {
   nickname: string;
   email: string;
   avatarUrl?: string;
+  oauthProvider?: string | null;
   globalRank: number;
   score: number;
   is2faEnabled?: boolean;

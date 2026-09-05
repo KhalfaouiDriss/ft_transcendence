@@ -161,6 +161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           score: userData.score,
           globalRank: userData.globalRank,
           is2faEnabled: userData.is2faEnabled ?? false,
+          oauthProvider: userData.oauthProvider ?? null,
         });
       } catch {
         ApiClient.setAuthenticationActive(false);
@@ -200,6 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         score: userData.score,
         globalRank: userData.globalRank,
         is2faEnabled: userData.is2faEnabled ?? false,
+        oauthProvider: userData.oauthProvider ?? null,
       });
 
       return { requires2fa: false };
@@ -243,6 +245,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           score: userData.score,
           globalRank: userData.globalRank,
           is2faEnabled: true,
+          oauthProvider: userData.oauthProvider ?? null,
         });
       } catch (error: any) {
         ApiClient.setAuthenticationActive(false);
@@ -305,6 +308,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         score: userData.score,
         globalRank: userData.globalRank,
         is2faEnabled: userData.is2faEnabled ?? false,
+        oauthProvider: userData.oauthProvider ?? null,
       });
     } catch (error: any) {
       ApiClient.setAuthenticationActive(false);

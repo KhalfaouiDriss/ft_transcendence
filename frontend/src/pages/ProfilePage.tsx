@@ -32,7 +32,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const { user, updateUser, logout, enable2FA, disable2FA, addNotification } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
-  
+
+  const is42User = Boolean(user?.oauthProvider);
 
   const [activeTab, setActiveTab] = useState<'analytics' | 'settings'>(initialTab);
 
@@ -129,6 +130,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (is42User) {
+      showToast('42 Intra accounts cannot change nickname or email.', 'warning');
+      return;
+    }
     try {
       const updatedUser = await UserService.updateMe({ nickname, email });
       updateUser(updatedUser);
@@ -141,6 +146,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (is42User) {
+      showToast('42 Intra accounts cannot change password on Aitquiz.', 'warning');
+      return;
+    }
 
     if (!currentPassword.trim()) {
       showToast('Please enter your current password', 'warning');
@@ -514,83 +523,206 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
             <div className="grid grid-cols-2 gap-[20px] max-[900px]:grid-cols-1">
               {/* ACCOUNT INFORMATION */}
               <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
-                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Account Information</h2>
-                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
-                  Update the information associated with your Aitquiz account.
+                <div className="flex items-center justify-between gap-[10px] mb-[5px]">
+                  <h2 className="text-[1rem] text-white font-[850]">Account Information</h2>
+                  {is42User && (
+                    <span className="inline-flex items-center gap-[6px] px-[10px] py-[3px] rounded-full text-[0.68rem] font-[800] bg-yellow/10 text-yellow border border-yellow/25 shadow-[0_0_12px_rgba(250,204,21,0.12)]">
+                      <span className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
+                      42 Intra Linked
+                    </span>
+                  )}
+                </div>
+                <p className="mb-[20px] text-muted text-[0.75rem] leading-[1.5]">
+                  {is42User
+                    ? 'Your account is authenticated via 42 Intra. Nickname and email modifications are locked.'
+                    : 'Update the information associated with your Aitquiz account.'}
                 </p>
+
+                {is42User && (
+                  <div className="mb-[18px] p-[12px_14px] rounded-[12px] border border-yellow/20 bg-yellow/5 flex items-start gap-[10px]">
+                    <span className="text-[0.95rem] leading-none shrink-0 mt-[2px]">🔒</span>
+                    <div className="text-[0.72rem] text-muted leading-[1.45]">
+                      <strong className="text-white font-[750]">Managed upstream by 42 School:</strong> Nickname and email are bound to your intra account to preserve tournament identity and ranking records.
+                    </div>
+                  </div>
+                )}
 
                 <form onSubmit={handleSaveAccount}>
                   <div className="mb-[17px]">
-                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Nickname</label>
+                    <div className="flex items-center justify-between mb-[7px]">
+                      <label className="text-muted text-[0.72rem] font-[750]">Nickname</label>
+                      {is42User && (
+                        <span className="text-[0.65rem] text-muted/80 font-[600]">
+                          Locked by 42 Intra
+                        </span>
+                      )}
+                    </div>
                     <input
-                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                      className={`w-full p-[13px_14px] outline-none rounded-[10px] border text-[0.78rem] transition-colors duration-200 ${
+                        is42User
+                          ? 'border-white/10 bg-black/40 text-muted/80 cursor-not-allowed select-none'
+                          : 'border-border bg-black/25 text-text focus:border-yellow'
+                      }`}
                       type="text"
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
+                      disabled={is42User}
+                      title={is42User ? 'Nickname cannot be changed for 42 Intra accounts' : undefined}
                     />
                   </div>
 
                   <div className="mb-[17px]">
-                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Email Address</label>
+                    <div className="flex items-center justify-between mb-[7px]">
+                      <label className="text-muted text-[0.72rem] font-[750]">Email Address</label>
+                      {is42User && (
+                        <span className="text-[0.65rem] text-muted/80 font-[600]">
+                          Locked by 42 Intra
+                        </span>
+                      )}
+                    </div>
                     <input
-                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                      className={`w-full p-[13px_14px] outline-none rounded-[10px] border text-[0.78rem] transition-colors duration-200 ${
+                        is42User
+                          ? 'border-white/10 bg-black/40 text-muted/80 cursor-not-allowed select-none'
+                          : 'border-border bg-black/25 text-text focus:border-yellow'
+                      }`}
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      disabled={is42User}
+                      title={is42User ? 'Email cannot be changed for 42 Intra accounts' : undefined}
                     />
                   </div>
 
-                  <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
-                    Save Changes
+                  <button
+                    className={`p-[12px_20px] rounded-[10px] border-none text-[0.8rem] font-[900] transition-colors duration-200 ${
+                      is42User
+                        ? 'bg-white/10 text-muted/60 cursor-not-allowed border border-white/5 opacity-60'
+                        : 'bg-yellow text-[#111] cursor-pointer hover:bg-[#fde047]'
+                    }`}
+                    type="submit"
+                    disabled={is42User}
+                  >
+                    {is42User ? 'Profile Locked by 42 Intra' : 'Save Changes'}
                   </button>
                 </form>
               </div>
 
               {/* CHANGE PASSWORD */}
               <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
-                <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Change Password</h2>
-                <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
-                  Use a strong password that you do not use on other websites.
+                <div className="flex items-center justify-between gap-[10px] mb-[5px]">
+                  <h2 className="text-[1rem] text-white font-[850]">Change Password</h2>
+                  {is42User && (
+                    <span className="inline-flex items-center gap-[5px] px-[10px] py-[3px] rounded-full text-[0.68rem] font-[800] bg-yellow/10 text-yellow border border-yellow/25">
+                      OAuth 2.0
+                    </span>
+                  )}
+                </div>
+                <p className="mb-[20px] text-muted text-[0.75rem] leading-[1.5]">
+                  {is42User
+                    ? 'Password management is disabled because your account authenticates through 42 Intra.'
+                    : 'Use a strong password that you do not use on other websites.'}
                 </p>
 
-                <form onSubmit={handleUpdatePassword}>
-                  <div className="mb-[17px]">
-                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
-                    <input
-                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
-                      type="password"
-                      placeholder="Current password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                    />
-                  </div>
+                {is42User ? (
+                  <div className="flex flex-col gap-[16px]">
+                    <div className="p-[16px] rounded-[14px] border border-yellow/25 bg-gradient-to-br from-yellow/10 via-yellow/5 to-transparent flex flex-col gap-[10px]">
+                      <div className="flex items-center gap-[10px]">
+                        <div className="w-[34px] h-[34px] rounded-[10px] bg-yellow/15 border border-yellow/30 flex items-center justify-center text-yellow text-[1rem]">
+                          🛡️
+                        </div>
+                        <div>
+                          <div className="text-[0.82rem] font-[850] text-white">42 Single Sign-On Active</div>
+                          <div className="text-[0.68rem] text-yellow/90 font-[700]">No local Aitquiz password required</div>
+                        </div>
+                      </div>
+                      <p className="text-muted text-[0.72rem] leading-[1.5] m-0">
+                        You are authenticated via <strong className="text-white">42 Intra OAuth</strong>. Your login credentials are protected by 42 School. No password is stored on this platform.
+                      </p>
+                      <div className="pt-[2px]">
+                        <a
+                          href="https://profile.intra.42.fr"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-[6px] text-yellow hover:text-white text-[0.74rem] font-[800] transition-colors duration-200 no-underline group"
+                        >
+                          Manage 42 credentials at profile.intra.42.fr
+                          <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                        </a>
+                      </div>
+                    </div>
 
-                  <div className="mb-[17px]">
-                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
-                    <input
-                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
-                      type="password"
-                      placeholder="New password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                    />
-                  </div>
+                    <div className="space-y-[14px] opacity-40 select-none pointer-events-none">
+                      <div>
+                        <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
+                        <input
+                          className="w-full p-[13px_14px] rounded-[10px] border border-white/10 bg-black/40 text-muted text-[0.78rem]"
+                          type="password"
+                          value="••••••••••••"
+                          disabled
+                          readOnly
+                        />
+                      </div>
+                      <div>
+                        <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
+                        <input
+                          className="w-full p-[13px_14px] rounded-[10px] border border-white/10 bg-black/40 text-muted text-[0.78rem]"
+                          type="password"
+                          value="••••••••••••"
+                          disabled
+                          readOnly
+                        />
+                      </div>
+                    </div>
 
-                  <div className="mb-[17px]">
-                    <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
-                    <input
-                      className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
-                      type="password"
-                      placeholder="Confirm password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
+                    <button
+                      className="p-[12px_20px] rounded-[10px] border border-white/10 bg-white/5 text-muted/60 text-[0.8rem] font-[900] cursor-not-allowed opacity-50"
+                      type="button"
+                      disabled
+                    >
+                      Password Disabled for 42 Intra
+                    </button>
                   </div>
+                ) : (
+                  <form onSubmit={handleUpdatePassword}>
+                    <div className="mb-[17px]">
+                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
+                      <input
+                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                        type="password"
+                        placeholder="Current password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                      />
+                    </div>
 
-                  <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
-                    Update Password
-                  </button>
-                </form>
+                    <div className="mb-[17px]">
+                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
+                      <input
+                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                        type="password"
+                        placeholder="New password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="mb-[17px]">
+                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
+                      <input
+                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                        type="password"
+                        placeholder="Confirm password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                      />
+                    </div>
+
+                    <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
+                      Update Password
+                    </button>
+                  </form>
+                )}
               </div>
 
               {/* SECURITY OPTIONS */}
