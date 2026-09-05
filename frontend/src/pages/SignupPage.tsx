@@ -200,6 +200,7 @@ export const SignupPage: React.FC = () => {
                 label="Nickname"
                 id="nickname"
                 placeholder="quizmaster99"
+                maxLength={10}
                 value={formData.nickname}
                 onChange={handleChange}
                 error={errors.nickname}

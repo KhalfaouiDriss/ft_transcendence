@@ -8,6 +8,7 @@ import worldSvg from '@/assets/world.svg';
 import searchSvg from '@/assets/search_.svg';
 import { LeaderboardPlayer } from '@/types';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
+import { Category, CategoryService } from '@/services/category.service';
 
 export const GlobalLeaderboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -15,6 +16,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [categories, setCategories] = useState<Category[]>([]);
   const [sortFilter, setSortFilter] = useState('rank');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -23,6 +25,16 @@ export const GlobalLeaderboardPage: React.FC = () => {
   const [myPosition, setMyPosition] = useState<LeaderboardPlayer | null>(null);
   const [loading, setLoading] = useState(true);
   const [totalPages, setTotalPages] = useState(1);
+
+  useEffect(() => {
+    let cancelled = false;
+    CategoryService.getRootCategories().then((loadedCategories) => {
+      if (!cancelled) setCategories(loadedCategories);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Debounce search query
   useEffect(() => {
@@ -118,12 +130,9 @@ export const GlobalLeaderboardPage: React.FC = () => {
             onChange={handleCategoryChange}
           >
             <option value="all">All Categories</option>
-            <option value="technology">Technology</option>
-            <option value="development">Development</option>
-            <option value="science">Science</option>
-            <option value="history">History</option>
-            <option value="sports">Sports</option>
-            <option value="entertainment">Entertainment</option>
+            {categories.map((category) => (
+              <option key={category.slug} value={category.slug}>{category.name}</option>
+            ))}
           </select>
 
           <select

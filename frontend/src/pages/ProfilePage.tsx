@@ -613,6 +613,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                           : 'border-border bg-black/25 text-text focus:border-yellow'
                       }`}
                       type="text"
+                      maxLength={10}
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
                       disabled={is42User}
