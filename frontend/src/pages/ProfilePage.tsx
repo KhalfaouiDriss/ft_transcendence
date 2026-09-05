@@ -240,16 +240,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   };
 
   const handleSelectAvatar = async (avatarUrl: string) => {
+    if (is42User) {
+      showToast('Profile picture is managed by 42 Intra and cannot be changed.', 'warning');
+      setIsAvatarModalOpen(false);
+      return;
+    }
     try {
       setIsUpdatingAvatar(true);
       const updatedUser = await UserService.updateMe({ avatarUrl });
       updateUser(updatedUser);
       showToast('Profile picture updated successfully!', 'success');
       setIsAvatarModalOpen(false);
-    } catch (err: any) {
-      updateUser({ avatarUrl });
-      showToast('Avatar preview updated!', 'success');
-      setIsAvatarModalOpen(false);
+    } catch (e: unknown) {
+      showToast(getApiErrorMessage(e, 'Failed to update profile picture'), 'error');
     } finally {
       setIsUpdatingAvatar(false);
     }
@@ -276,19 +279,65 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         {/* PROFILE HEADER BANNER */}
         <section className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] border border-border bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
           <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
-            <div className="relative w-[105px] h-[105px] cursor-pointer rounded-full overflow-hidden border-[3px] border-yellow shadow-[0_0_35px_rgba(250,204,21,0.2)] group" onClick={() => setIsAvatarModalOpen(true)}>
-              <img
-                src={displayUser.avatarUrl}
-                alt={displayUser.name}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <span className="text-white text-[0.8rem] font-bold uppercase">Change</span>
+            <div className="relative">
+              <div
+                className={`relative w-[105px] h-[105px] rounded-full overflow-hidden border-[3px] transition-all duration-300 ${
+                  is42User
+                    ? 'border-yellow/70 cursor-not-allowed select-none shadow-[0_0_20px_rgba(250,204,21,0.12)]'
+                    : 'border-yellow cursor-pointer shadow-[0_0_35px_rgba(250,204,21,0.2)] group'
+                }`}
+                onClick={() => {
+                  if (is42User) {
+                    showToast('Profile picture is managed by 42 Intra and cannot be changed.', 'info');
+                    return;
+                  }
+                  setIsAvatarModalOpen(true);
+                }}
+                title={is42User ? 'Profile picture is managed by 42 Intra' : 'Click to change profile picture'}
+                aria-label={is42User ? 'Profile picture (managed by 42 Intra)' : 'Change profile picture'}
+                role={is42User ? 'img' : 'button'}
+                tabIndex={is42User ? -1 : 0}
+                onKeyDown={(e) => {
+                  if (!is42User && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    setIsAvatarModalOpen(true);
+                  }
+                }}
+              >
+                <img
+                  src={displayUser.avatarUrl}
+                  alt={displayUser.name}
+                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                    !is42User ? 'group-hover:scale-110' : ''
+                  }`}
+                />
+                {!is42User && (
+                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    <span className="text-white text-[0.8rem] font-bold uppercase">Change</span>
+                  </div>
+                )}
               </div>
+              {is42User && (
+                <div
+                  className="absolute bottom-0 right-0 w-[28px] h-[28px] rounded-full bg-[#18181b] border-[2px] border-yellow text-yellow flex items-center justify-center text-[0.72rem] shadow-lg pointer-events-none select-none"
+                  title="Profile picture locked by 42 Intra"
+                  aria-hidden="true"
+                >
+                  🔒
+                </div>
+              )}
             </div>
 
             <div>
-              <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
+              <div className="flex items-center gap-[10px] flex-wrap">
+                <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
+                {is42User && (
+                  <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full text-[0.65rem] font-[800] bg-yellow/15 text-yellow border border-yellow/30 shadow-[0_0_10px_rgba(250,204,21,0.15)]">
+                    <span className="text-[0.65rem] leading-none">🔒</span>
+                    42 Intra
+                  </span>
+                )}
+              </div>
               <div className="mt-[5px] text-muted text-[0.85rem]">{displayUser.username}</div>
               <div className="mt-[14px] text-yellow text-[0.7rem] font-[900] uppercase tracking-[0.08em]">
                 Aitquiz Arena Player
@@ -534,7 +583,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 </div>
                 <p className="mb-[20px] text-muted text-[0.75rem] leading-[1.5]">
                   {is42User
-                    ? 'Your account is authenticated via 42 Intra. Nickname and email modifications are locked.'
+                    ? 'Your account is authenticated via 42 Intra. Nickname, email, and avatar modifications are locked.'
                     : 'Update the information associated with your Aitquiz account.'}
                 </p>
 
@@ -542,7 +591,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   <div className="mb-[18px] p-[12px_14px] rounded-[12px] border border-yellow/20 bg-yellow/5 flex items-start gap-[10px]">
                     <span className="text-[0.95rem] leading-none shrink-0 mt-[2px]">🔒</span>
                     <div className="text-[0.72rem] text-muted leading-[1.45]">
-                      <strong className="text-white font-[750]">Managed upstream by 42 School:</strong> Nickname and email are bound to your intra account to preserve tournament identity and ranking records.
+                      <strong className="text-white font-[750]">Managed upstream by 42 School:</strong> Nickname, email, and profile avatar are bound to your intra account to preserve tournament identity and ranking records.
                     </div>
                   </div>
                 )}
@@ -848,13 +897,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
         isLoading={isDeletingAccount}
       />
 
-      <AvatarSelectModal
-        isOpen={isAvatarModalOpen}
-        onClose={() => setIsAvatarModalOpen(false)}
-        currentAvatarUrl={displayUser.avatarUrl}
-        onSelectAvatar={handleSelectAvatar}
-        isLoading={isUpdatingAvatar}
-      />
+      {!is42User && (
+        <AvatarSelectModal
+          isOpen={isAvatarModalOpen}
+          onClose={() => setIsAvatarModalOpen(false)}
+          currentAvatarUrl={displayUser.avatarUrl}
+          onSelectAvatar={handleSelectAvatar}
+          isLoading={isUpdatingAvatar}
+        />
+      )}
 
       {/* All Matches Modal */}
       <Modal
