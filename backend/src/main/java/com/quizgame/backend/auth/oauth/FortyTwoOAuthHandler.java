@@ -54,9 +54,8 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 		Object imageObj = attributes.get("image");
 		if (imageObj instanceof Map<?, ?> imageMap) {
 			Object linkObj = imageMap.get("link");
-			if (linkObj != null) {
+			if (linkObj != null)
 				avatarUrl = linkObj.toString();
-			}
 		}
 
 		final String finalAvatarUrl = avatarUrl;
@@ -85,7 +84,6 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 							.oauthId(oauthId)
 							.avatarUrl(finalAvatarUrl)
 							.emailVerified(true)
-							.hasVerifiedEmail(true)
 							.build();
 					log.info("Created new OAuth user {}", login);
 					return userRepository.save(newUser);

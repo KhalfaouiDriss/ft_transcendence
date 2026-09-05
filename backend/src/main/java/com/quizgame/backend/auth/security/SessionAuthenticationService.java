@@ -53,7 +53,6 @@ public class SessionAuthenticationService {
 		rotateCsrfToken(request, response);
 	}
 
-	/** Replaces the OAuth principal after Spring's OAuth filter has already established the session. */
 	public void replaceOAuthAuthentication(UUID userId, HttpServletRequest request, HttpServletResponse response) {
 		removeCurrentSessionRegistration(request);
 		Authentication authentication = authenticationFor(userId);
@@ -73,7 +72,7 @@ public class SessionAuthenticationService {
 
 		HttpSession session = request.getSession(true);
 		session.setAttribute(PENDING_2FA,
-				new PendingTwoFactor(userId, Instant.now().plusSeconds(PENDING_2FA_TTL_SECONDS), 0));
+				new PendingTwoFactor(userId, Instant.now().plusSeconds(PENDING_2FA_TTL_SECONDS)));
 		rotateCsrfToken(request, response);
 	}
 

@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex,
 			HttpServletRequest request) {
 		String message = request.getRequestURI().endsWith("/auth/login/verify")
-				? "Invalid 2FA code"
+				? ("Invalid or expired 2FA session".equals(ex.getMessage()) ? ex.getMessage() : "Invalid 2FA code")
 				: "Invalid email or password";
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 				.body(ApiResponse.error("BAD_CREDENTIALS", message));
