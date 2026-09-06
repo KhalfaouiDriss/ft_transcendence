@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { QuizRoom, Player } from '@/types';
-import { RoomService, mapRoomParticipantToPlayer } from '@/services/room.service';
+import { RoomService, mapRoomParticipantToPlayer, normalizeRoomCode } from '@/services/room.service';
 import { wsService } from '@/services/websocket.service';
 import { useAuth } from './AuthProvider';
 import { useToast } from '@/components/ui/Toast';
@@ -29,7 +29,22 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const { user, isAuthenticated, addNotification } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
+
+  // A lobby URL identifies the room to restore. This matters on a hard refresh
+  // (and for shared private-room links), where there may be no active-room
+  // context yet for the current browser session.
+  const requestedLobbyCode = (() => {
+    const rawCode = location.pathname.match(/^\/lobby\/([^/]+)/i)?.[1];
+    if (!rawCode) return null;
+    try {
+      return normalizeRoomCode(decodeURIComponent(rawCode));
+    } catch {
+      return normalizeRoomCode(rawCode);
+    }
+  })();
+  const navigatedRoom = (location.state as { roomData?: QuizRoom } | null)?.roomData;
 
   // 1. Fetch active room on mount (or when auth state changes)
   useEffect(() => {
@@ -40,9 +55,31 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
+    const navigatedRoomCode = navigatedRoom?.code ? normalizeRoomCode(navigatedRoom.code) : null;
+    if (requestedLobbyCode && navigatedRoom && navigatedRoomCode === requestedLobbyCode) {
+      setRoom(navigatedRoom);
+      setPlayers((navigatedRoom.players || []).map((p: any) =>
+        mapRoomParticipantToPlayer(p, navigatedRoom.hostId)
+      ));
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
-    RoomService.getActiveRoom()
+    setRoom(null);
+    setPlayers([]);
+
+    let cancelled = false;
+    const roomRequest = requestedLobbyCode
+      ? RoomService.roomExists(requestedLobbyCode).then((exists) =>
+          exists ? RoomService.getRoomDetails(requestedLobbyCode) : null
+        )
+      : RoomService.getActiveRoom();
+
+    roomRequest
       .then((activeRoom) => {
+        if (cancelled) return;
+
         if (activeRoom) {
           setRoom(activeRoom);
           const mappedPlayers = (activeRoom.players || []).map((p: any) =>
@@ -52,12 +89,22 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       })
       .catch(() => {
-        // no active room
+        // The page owning a requested room code renders a useful error state.
+        // Clearing the context here also prevents a previous room from being
+        // displayed after navigating to a different/stale link.
+        if (!cancelled) {
+          setRoom(null);
+          setPlayers([]);
+        }
       })
       .finally(() => {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       });
-  }, [isAuthenticated]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, requestedLobbyCode, navigatedRoom]);
 
   // 2. Subscribe to STOMP if there's an active room
   useEffect(() => {

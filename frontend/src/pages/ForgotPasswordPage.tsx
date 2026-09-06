@@ -4,7 +4,6 @@ import { AuthContainerLayout } from '@/components/auth/AuthContainerLayout';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
-import { Modal } from '@/components/ui/Modal';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { ApiClient, getApiErrorMessage } from '@/services/api';
 
@@ -12,9 +11,8 @@ export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
   const { logout } = useAuth();
-  
+
   const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
-  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [email, setEmail] = useState('');
@@ -86,8 +84,7 @@ export const ForgotPasswordPage: React.FC = () => {
     try {
       await ApiClient.post('/auth/verify-reset-code', { email, code });
       setStep('password');
-      setIsResetModalOpen(true);
-      showToast('Code verified! Please create your new password.', 'success');
+      showToast('Code verified! Now create your new password.', 'success');
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, 'Invalid or expired verification code.');
       setErrors({ code: message });
@@ -119,7 +116,6 @@ export const ForgotPasswordPage: React.FC = () => {
     setIsLoading(true);
     try {
       await ApiClient.post('/auth/reset-password', { email, code, newPassword });
-      setIsResetModalOpen(false);
       await logout();
       showToast('Password reset successfully! Please login again.', 'success');
       navigate('/login', { replace: true });
@@ -141,7 +137,62 @@ export const ForgotPasswordPage: React.FC = () => {
         </Link>
       </div>
 
+      {/* STEP PROGRESS INDICATOR */}
+      <div className="flex items-center justify-between gap-[8px] mb-[24px] px-[4px]" aria-label="Password Reset Steps">
+        <div className="flex items-center gap-[6px]">
+          <span
+            className={`w-[22px] h-[22px] rounded-full text-[0.72rem] font-black flex items-center justify-center transition-colors ${
+              step === 'email'
+                ? 'bg-yellow text-[#111]'
+                : 'bg-green/20 text-green border border-green/30'
+            }`}
+          >
+            {step === 'email' ? '1' : '✓'}
+          </span>
+          <span className={`text-[0.78rem] font-semibold ${step === 'email' ? 'text-white' : 'text-muted'}`}>
+            Email
+          </span>
+        </div>
+
+        <div className="flex-1 h-[1px] bg-border mx-[4px]" />
+
+        <div className="flex items-center gap-[6px]">
+          <span
+            className={`w-[22px] h-[22px] rounded-full text-[0.72rem] font-black flex items-center justify-center transition-colors ${
+              step === 'code'
+                ? 'bg-yellow text-[#111]'
+                : step === 'password'
+                ? 'bg-green/20 text-green border border-green/30'
+                : 'bg-white/10 text-muted'
+            }`}
+          >
+            {step === 'password' ? '✓' : '2'}
+          </span>
+          <span className={`text-[0.78rem] font-semibold ${step === 'code' ? 'text-white' : 'text-muted'}`}>
+            Verify
+          </span>
+        </div>
+
+        <div className="flex-1 h-[1px] bg-border mx-[4px]" />
+
+        <div className="flex items-center gap-[6px]">
+          <span
+            className={`w-[22px] h-[22px] rounded-full text-[0.72rem] font-black flex items-center justify-center transition-colors ${
+              step === 'password'
+                ? 'bg-yellow text-[#111]'
+                : 'bg-white/10 text-muted'
+            }`}
+          >
+            3
+          </span>
+          <span className={`text-[0.78rem] font-semibold ${step === 'password' ? 'text-white' : 'text-muted'}`}>
+            Password
+          </span>
+        </div>
+      </div>
+
       <div className="animate-auth-form-fade w-full">
+        {/* STEP 1: EMAIL */}
         {step === 'email' && (
           <form onSubmit={handleEmailSubmit} noValidate className="w-full">
             <div className="mb-[20px]">
@@ -172,6 +223,7 @@ export const ForgotPasswordPage: React.FC = () => {
           </form>
         )}
 
+        {/* STEP 2: VERIFICATION CODE */}
         {step === 'code' && (
           <form onSubmit={handleCodeSubmit} noValidate className="w-full">
             <div className="mb-[20px]">
@@ -179,7 +231,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 Verify Email
               </h2>
               <p className="text-muted text-[0.88rem] max-[500px]:text-[0.82rem] mb-[20px]">
-                Enter the code we just sent to <strong className="text-white">{email}</strong>.
+                Enter the code sent to <strong className="text-white">{email}</strong>.
               </p>
             </div>
 
@@ -200,16 +252,24 @@ export const ForgotPasswordPage: React.FC = () => {
               </Button>
             </div>
 
-            <div className="mt-[20px] text-center">
+            <div className="mt-[20px] flex items-center justify-between text-[0.85rem] max-[480px]:flex-col max-[480px]:gap-[10px]">
+              <button
+                type="button"
+                onClick={() => setStep('email')}
+                className="bg-transparent border-none text-muted cursor-pointer hover:text-white transition-colors"
+              >
+                ← Change Email
+              </button>
+
               {timeLeft > 0 ? (
-                <span className="text-muted text-[0.9rem] max-[480px]:text-[0.82rem]">
-                  Resend code in <strong className="text-yellow">{timeLeft}s</strong>
+                <span className="text-muted text-[0.85rem]">
+                  Resend in <strong className="text-yellow">{timeLeft}s</strong>
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="bg-transparent border-none text-yellow cursor-pointer text-[0.9rem] font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded"
+                  className="bg-transparent border-none text-yellow cursor-pointer font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded"
                   disabled={isLoading}
                 >
                   Resend Code
@@ -219,6 +279,7 @@ export const ForgotPasswordPage: React.FC = () => {
           </form>
         )}
 
+        {/* STEP 3: CREATE NEW PASSWORD (INLINE & FULLY RESPONSIVE) */}
         {step === 'password' && (
           <form onSubmit={handlePasswordSubmit} noValidate className="w-full">
             <div className="mb-[20px]">
@@ -236,7 +297,7 @@ export const ForgotPasswordPage: React.FC = () => {
             <Input
               label="New Password"
               type="password"
-              id="inlineNewPassword"
+              id="newPasswordInput"
               placeholder="Enter new password (min. 8 characters)"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -249,7 +310,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <Input
                 label="Confirm Password"
                 type="password"
-                id="inlineConfirmPassword"
+                id="confirmPasswordInput"
                 placeholder="Confirm new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -267,55 +328,6 @@ export const ForgotPasswordPage: React.FC = () => {
           </form>
         )}
       </div>
-
-      {/* PORTALED RESPONSIVE MODAL */}
-      <Modal
-        isOpen={isResetModalOpen}
-        onClose={() => setIsResetModalOpen(false)}
-        title="Create New Password"
-        subtitle="Please enter and confirm your new secure password."
-        maxWidth="500px"
-      >
-        <form onSubmit={handlePasswordSubmit} noValidate className="flex flex-col gap-[16px] w-full">
-          <Input
-            label="New Password"
-            type="password"
-            id="forgotNewPassword"
-            placeholder="Enter new password (min. 8 characters)"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            isPasswordToggleable
-            error={errors.newPassword}
-            required
-          />
-
-          <Input
-            label="Confirm Password"
-            type="password"
-            id="forgotConfirmPassword"
-            placeholder="Confirm new password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            isPasswordToggleable
-            error={errors.confirmPassword}
-            required
-          />
-
-          <div className="mt-[8px] flex flex-col gap-[10px]">
-            <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
-              Confirm Reset & Login →
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              fullWidth
-              onClick={() => setIsResetModalOpen(false)}
-            >
-              Continue on Page
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </AuthContainerLayout>
   );
 };

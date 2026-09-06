@@ -36,7 +36,7 @@ export default defineConfig({
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'chart-vendor': ['recharts'],
-          'socket-vendor': ['@stomp/stompjs', 'sockjs-client'],
+          'socket-vendor': ['@stomp/stompjs'],
         },
       },
     },

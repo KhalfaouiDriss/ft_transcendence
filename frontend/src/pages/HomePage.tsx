@@ -126,6 +126,12 @@ export const HomePage: React.FC = () => {
 
   const handleJoinPrivateRoom = async (code: string) => {
     try {
+      const exists = await RoomService.roomExists(code);
+      if (!exists) {
+        showToast('No room was found with that code.', 'error');
+        return;
+      }
+
       const room = await RoomService.joinRoom(code);
       setRoom(room);
       if (room.players) {

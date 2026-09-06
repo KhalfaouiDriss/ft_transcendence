@@ -81,6 +81,7 @@ export const GamePage: React.FC = () => {
   const [isRevealed, setIsRevealed] = useState(false);
   const [voterSelections, setVoterSelections] = useState<Record<string, Player[]>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [hasAnsweredCurrent, setHasAnsweredCurrent] = useState(false);
   const [srAnnouncement, setSrAnnouncement] = useState<string>('');
 
@@ -153,7 +154,7 @@ export const GamePage: React.FC = () => {
       totalQuestions: data.totalQuestions || 5,
       category: qData.category || 'General Knowledge',
       text: qData.content,
-      timeLimitSeconds: data.timeRemainingSeconds || 15,
+      timeLimitSeconds: data.timeLimitSeconds || data.timeRemainingSeconds || 15,
       correctOptionId: '',
       options: (qData.answers || []).map((ans: any) => ({
         id: ans.id,
@@ -172,8 +173,14 @@ export const GamePage: React.FC = () => {
     const fetchLiveState = async () => {
       try {
         // Fetch live orchestrator state (current question + server timestamp)
-        const liveRes = await ApiClient.get<ApiResponse<LiveGameState>>(`/rooms/${gameId}/game/live`);
-        const liveState = liveRes.data;
+        let liveState: LiveGameState | null = null;
+        try {
+          const liveRes = await ApiClient.get<ApiResponse<LiveGameState>>(`/rooms/${gameId}/game/live`);
+          liveState = liveRes.data || null;
+        } catch {
+          // The persisted game endpoint below can still restore an active game
+          // if the in-memory orchestrator session is unavailable after a refresh.
+        }
 
         if (liveState && liveState.question) {
           const formattedQ = formatQuestion(liveState);
@@ -228,6 +235,23 @@ export const GamePage: React.FC = () => {
             );
           }
 
+          // Fall back to the persisted question when there is no live
+          // orchestrator snapshot (for example after a server restart).
+          if (!liveState?.question && gameState.currentQuestion) {
+            const fallbackLiveState = {
+              questionIndex: gameState.currentQuestionIndex,
+              totalQuestions: gameState.totalQuestions,
+              question: gameState.currentQuestion,
+              timeRemainingSeconds: gameState.timeRemainingSeconds || 0,
+              timeLimitSeconds: gameState.timeRemainingSeconds || 15,
+              questionStartedAtEpochMs: 0,
+            };
+            setLiveQuestion(formatQuestion(fallbackLiveState));
+            setCurrentQuestionIndex(gameState.currentQuestionIndex);
+            setTimerSeconds(Math.max(0, gameState.timeRemainingSeconds || 0));
+            timeLimitRef.current = fallbackLiveState.timeLimitSeconds;
+          }
+
           if (gameState.hasUserAnsweredCurrentQuestion) {
             setHasAnsweredCurrent(true);
           }
@@ -244,8 +268,9 @@ export const GamePage: React.FC = () => {
           }
         }
       } catch (err: unknown) {
-        showToast(getApiErrorMessage(err, 'Could not load the live game state.'), 'error');
-        // If game doesn't exist, the user might have arrived at a stale URL
+        const message = getApiErrorMessage(err, 'Could not load the game state.');
+        setLoadError(message);
+        showToast(message, 'error');
       } finally {
         setIsLoading(false);
       }
@@ -483,7 +508,7 @@ export const GamePage: React.FC = () => {
   const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
 
   // Loading state — shown until we receive real data from REST or WebSocket
-  if (isLoading || !liveQuestion) {
+  if (isLoading) {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
         <BackgroundDecoration />
@@ -492,6 +517,21 @@ export const GamePage: React.FC = () => {
             <h2 className="text-[1.5rem]">⏳ Waiting for the game to start...</h2>
             <p className="opacity-70 mt-[8px]">Connecting to the game server</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError || !liveQuestion) {
+    return (
+      <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
+        <BackgroundDecoration />
+        <div className="flex-1 flex flex-col justify-center items-center gap-[20px] p-[30px_50px_50px] text-center max-[800px]:p-[20px_18px_50px]">
+          <h2 className="text-[1.5rem] text-white">Unable to open this game</h2>
+          <p className="text-muted">{loadError || 'The game is no longer available.'}</p>
+          <Button variant="primary" size="lg" onClick={() => navigate('/home', { replace: true })}>
+            Return Home
+          </Button>
         </div>
       </div>
     );

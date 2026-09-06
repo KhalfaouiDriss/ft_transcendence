@@ -1,5 +1,4 @@
 import { Client, StompSubscription } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
 
 export interface RoomStateEvent {
   type: 'PLAYER_JOINED' | 'PLAYER_LEFT' | 'PLAYER_READY' | 'GAME_STARTED' | 'GAME_FINISHED' | 'ROOM_DISBANDED' | 'ERROR';
@@ -74,7 +73,12 @@ export class QuizStompService {
 
     const getWsUrl = (): string => {
       if (import.meta.env.VITE_WS_URL) {
-        return import.meta.env.VITE_WS_URL;
+        // The backend exposes a native STOMP WebSocket endpoint at /ws.
+        // Accept HTTP(S) configuration for convenience, but give STOMP the
+        // corresponding WebSocket scheme.
+        return import.meta.env.VITE_WS_URL
+          .replace(/^http:/, 'ws:')
+          .replace(/^https:/, 'wss:');
       }
       if (typeof window !== 'undefined' && window.location.hostname) {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -87,11 +91,9 @@ export class QuizStompService {
     };
 
     const wsUrl = getWsUrl();
-    const isSockJs = wsUrl.startsWith('http');
 
     this.client = new Client({
-      brokerURL: isSockJs ? undefined : wsUrl,
-      webSocketFactory: isSockJs ? () => new SockJS(wsUrl) : undefined,
+      brokerURL: wsUrl,
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,

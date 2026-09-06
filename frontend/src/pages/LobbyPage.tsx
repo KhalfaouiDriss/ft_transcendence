@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import { useToast } from '@/components/ui/Toast';
 import { wsService } from '@/services/websocket.service';
-import { RoomService } from '@/services/room.service';
+import { RoomService, mapRoomParticipantToPlayer, normalizeRoomCode } from '@/services/room.service';
 import { getApiErrorMessage } from '@/services/api';
 
 export const LobbyPage: React.FC = () => {
@@ -22,6 +22,71 @@ export const LobbyPage: React.FC = () => {
   const { room, players, isLoading, isStarting, setRoom, setPlayers, setIsStarting } = useRoom();
 
   const [isSelfReady, setIsSelfReady] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const isTargetRoom = Boolean(
+    roomId && room?.code && normalizeRoomCode(room.code) === normalizeRoomCode(roomId)
+  );
+  const targetRoom = isTargetRoom ? room : null;
+
+  useEffect(() => {
+    setLoadError(null);
+  }, [roomId]);
+
+  // Resolve a shared lobby link once the provider has loaded that exact room.
+  // If the room is already running, the lobby URL should continue into the
+  // game. Waiting rooms are joined here so a pasted private-room link behaves
+  // the same as joining from the Home page.
+  useEffect(() => {
+    if (isLoading || !roomId || !targetRoom || isJoining) return;
+
+    const roomCode = targetRoom.code || roomId;
+    const currentUserIsParticipant = (targetRoom.players || []).some(
+      (player) => String(player.id).toLowerCase() === String(user?.id).toLowerCase()
+    );
+
+    if (targetRoom.status === 'in_game') {
+      if (currentUserIsParticipant) {
+        navigate(`/game/${roomCode}`, { replace: true });
+      } else {
+        setLoadError('This game has already started and you are not a participant.');
+      }
+      return;
+    }
+
+    if (targetRoom.status !== 'waiting') {
+      setLoadError('This room is no longer available.');
+      return;
+    }
+
+    if (currentUserIsParticipant) return;
+
+    let cancelled = false;
+    setIsJoining(true);
+    setLoadError(null);
+
+    RoomService.joinRoom(roomCode)
+      .then((joinedRoom) => {
+        if (cancelled) return;
+        setRoom(joinedRoom);
+        setPlayers((joinedRoom.players || []).map((player) =>
+          mapRoomParticipantToPlayer(player, joinedRoom.hostId)
+        ));
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(getApiErrorMessage(error, 'Could not join this room.'));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsJoining(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoading, roomId, targetRoom, user?.id, isJoining, navigate, setRoom, setPlayers]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -65,21 +130,40 @@ export const LobbyPage: React.FC = () => {
     }
   };
 
-  const currentUserPlayer = players.find((p) => p.id === user?.id);
+  const currentUserPlayer = players.find(
+    (p) => String(p.id).toLowerCase() === String(user?.id).toLowerCase()
+  );
   const isHost = currentUserPlayer?.isHost ?? false;
   const emptySlotsCount = room ? Math.max(0, room.maxPlayers - players.length) : 0;
   const isAllReady = players.filter((p) => !p.isHost).every((p) => p.isReady);
 
-  if (isLoading || !room) {
+  if (isLoading || isJoining) {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
         <div className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center h-screen">
-          <h2 className="text-white">Loading Lobby...</h2>
+          <h2 className="text-white">{isJoining ? 'Joining Lobby...' : 'Loading Lobby...'}</h2>
         </div>
       </div>
     );
   }
+
+  if (!targetRoom || loadError) {
+    return (
+      <div className="min-h-screen w-full relative overflow-x-hidden">
+        <BackgroundDecoration />
+        <div className="w-full max-w-[700px] mx-auto px-[35px] flex flex-col justify-center items-center text-center gap-[20px] h-screen">
+          <h2 className="text-white text-[1.5rem]">Unable to open this room</h2>
+          <p className="text-muted">{loadError || 'This room could not be found.'}</p>
+          <Button variant="primary" size="lg" onClick={() => navigate('/home', { replace: true })}>
+            Return Home
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const resolvedRoom = targetRoom;
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
@@ -92,19 +176,19 @@ export const LobbyPage: React.FC = () => {
         <div className="flex items-center justify-between p-[30px] rounded-[24px] border border-border bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">
           <div>
             <div className="flex items-center gap-[12px] mb-[12px]">
-              <Badge variant={room.isPrivate ? 'purple' : 'yellow'}>
-                {room.isPrivate ? '🔒 Private Room' : '🌐 Public Room'}
+              <Badge variant={resolvedRoom.isPrivate ? 'purple' : 'yellow'}>
+                {resolvedRoom.isPrivate ? '🔒 Private Room' : '🌐 Public Room'}
               </Badge>
-              {room.code && (
+              {resolvedRoom.code && (
                 <span className="text-[0.85rem] font-[800] text-yellow tracking-[0.08em] p-[4px_10px] rounded-[6px] bg-[rgba(250,204,21,0.1)] border border-dashed border-[rgba(250,204,21,0.3)]">
-                  Code: {room.code}
+                  Code: {resolvedRoom.code}
                 </span>
               )}
             </div>
-            <h1 className="text-[clamp(1.8rem,4vw,3rem)] tracking-[-0.05em] text-white mb-[8px]">{room.name}</h1>
+            <h1 className="text-[clamp(1.8rem,4vw,3rem)] tracking-[-0.05em] text-white mb-[8px]">{resolvedRoom.name}</h1>
             <p className="text-muted text-[0.95rem]">
-              Category: <strong className="text-text">{room.category}</strong> • Subcategories:{' '}
-              {room.subcategories.join(', ')}
+              Category: <strong className="text-text">{resolvedRoom.category}</strong> • Subcategories:{' '}
+              {resolvedRoom.subcategories.join(', ')}
             </p>
           </div>
 
@@ -112,7 +196,7 @@ export const LobbyPage: React.FC = () => {
             <div className="text-center p-[16px_24px] rounded-[16px] border border-border bg-[rgba(0,0,0,0.3)] max-[700px]:w-full">
               <span className="block text-[0.75rem] text-muted font-[700] mb-[4px]">PLAYERS</span>
               <strong className="text-[1.8rem] text-yellow">
-                {players.length} / {room.maxPlayers}
+                {players.length} / {resolvedRoom.maxPlayers}
               </strong>
             </div>
           </div>

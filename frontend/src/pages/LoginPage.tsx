@@ -250,7 +250,13 @@ export const LoginPage: React.FC = () => {
                 required
               />
               <div style={{ marginTop: 20 }}>
-                <Button type="submit" variant="primary" fullWidth disabled={twoFactorCode.length !== 6}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  fullWidth
+                  isLoading={isLoading && loadingType === 'local'}
+                  disabled={isLoading || twoFactorCode.length !== 6}
+                >
                   Verify Code & Login →
                 </Button>
               </div>
