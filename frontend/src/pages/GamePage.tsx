@@ -132,8 +132,8 @@ export const GamePage: React.FC = () => {
     try {
       // Notify backend via REST API that player left room (backend broadcasts PLAYER_LEFT to remaining participants)
       await RoomService.leaveRoom(gameId);
-    } catch (err) {
-      console.warn('Error notifying server of leave:', err);
+    } catch {
+      // Silent catch to prevent unhandled console warning when navigating away
     } finally {
       setGlobalRoom(null);
       setGlobalPlayers([]);
@@ -574,7 +574,7 @@ export const GamePage: React.FC = () => {
                 const isLeft = Boolean(player.hasLeft || leftPlayerIds.has(String(player.id).toLowerCase()));
                 return (
                   <div
-                    key={player.id}
+                    key={player.id || `game-player-${player.nickname}-${idx}`}
                     className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border transition-all duration-250 overflow-visible ${
                       isLeft
                         ? 'border-white/5 bg-zinc-900/60 opacity-50 grayscale'
@@ -652,7 +652,7 @@ export const GamePage: React.FC = () => {
           >
             {currentQuestion.options.map((option, idx) => (
               <QuestionOptionCard
-                key={option.id}
+                key={option.id || `opt-${idx}`}
                 option={option}
                 index={idx}
                 isSelected={selectedOptionId === option.id}

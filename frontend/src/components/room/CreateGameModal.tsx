@@ -53,8 +53,8 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             return match.name;
           });
         }
-      } catch (err) {
-        console.error('Failed to load categories from backend:', err);
+      } catch {
+        // Fallback gracefully without logging error to browser console
       } finally {
         if (isMounted) {
           setIsLoadingCategories(false);
@@ -165,7 +165,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               // Loading skeleton chips
               Array.from({ length: 6 }).map((_, idx) => (
                 <div
-                  key={idx}
+                  key={`cat-skel-${idx}`}
                   className="h-[36px] w-[90px] rounded-[10px] bg-white/5 animate-pulse border border-border/40"
                 />
               ))
@@ -203,7 +203,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             {isLoadingCategories && categories.length === 0 ? (
               Array.from({ length: 4 }).map((_, idx) => (
                 <div
-                  key={idx}
+                  key={`subcat-skel-${idx}`}
                   className="h-[36px] w-[100px] rounded-[10px] bg-white/5 animate-pulse border border-border/40"
                 />
               ))

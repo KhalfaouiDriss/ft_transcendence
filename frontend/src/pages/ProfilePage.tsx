@@ -227,6 +227,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const handleConfirmDeleteAccount = async () => {
     try {
       setIsDeletingAccount(true);
+      // Disconnect active WebSocket subscriptions before the backend session is invalidated
+      stompService.disconnect();
       await UserService.deleteMe();
       showToast('Account deleted successfully.', 'info');
       await logout();
@@ -402,7 +404,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                       );
                     }
                     return (
-                      <ResponsiveContainer width="100%" height="100%">
+                      <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={250}>
                         <AreaChart data={displayHistory} margin={{ top: 20, right: 20, left: 0, bottom: 0 }}>
                           <defs>
                             <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
@@ -474,7 +476,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     stats.categoryStats.map((cat, idx) => {
                       const perc = Math.round(cat.accuracy ?? cat.winRate ?? 0);
                       return (
-                        <div key={idx}>
+                        <div key={cat.category || `cat-${idx}`}>
                           <div className="flex justify-between mb-[7px]">
                             <div className="text-[0.8rem] font-[800] text-white">{cat.category}</div>
                             <div className="text-yellow text-[0.75rem] font-[900]">{perc}%</div>
@@ -858,7 +860,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 const isUser = opp.name === displayUser.name;
                 return (
                   <div 
-                    key={opp.name} 
+                    key={`${opp.name}-${opp.rank}`} 
                     className={`flex items-center justify-between p-[12px_16px] rounded-[14px] bg-white/5 border transition-all duration-200 hover:bg-white/10 hover:border-white/15 hover:-translate-y-[1px] ${isUser ? 'bg-[linear-gradient(90deg,rgba(250,204,21,0.12),rgba(139,92,246,0.1))] border-yellow/35 shadow-[0_4px_15px_rgba(250,204,21,0.08)]' : 'border-white/10'}`}
                   >
                     <div className="flex items-center gap-[12px]">

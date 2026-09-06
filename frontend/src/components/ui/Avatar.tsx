@@ -18,6 +18,12 @@ export const Avatar: React.FC<AvatarProps> = ({
   isHost,
   className = '',
 }) => {
+  const [hasError, setHasError] = React.useState(false);
+
+  React.useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
   const initials = name
     .split(' ')
     .map((n) => n[0])
@@ -39,8 +45,13 @@ export const Avatar: React.FC<AvatarProps> = ({
           #{rank}
         </span>
       )}
-      {src ? (
-        <img src={src} alt={name} className="w-full h-full rounded-full object-cover border-[2px] border-yellow" />
+      {src && !hasError ? (
+        <img 
+          src={src} 
+          alt={name} 
+          onError={() => setHasError(true)}
+          className="w-full h-full rounded-full object-cover border-[2px] border-yellow" 
+        />
       ) : (
         <div className="w-full h-full rounded-full bg-[linear-gradient(135deg,var(--yellow),var(--purple))] text-[#111] font-[800] flex items-center justify-center">
           {initials}

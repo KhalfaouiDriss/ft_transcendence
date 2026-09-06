@@ -6,6 +6,9 @@ import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import worldSvg from '@/assets/world.svg';
 import searchSvg from '@/assets/search_.svg';
+import winnerBgImg from '@/assets/winner_bg.png';
+import secondBgImg from '@/assets/second_bg.png';
+import thirdBgImg from '@/assets/third_bg.png';
 import { LeaderboardPlayer } from '@/types';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { Category, CategoryService } from '@/services/category.service';
@@ -150,9 +153,19 @@ export const GlobalLeaderboardPage: React.FC = () => {
         {topThree.length >= 3 && (
           <section className="grid grid-cols-3 items-end gap-[20px] max-w-[850px] mx-auto mb-[45px] max-[900px]:gap-[12px] max-[650px]:grid-cols-1 max-[650px]:items-stretch max-[650px]:max-w-[350px]">
             {/* SECOND PLACE */}
-            <div className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[245px] bg-[linear-gradient(135deg,rgba(25,23,35,0.95)_0%,rgba(25,23,35,0.7)_60%,rgba(148,163,184,0.3)_100%),url('/src/assets/second_bg.png')] bg-cover bg-center max-[650px]:order-2">
+            <div 
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[245px] bg-cover bg-center max-[650px]:order-2"
+              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBgImg})` }}
+            >
               <div className="mb-[14px] text-[#d4d4d8] text-[1.7rem] font-[950]">#2</div>
-              <img className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d4d4d8]" src={topThree[1].avatarUrl} alt={topThree[1].nickname} />
+              <img 
+                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d4d4d8]" 
+                src={topThree[1].avatarUrl} 
+                alt={topThree[1].nickname}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[1].username || '2'}`;
+                }}
+              />
               <div className="text-[0.95rem] font-black text-white">{topThree[1].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[1].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[1].score.toLocaleString()}</div>
@@ -160,9 +173,19 @@ export const GlobalLeaderboardPage: React.FC = () => {
             </div>
 
             {/* FIRST PLACE */}
-            <div className="relative flex flex-col items-center rounded-[22px] border text-center max-[650px]:min-h-auto min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-[linear-gradient(135deg,rgba(25,23,35,0.95)_0%,rgba(25,23,35,0.65)_50%,rgba(250,204,21,0.3)_100%),url('/src/assets/winner_bg.png')] bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0">
+            <div 
+              className="relative flex flex-col items-center rounded-[22px] border text-center max-[650px]:min-h-auto min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
+              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBgImg})` }}
+            >
               <div className="mb-[14px] text-yellow text-[1.7rem] font-[950]">#1</div>
-              <img className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-yellow" src={topThree[0].avatarUrl} alt={topThree[0].nickname} />
+              <img 
+                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-yellow" 
+                src={topThree[0].avatarUrl} 
+                alt={topThree[0].nickname}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[0].username || '1'}`;
+                }}
+              />
               <div className="text-[0.95rem] font-black text-white">{topThree[0].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[0].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[0].score.toLocaleString()}</div>
@@ -170,9 +193,19 @@ export const GlobalLeaderboardPage: React.FC = () => {
             </div>
 
             {/* THIRD PLACE */}
-            <div className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[220px] bg-[linear-gradient(135deg,rgba(25,23,35,0.95)_0%,rgba(25,23,35,0.75)_60%,rgba(180,83,9,0.3)_100%),url('/src/assets/third_bg.png')] bg-cover bg-center max-[650px]:order-3">
+            <div 
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[220px] bg-cover bg-center max-[650px]:order-3"
+              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBgImg})` }}
+            >
               <div className="mb-[14px] text-[#d97706] text-[1.7rem] font-[950]">#3</div>
-              <img className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d97706]" src={topThree[2].avatarUrl} alt={topThree[2].nickname} />
+              <img 
+                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d97706]" 
+                src={topThree[2].avatarUrl} 
+                alt={topThree[2].nickname}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[2].username || '3'}`;
+                }}
+              />
               <div className="text-[0.95rem] font-black text-white">{topThree[2].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[2].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[2].score.toLocaleString()}</div>
@@ -199,7 +232,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
             ) : (
               players.map((player) => (
                 <div
-                  key={player.rank}
+                  key={player.username ? `${player.username}-${player.rank}` : `player-rank-${player.rank}`}
                   className={`grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] min-h-[82px] p-[15px_25px] border-b border-white/5 transition-colors duration-200 hover:bg-white/5 max-[900px]:grid-cols-[65px_3fr_1fr_1fr] max-[900px]:[&>*:nth-child(4)]:hidden max-[650px]:min-w-[700px] last:border-b-0 ${player.isCurrentUser ? 'border-l-[3px] border-l-yellow bg-yellow/10' : ''}`}
                 >
                   <div className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
@@ -216,7 +249,14 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-[13px]">
-                    <img className={`w-[43px] h-[43px] rounded-full object-cover border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`} src={player.avatarUrl} alt={player.nickname} />
+                    <img 
+                      className={`w-[43px] h-[43px] rounded-full object-cover border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`} 
+                      src={player.avatarUrl} 
+                      alt={player.nickname} 
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${player.username || 'user'}`;
+                      }}
+                    />
                     <div>
                       <div className="text-[0.82rem] font-[850] text-white">{player.nickname}</div>
                       <div className="mt-[3px] text-muted text-[0.66rem]">{player.username}</div>

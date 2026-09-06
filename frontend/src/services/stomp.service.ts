@@ -97,11 +97,7 @@ export class QuizStompService {
       reconnectDelay: 5000,
       heartbeatIncoming: 4000,
       heartbeatOutgoing: 4000,
-      debug: (msg) => {
-        if (import.meta.env.DEV) {
-          console.debug('[STOMP]', msg);
-        }
-      },
+      debug: () => {},
       onConnect: () => {
         this.isConnected = true;
         const callbacks = [...this.onConnectCallbacks];
@@ -117,6 +113,9 @@ export class QuizStompService {
         if (onError) onError(frame);
       },
       onWebSocketClose: () => {
+        this.isConnected = false;
+      },
+      onWebSocketError: () => {
         this.isConnected = false;
       },
     });
@@ -211,7 +210,15 @@ export class QuizStompService {
     return () => {
       unsubscribed = true;
       this.activeSubscriptions.delete(subId);
-      subscriptions.forEach((sub) => sub.unsubscribe());
+      subscriptions.forEach((sub) => {
+        try {
+          if (this.isConnected && this.client?.connected) {
+            sub.unsubscribe();
+          }
+        } catch {
+          // Silently ignore if connection was already closed or closing
+        }
+      });
       subscriptions = [];
     };
   }
@@ -223,10 +230,22 @@ export class QuizStompService {
 
     const doSubscribe = () => {
       if (unsubscribed || !this.client || !this.isConnected) return;
-      if (sub) sub.unsubscribe();
-      sub = this.client.subscribe('/topic/public-rooms/update', () => {
-        onUpdate();
-      });
+      if (sub) {
+        try {
+          if (this.isConnected && this.client?.connected) {
+            sub.unsubscribe();
+          }
+        } catch {
+          // Silently ignore
+        }
+      }
+      try {
+        sub = this.client.subscribe('/topic/public-rooms/update', () => {
+          onUpdate();
+        });
+      } catch {
+        // Silently ignore if client state changed
+      }
     };
 
     this.activeSubscriptions.set(subId, doSubscribe);
@@ -239,7 +258,13 @@ export class QuizStompService {
       unsubscribed = true;
       this.activeSubscriptions.delete(subId);
       if (sub) {
-        sub.unsubscribe();
+        try {
+          if (this.isConnected && this.client?.connected) {
+            sub.unsubscribe();
+          }
+        } catch {
+          // Silently ignore if connection was already closed or closing
+        }
         sub = null;
       }
     };
@@ -258,24 +283,36 @@ export class QuizStompService {
   }
 
   private publish(destination: string, body: any) {
-    if (!this.client || !this.isConnected) {
+    if (!this.client || !this.isConnected || !this.client.connected) {
       return;
     }
 
-    this.client.publish({
-      destination,
-      body: JSON.stringify(body),
-    });
+    try {
+      this.client.publish({
+        destination,
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Silently ignore send attempts on closing or closed sockets
+    }
   }
 
   disconnect() {
-    if (this.client) {
-      this.client.deactivate();
-      this.client = null;
-    }
     this.activeSubscriptions.clear();
     this.onConnectCallbacks = [];
     this.isConnected = false;
+
+    if (this.client) {
+      const activeClient = this.client;
+      this.client = null;
+      try {
+        if (activeClient.active) {
+          activeClient.deactivate().catch(() => {});
+        }
+      } catch {
+        // Silently ignore if socket was already closing or closed
+      }
+    }
   }
 }
 

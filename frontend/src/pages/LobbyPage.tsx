@@ -208,9 +208,9 @@ export const LobbyPage: React.FC = () => {
 
           <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[18px]">
             {/* Active Players */}
-            {players.map((p) => (
+            {players.map((p, pIdx) => (
               <Card
-                key={p.id}
+                key={p.id || `lobby-p-${p.nickname}-${pIdx}`}
                 variant="default"
                 hoverable={false}
                 className={`flex flex-col gap-[16px] p-[20px] ${p.id === user?.id ? 'border-[rgba(250,204,21,0.5)] bg-[linear-gradient(135deg,rgba(250,204,21,0.1),rgba(255,255,255,0.03))]' : ''}`}
@@ -237,7 +237,7 @@ export const LobbyPage: React.FC = () => {
 
             {/* Empty Slots */}
             {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-              <div key={idx} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
+              <div key={`empty-slot-${idx}`} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
                 <div className="w-[48px] h-[48px] rounded-full border border-dashed border-border flex items-center justify-center text-[1.2rem] text-muted">+</div>
                 <span>Waiting for player...</span>
               </div>

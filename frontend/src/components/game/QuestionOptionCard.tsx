@@ -100,8 +100,8 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
         {/* REVEAL PHASE: SHOW VOTER AVATARS & REVEAL ICON */}
         {isRevealed && (
           <div className="flex items-center gap-[8px] flex-wrap mt-[4px]">
-            {voters.map((p) => (
-              <div key={p.id} className="shadow-[0_0_10px_rgba(0,0,0,0.5)] rounded-full">
+            {voters.map((p, vIdx) => (
+              <div key={p.id || `voter-${p.nickname}-${vIdx}`} className="shadow-[0_0_10px_rgba(0,0,0,0.5)] rounded-full">
                 <Avatar src={p.avatarUrl} name={p.nickname} size="sm" />
               </div>
             ))}
