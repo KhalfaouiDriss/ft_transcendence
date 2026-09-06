@@ -18,11 +18,11 @@ import lombok.Setter;
 public class RegisterRequest {
 
     @NotBlank(message = "First name is required")
-    @Size(max = 50, message = "First name must be at most 50 characters")
+    @Size(max = 10, message = "First name must be at most 10 characters")
     private String firstName;
 
     @NotBlank(message = "Last name is required")
-    @Size(max = 50, message = "Last name must be at most 50 characters")
+    @Size(max = 10, message = "Last name must be at most 10 characters")
     private String lastName;
 
     @NotBlank(message = "Nickname is required")

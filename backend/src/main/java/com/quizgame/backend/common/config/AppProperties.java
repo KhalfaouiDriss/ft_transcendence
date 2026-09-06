@@ -10,7 +10,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -37,15 +36,15 @@ public class AppProperties {
     @Getter
     @Setter
     public static class Security {
-        private boolean cookieSecure = true;
-        private List<String> allowedOrigins = new ArrayList<>(List.of("https://localhost:3000"));
+        private boolean cookieSecure;
+        private List<String> allowedOrigins;
     }
 
     @Getter
     @Setter
     public static class Mail {
         private String fromAddress;
-        private int verificationCodeExpirationMinutes = 15;
+        private int verificationCodeExpirationMinutes;
     }
 
     @Getter
@@ -55,29 +54,33 @@ public class AppProperties {
         @Size(min = 32)
         private String codeHmacSecret;
         @Min(1)
-        private int maxCodeAttempts = 5;
+        private int maxCodeAttempts;
         @Min(1)
-        private int pendingTwoFactorMaxAttempts = 10;
+        private int pendingTwoFactorMaxAttempts;
         @Min(1)
-        private int codeIssueLimit = 3;
+        private int codeIssueLimit;
         @Min(1)
         private int passwordResetIssueLimit;
         @Min(1)
-        private int codeIssueClientLimit = 20;
+        private int codeIssueClientLimit;
         @Min(1)
-        private int loginLimit = 10;
+        private int registrationAttemptLimit;
         @Min(1)
-        private int loginClientLimit = 50;
+        private int registrationAttemptWindowSeconds;
         @Min(1)
-        private int verificationLimit = 10;
+        private int loginLimit;
         @Min(1)
-        private int verificationClientLimit = 30;
+        private int loginClientLimit;
         @Min(1)
-        private int unverifiedUserRetentionDays = 7;
+        private int verificationLimit;
         @Min(1)
-        private int rateWindowSeconds = 30;
+        private int verificationClientLimit;
         @Min(1)
-        private int clientIssueWindowSeconds = 30;
+        private int unverifiedUserRetentionDays;
+        @Min(1)
+        private int rateWindowSeconds;
+        @Min(1)
+        private int clientIssueWindowSeconds;
     }
 
     @Getter
@@ -97,18 +100,18 @@ public class AppProperties {
     @Getter
     @Setter
     public static class OAuth {
-        private String frontendRedirectUrl = "/home";
+        private String frontendRedirectUrl;
     }
 
     @Getter
     @Setter
     public static class WebSocket {
-        private boolean useExternalBroker = true;
-        private String relayHost = "localhost";
-        private int relayPort = 61613;
-        private String clientLogin = "guest";
-        private String clientPasscode = "guest";
-        private String systemLogin = "guest";
-        private String systemPasscode = "guest";
+        private boolean useExternalBroker;
+        private String relayHost;
+        private int relayPort;
+        private String clientLogin;
+        private String clientPasscode;
+        private String systemLogin;
+        private String systemPasscode;
     }
 }
