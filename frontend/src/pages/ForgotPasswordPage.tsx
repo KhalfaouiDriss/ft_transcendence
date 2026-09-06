@@ -11,10 +11,9 @@ import { ApiClient, getApiErrorMessage } from '@/services/api';
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
-
   const { logout } = useAuth();
   
-  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -86,7 +85,9 @@ export const ForgotPasswordPage: React.FC = () => {
     setIsLoading(true);
     try {
       await ApiClient.post('/auth/verify-reset-code', { email, code });
+      setStep('password');
       setIsResetModalOpen(true);
+      showToast('Code verified! Please create your new password.', 'success');
     } catch (err: unknown) {
       const message = getApiErrorMessage(err, 'Invalid or expired verification code.');
       setErrors({ code: message });
@@ -98,7 +99,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const newErrors: any = {};
+    const newErrors: Record<string, string> = {};
     if (!newPassword) {
       newErrors.newPassword = 'Password is required';
     } else if (newPassword.length < 8) {
@@ -132,17 +133,24 @@ export const ForgotPasswordPage: React.FC = () => {
   return (
     <AuthContainerLayout mode="forgot-password">
       <div className="grid grid-cols-1 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
-        <Link to="/login" className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
+        <Link
+          to="/login"
+          className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
+        >
           Back to Login
         </Link>
       </div>
 
-      <div className="animate-auth-form-fade">
+      <div className="animate-auth-form-fade w-full">
         {step === 'email' && (
-          <form onSubmit={handleEmailSubmit} noValidate>
+          <form onSubmit={handleEmailSubmit} noValidate className="w-full">
             <div className="mb-[20px]">
-              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Forgot Password?</h2>
-              <p className="text-muted text-[0.88rem] mb-[20px]">Enter your email address to receive a verification code.</p>
+              <h2 className="text-[1.65rem] max-[500px]:text-[1.4rem] tracking-[-0.04em] mb-[6px] text-white font-bold">
+                Forgot Password?
+              </h2>
+              <p className="text-muted text-[0.88rem] max-[500px]:text-[0.82rem] mb-[20px]">
+                Enter your email address to receive a verification code.
+              </p>
             </div>
 
             <Input
@@ -156,7 +164,7 @@ export const ForgotPasswordPage: React.FC = () => {
               required
             />
 
-            <div style={{ marginTop: 20 }}>
+            <div className="mt-[20px] max-[480px]:mt-[16px]">
               <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
                 Send Verification Code →
               </Button>
@@ -165,39 +173,43 @@ export const ForgotPasswordPage: React.FC = () => {
         )}
 
         {step === 'code' && (
-          <form onSubmit={handleCodeSubmit} noValidate>
+          <form onSubmit={handleCodeSubmit} noValidate className="w-full">
             <div className="mb-[20px]">
-              <h2 className="text-[1.65rem] tracking-[-0.04em] mb-[6px] text-white">Verify Email</h2>
-              <p className="text-muted text-[0.88rem] mb-[20px]">Enter the code we just sent to {email}.</p>
+              <h2 className="text-[1.65rem] max-[500px]:text-[1.4rem] tracking-[-0.04em] mb-[6px] text-white font-bold">
+                Verify Email
+              </h2>
+              <p className="text-muted text-[0.88rem] max-[500px]:text-[0.82rem] mb-[20px]">
+                Enter the code we just sent to <strong className="text-white">{email}</strong>.
+              </p>
             </div>
 
             <Input
               label="Verification Code"
               type="text"
               id="forgotCode"
-              placeholder="Enter code"
+              placeholder="Enter 6-digit code"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               error={errors.code}
               required
             />
 
-            <div style={{ marginTop: 20 }}>
+            <div className="mt-[20px] max-[480px]:mt-[16px]">
               <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
                 Verify Code →
               </Button>
             </div>
 
-            <div style={{ marginTop: 20, textAlign: 'center' }}>
+            <div className="mt-[20px] text-center">
               {timeLeft > 0 ? (
-                <span style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-                  Resend code in {timeLeft}s
+                <span className="text-muted text-[0.9rem] max-[480px]:text-[0.82rem]">
+                  Resend code in <strong className="text-yellow">{timeLeft}s</strong>
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResend}
-                  style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
+                  className="bg-transparent border-none text-yellow cursor-pointer text-[0.9rem] font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded"
                   disabled={isLoading}
                 >
                   Resend Code
@@ -206,20 +218,70 @@ export const ForgotPasswordPage: React.FC = () => {
             </div>
           </form>
         )}
+
+        {step === 'password' && (
+          <form onSubmit={handlePasswordSubmit} noValidate className="w-full">
+            <div className="mb-[20px]">
+              <div className="inline-flex items-center gap-[6px] px-[8px] py-[3px] rounded-full text-[0.72rem] font-bold bg-green/10 text-green border border-green/20 mb-[8px]">
+                <span>✓ Code Verified</span>
+              </div>
+              <h2 className="text-[1.65rem] max-[500px]:text-[1.4rem] tracking-[-0.04em] mb-[6px] text-white font-bold">
+                Create New Password
+              </h2>
+              <p className="text-muted text-[0.88rem] max-[500px]:text-[0.82rem] mb-[20px]">
+                Please enter and confirm your new secure password.
+              </p>
+            </div>
+
+            <Input
+              label="New Password"
+              type="password"
+              id="inlineNewPassword"
+              placeholder="Enter new password (min. 8 characters)"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              isPasswordToggleable
+              error={errors.newPassword}
+              required
+            />
+
+            <div className="mt-[16px] max-[480px]:mt-[12px]">
+              <Input
+                label="Confirm Password"
+                type="password"
+                id="inlineConfirmPassword"
+                placeholder="Confirm new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                isPasswordToggleable
+                error={errors.confirmPassword}
+                required
+              />
+            </div>
+
+            <div className="mt-[24px] max-[480px]:mt-[18px]">
+              <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
+                Confirm Reset & Login →
+              </Button>
+            </div>
+          </form>
+        )}
       </div>
 
+      {/* PORTALED RESPONSIVE MODAL */}
       <Modal
         isOpen={isResetModalOpen}
         onClose={() => setIsResetModalOpen(false)}
         title="Create New Password"
         subtitle="Please enter and confirm your new secure password."
+        maxWidth="500px"
       >
-        <form onSubmit={handlePasswordSubmit} noValidate>
+        <form onSubmit={handlePasswordSubmit} noValidate className="flex flex-col gap-[16px] w-full">
           <Input
             label="New Password"
             type="password"
             id="forgotNewPassword"
-            placeholder="Enter new password"
+            placeholder="Enter new password (min. 8 characters)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             isPasswordToggleable
@@ -227,23 +289,29 @@ export const ForgotPasswordPage: React.FC = () => {
             required
           />
 
-          <div style={{ marginTop: 15 }}>
-            <Input
-              label="Confirm Password"
-              type="password"
-              id="forgotConfirmPassword"
-              placeholder="Confirm new password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              isPasswordToggleable
-              error={errors.confirmPassword}
-              required
-            />
-          </div>
+          <Input
+            label="Confirm Password"
+            type="password"
+            id="forgotConfirmPassword"
+            placeholder="Confirm new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            isPasswordToggleable
+            error={errors.confirmPassword}
+            required
+          />
 
-          <div style={{ marginTop: 25 }}>
+          <div className="mt-[8px] flex flex-col gap-[10px]">
             <Button type="submit" variant="primary" fullWidth isLoading={isLoading}>
-              Confirm Reset & Logout →
+              Confirm Reset & Login →
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              onClick={() => setIsResetModalOpen(false)}
+            >
+              Continue on Page
             </Button>
           </div>
         </form>

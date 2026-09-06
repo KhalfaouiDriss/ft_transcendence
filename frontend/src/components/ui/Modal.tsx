@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -93,15 +94,15 @@ export const Modal: React.FC<ModalProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 bg-black/75 backdrop-blur-[20px] flex items-center justify-center p-[20px] z-[1000] overflow-y-auto animate-[fadeIn_0.25s_ease]"
+      className="fixed inset-0 bg-black/80 backdrop-blur-[16px] flex items-center justify-center p-[20px] max-[640px]:p-[16px] max-[440px]:p-[10px] z-[9999] overflow-y-auto animate-[fadeIn_0.25s_ease]"
       onClick={onClose}
     >
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="w-full my-auto bg-[#141414] border border-border rounded-[24px] p-[32px] shadow-[0_25px_80px_rgba(0,0,0,0.5)] animate-[modalAppear_0.3s_cubic-bezier(0.16,1,0.3,1)] max-h-[90vh] overflow-y-auto outline-none"
+        className="w-full my-auto bg-[#141414] border border-border rounded-[24px] max-[640px]:rounded-[20px] max-[440px]:rounded-[16px] p-[32px] max-[640px]:p-[24px] max-[440px]:p-[18px] shadow-[0_25px_80px_rgba(0,0,0,0.6)] animate-[modalAppear_0.3s_cubic-bezier(0.16,1,0.3,1)] max-h-[90vh] max-h-[90dvh] overflow-y-auto outline-none transition-all duration-200 box-border"
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -109,17 +110,24 @@ export const Modal: React.FC<ModalProps> = ({
         aria-labelledby={title ? 'modal-dialog-title' : undefined}
       >
         {(title || subtitle) && (
-          <div className="flex items-start justify-between mb-[24px]">
-            <div>
+          <div className="flex items-start justify-between mb-[24px] max-[640px]:mb-[18px] gap-[12px]">
+            <div className="flex-1 pr-[8px]">
               {title && (
-                <h2 id="modal-dialog-title" className="text-[1.6rem] tracking-[-0.04em] text-white mb-[6px]">
+                <h2
+                  id="modal-dialog-title"
+                  className="text-[1.6rem] max-[640px]:text-[1.35rem] max-[440px]:text-[1.2rem] tracking-[-0.04em] text-white mb-[6px] font-bold leading-[1.2]"
+                >
                   {title}
                 </h2>
               )}
-              {subtitle && <p className="text-muted text-[0.88rem]">{subtitle}</p>}
+              {subtitle && (
+                <p className="text-muted text-[0.88rem] max-[440px]:text-[0.8rem] leading-[1.45]">
+                  {subtitle}
+                </p>
+              )}
             </div>
             <button
-              className="w-[36px] h-[36px] rounded-[10px] border border-border bg-white/5 text-muted cursor-pointer flex items-center justify-center text-[1rem] transition-all duration-200 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
+              className="w-[36px] h-[36px] min-w-[36px] min-h-[36px] rounded-[10px] border border-border bg-white/5 text-muted cursor-pointer flex items-center justify-center text-[1rem] transition-all duration-200 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
               onClick={onClose}
               aria-label="Close modal"
             >
@@ -127,8 +135,12 @@ export const Modal: React.FC<ModalProps> = ({
             </button>
           </div>
         )}
-        <div>{children}</div>
+        <div className="w-full">{children}</div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 };
