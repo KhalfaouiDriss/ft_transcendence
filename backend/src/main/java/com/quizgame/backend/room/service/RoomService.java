@@ -66,7 +66,7 @@ public class RoomService {
 		String roomName = request.getName() != null && !request.getName().isBlank() ? request.getName() : "Quiz Room";
 		Boolean isPrivate = Boolean.TRUE.equals(request.getIsPrivate());
 		Boolean isPublic = !isPrivate;
-		String code = (request.getCode() != null && !request.getCode().isBlank()) ? request.getCode()
+		String code = (request.getCode() != null && !request.getCode().isBlank()) ? normalizeRoomCode(request.getCode())
 				: roomCodeGenerator.generateUniqueCode(roomRepository);
 		int questionCount = request.getQuestionCount() != null ? request.getQuestionCount() : 5;
 		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories()
@@ -111,6 +111,7 @@ public class RoomService {
 				.build();
 		room.getParticipants().add(participant);
 		room = roomRepository.save(room);
+		roomRepository.flush();
 		log.info("Created room {} with code {} for name '{}' by host {}", room.getId(), room.getCode(),
 				roomName, hostId);
 		if (Boolean.TRUE.equals(room.getIsPublic()))
@@ -126,14 +127,14 @@ public class RoomService {
 
 	@Transactional(readOnly = true)
 	public RoomDto getRoomDetails(String code) {
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 		return toDto(room);
 	}
 
 	@Transactional(readOnly = true)
 	public boolean roomExists(String code) {
-		return roomRepository.existsByCode(code);
+		return roomRepository.existsByCodeIgnoreCase(normalizeRoomCode(code));
 	}
 
 	@Transactional(readOnly = true)
@@ -147,7 +148,7 @@ public class RoomService {
 	public RoomDto joinRoom(String code, UUID userId) {
 		User user = findUser(userId);
 
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
@@ -175,7 +176,7 @@ public class RoomService {
 
 	@Transactional
 	public void leaveRoom(String code, UUID userId) {
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 
 		RoomParticipant participant = room.getParticipants().stream()
@@ -184,6 +185,7 @@ public class RoomService {
 				.orElseThrow(() -> new ResourceNotFoundException("Participant not found in this room"));
 
 		boolean isGameInProgress = room.getStatus() == RoomStatus.IN_PROGRESS;
+		String roomCode = room.getCode();
 
 		if (room.getHost().getId().equals(userId)) {
 			if (isGameInProgress && room.getParticipants().size() > 1) {
@@ -193,7 +195,7 @@ public class RoomService {
 				log.info("Host {} left in-progress room {}. Reassigned host to {}", userId, room.getCode(), newHostParticipant.getUser().getId());
 
 				if (gameService != null) {
-					gameService.handlePlayerLeft(code, userId);
+					gameService.handlePlayerLeft(roomCode, userId);
 				}
 
 				RoomParticipantDto participantDto = toParticipantDto(participant, room.getHost().getId());
@@ -203,8 +205,8 @@ public class RoomService {
 				room.setStatus(RoomStatus.DISBANDED);
 				eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
 				if (gameService != null) {
-					if (isGameInProgress) gameService.handlePlayerLeft(code, userId);
-					gameService.finishGameByRoomCode(code);
+					if (isGameInProgress) gameService.handlePlayerLeft(roomCode, userId);
+					gameService.finishGameByRoomCode(roomCode);
 				}
 			}
 		} else {
@@ -212,7 +214,7 @@ public class RoomService {
 			log.info("User {} left room {}", userId, room.getCode());
 
 			if (isGameInProgress && gameService != null)
-				gameService.handlePlayerLeft(code, userId);
+				gameService.handlePlayerLeft(roomCode, userId);
 
 			RoomParticipantDto participantDto = toParticipantDto(participant, room.getHost().getId());
 			eventPublisher.publishRoomState(room.getCode(), GameEventType.PLAYER_LEFT, participantDto);
@@ -221,7 +223,7 @@ public class RoomService {
 				log.info("All players left room {}. Disbanding room and finishing game.", room.getCode());
 				room.setStatus(RoomStatus.DISBANDED);
 				eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
-				if (gameService != null) gameService.finishGameByRoomCode(code);
+				if (gameService != null) gameService.finishGameByRoomCode(roomCode);
 			}
 		}
 		roomRepository.save(room);
@@ -231,7 +233,7 @@ public class RoomService {
 
 	@Transactional
 	public RoomDto toggleReady(String code, UUID userId) {
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 		if (room.getStatus() != RoomStatus.WAITING)
 			throw new IllegalStateException("Room is not in WAITING status");
@@ -253,7 +255,7 @@ public class RoomService {
 
 	@Transactional
 	public RoomDto startRoom(String code, UUID userId) {
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 
 		if (!room.getHost().getId().equals(userId))
@@ -280,7 +282,7 @@ public class RoomService {
 
 	@Transactional
 	public void disbandRoom(String code, UUID userId) {
-		Room room = roomRepository.findByCode(code)
+		Room room = roomRepository.findByCodeIgnoreCase(normalizeRoomCode(code))
 				.orElseThrow(() -> new ResourceNotFoundException("Room not found with code: " + code));
 
 		if (!room.getHost().getId().equals(userId))
@@ -292,7 +294,7 @@ public class RoomService {
 		log.info("Room {} disbanded by host {}", code, userId);
 
 		eventPublisher.publishRoomState(room.getCode(), GameEventType.ROOM_DISBANDED, null);
-		if (gameService != null) gameService.finishGameByRoomCode(code);
+		if (gameService != null) gameService.finishGameByRoomCode(room.getCode());
 		if (Boolean.TRUE.equals(room.getIsPublic()))
 			eventPublisher.publishPublicRoomsUpdate();
 	}
@@ -300,6 +302,10 @@ public class RoomService {
 	private User findUser(UUID userId) {
 		return userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
+	}
+
+	private String normalizeRoomCode(String code) {
+		return code == null ? null : code.trim().toUpperCase(java.util.Locale.ROOT);
 	}
 
 	private RoomDto toDto(Room room) {

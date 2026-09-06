@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -36,6 +37,7 @@ public class StompEventListener {
 	private final GameEventPublisher eventPublisher;
 	private final ThreadPoolTaskScheduler gameScheduler;
 	private final Map<UUID, ScheduledFuture<?>> pendingDisconnects = new ConcurrentHashMap<>();
+	private final Map<UUID, Set<String>> activeSessionsByUser = new ConcurrentHashMap<>();
 
 	public StompEventListener(RoomService roomService,
 			RoomRepository roomRepository,
@@ -56,6 +58,10 @@ public class StompEventListener {
 
 			try {
 				UUID userId = UUID.fromString(user.getName());
+				String sessionId = accessor.getSessionId();
+				if (sessionId != null) {
+					activeSessionsByUser.computeIfAbsent(userId, ignored -> ConcurrentHashMap.newKeySet()).add(sessionId);
+				}
 				ScheduledFuture<?> pending = pendingDisconnects.remove(userId);
 				if (pending != null && !pending.isDone()) {
 					pending.cancel(false);
@@ -75,7 +81,21 @@ public class StompEventListener {
 		if (user != null && user.getName() != null) {
 			try {
 				UUID userId = UUID.fromString(user.getName());
+				String sessionId = accessor.getSessionId();
+				Set<String> activeSessions = activeSessionsByUser.get(userId);
+				if (activeSessions != null && sessionId != null) {
+					activeSessions.remove(sessionId);
+					if (activeSessions.isEmpty()) {
+						activeSessionsByUser.remove(userId, activeSessions);
+					}
+				}
 				log.info("STOMP session disconnected for user: {}", userId);
+
+				// A user can have multiple tabs open. Only schedule cleanup after the
+				// last authenticated STOMP session has disconnected.
+				if (activeSessionsByUser.containsKey(userId)) {
+					return;
+				}
 
 				Optional<Room> activeRoom = roomRepository.findActiveRoomByUserId(
 						userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS));
@@ -91,6 +111,9 @@ public class StompEventListener {
 						ScheduledFuture<?> task = gameScheduler.schedule(() -> {
 							pendingDisconnects.remove(userId);
 							try {
+								if (activeSessionsByUser.containsKey(userId)) {
+									return;
+								}
 								log.info("Grace period expired — removing disconnected user {} from WAITING room {}", userId, roomCode);
 								roomService.leaveRoom(roomCode, userId);
 

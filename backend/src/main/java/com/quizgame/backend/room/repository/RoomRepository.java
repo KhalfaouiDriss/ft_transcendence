@@ -16,9 +16,9 @@ import java.util.UUID;
 
 @Repository
 public interface RoomRepository extends JpaRepository<Room, UUID> {
-	Optional<Room> findByCode(String code);
+	Optional<Room> findByCodeIgnoreCase(String code);
 
-	boolean existsByCode(String code);
+	boolean existsByCodeIgnoreCase(String code);
 
 	Page<Room> findByIsPublicTrueAndStatus(RoomStatus status, Pageable pageable);
 

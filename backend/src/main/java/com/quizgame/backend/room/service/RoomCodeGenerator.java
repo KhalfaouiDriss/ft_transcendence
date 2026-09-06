@@ -23,7 +23,7 @@ public class RoomCodeGenerator {
 		String code;
 		do {
 			code = generateCode();
-		} while (roomRepository.findByCode(code).isPresent());
+		} while (roomRepository.findByCodeIgnoreCase(code).isPresent());
 		return code;
 	}
 }
