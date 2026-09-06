@@ -7,6 +7,7 @@ import com.quizgame.backend.auth.security.SessionPrincipal;
 import com.quizgame.backend.auth.service.AuthService;
 import com.quizgame.backend.auth.service.IdentityNormalizer;
 import com.quizgame.backend.common.dto.ApiResponse;
+import com.quizgame.backend.common.exception.ResourceNotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -137,22 +138,25 @@ public class AuthController {
 	}
 
 	@Operation(summary = "Request password reset",
-			description = "Sends a reset code for an eligible local account or returns an error when no account is found.")
+			description = "Requests a reset code without revealing whether the email belongs to an account.")
 	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset code sent"),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No eligible account found", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Request rate limited", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+				@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset request accepted"),
+				@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Request rate limited", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
 	})
 	@SecurityRequirements
 	@PostMapping("/forgot-password")
-	public ResponseEntity<ApiResponse<String>> forgotPassword(
+	public ResponseEntity<ApiResponse<Boolean>> forgotPassword(
 			@Valid @RequestBody ForgotPasswordRequest request,
 			HttpServletRequest httpRequest) {
-		authRateLimiter.checkPasswordResetIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
-				httpRequest.getRemoteAddr());
-		authService.forgotPassword(request.getEmail());
-		return ResponseEntity.ok(
-				ApiResponse.success("A reset code has been sent."));
+			authRateLimiter.checkPasswordResetIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+					httpRequest.getRemoteAddr());
+		boolean resetRequestIssued = true;
+		try {
+			authService.forgotPassword(request.getEmail());
+		} catch (ResourceNotFoundException ignored) {
+			resetRequestIssued = false;
+		}
+		return ResponseEntity.ok(ApiResponse.success(resetRequestIssued));
 	}
 
 	@Operation(summary = "Reset password with code")
