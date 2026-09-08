@@ -60,14 +60,6 @@ spring:
 
 
 
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
-    stomp:
-      port: ${RABBITMQ_STOMP_PORT:61613}
-
 app:
   auth:
     code-hmac-secret: ${AUTH_CODE_HMAC_SECRET:}
@@ -105,15 +97,6 @@ app:
   oauth:
     frontend-redirect-url: ${OAUTH_FRONTEND_REDIRECT:/home}
 
-  websocket:
-    use-external-broker: ${USE_EXTERNAL_BROKER:false}
-    relay-host: ${RABBITMQ_HOST:localhost}
-    relay-port: ${RABBITMQ_STOMP_PORT:61613}
-    client-login: ${RABBITMQ_USERNAME:guest}
-    client-passcode: ${RABBITMQ_PASSWORD:guest}
-    system-login: ${RABBITMQ_USERNAME:guest}
-    system-passcode: ${RABBITMQ_PASSWORD:guest}
-
 server:
   port: 8080
   forward-headers-strategy: framework
@@ -136,8 +119,6 @@ management:
   health:
     mail:
       enabled: false
-    rabbit:
-      enabled: ${RABBITMQ_HEALTH_ENABLED:${USE_EXTERNAL_BROKER:false}}
 
 logging:
   level:

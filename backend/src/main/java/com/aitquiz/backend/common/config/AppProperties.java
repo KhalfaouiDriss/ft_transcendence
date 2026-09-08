@@ -31,7 +31,6 @@ public class AppProperties {
     private Ai ai = new Ai();
     private Game game = new Game();
     private OAuth oauth = new OAuth();
-    private WebSocket websocket = new WebSocket();
 
     @Getter
     @Setter
@@ -103,15 +102,4 @@ public class AppProperties {
         private String frontendRedirectUrl;
     }
 
-    @Getter
-    @Setter
-    public static class WebSocket {
-        private boolean useExternalBroker;
-        private String relayHost;
-        private int relayPort;
-        private String clientLogin;
-        private String clientPasscode;
-        private String systemLogin;
-        private String systemPasscode;
-    }
 }

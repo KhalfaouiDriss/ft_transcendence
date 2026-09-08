@@ -64,7 +64,7 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- ── WebSocket & RabbitMQ Message Broker ──────────────── -->
+        <!-- ── WebSocket & In-Memory STOMP Broker ──────────────── -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-websocket</artifactId>

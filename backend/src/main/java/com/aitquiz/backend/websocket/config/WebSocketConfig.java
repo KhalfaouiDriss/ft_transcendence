@@ -41,22 +41,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 		registry.setApplicationDestinationPrefixes("/app");
 		registry.setUserDestinationPrefix("/user");
 
-		AppProperties.WebSocket wsProps = appProperties.getWebsocket();
-
-		if (wsProps.isUseExternalBroker()) {
-			log.info("Configuring STOMP Broker Relay to RabbitMQ at {}:{}", wsProps.getRelayHost(),
-					wsProps.getRelayPort());
-			registry.enableStompBrokerRelay("/topic", "/queue")
-					.setRelayHost(wsProps.getRelayHost())
-					.setRelayPort(wsProps.getRelayPort())
-					.setClientLogin(wsProps.getClientLogin())
-					.setClientPasscode(wsProps.getClientPasscode())
-					.setSystemLogin(wsProps.getSystemLogin())
-					.setSystemPasscode(wsProps.getSystemPasscode());
-		} else {
-			log.info("Configuring Simple In-Memory STOMP Broker");
-			registry.enableSimpleBroker("/topic", "/queue");
-		}
+		log.info("Configuring Simple In-Memory STOMP Broker");
+		registry.enableSimpleBroker("/topic", "/queue");
 	}
 
 	@Override
