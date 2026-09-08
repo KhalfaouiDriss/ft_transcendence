@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: quiz-postgres
+    container_name: aitquiz-postgres
     restart: always
     env_file:
       - ../.env
@@ -10,11 +10,11 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
-      - quiz-network
+      - aitquiz-network
 
   spring-boot-api:
     build: .
-    container_name: quiz-backend
+    container_name: aitquiz-backend
     restart: always
     ports:
       - "8080:8080"
@@ -28,21 +28,21 @@ services:
       - postgres
       - ai-service
     networks:
-      - quiz-network
+      - aitquiz-network
 
   ai-service:
     build: ../ai_service
-    container_name: quiz-ai-service
+    container_name: aitquiz-ai-service
     env_file:
       - ../.env
     ports:
       - "8001:8001"
     networks:
-      - quiz-network
+      - aitquiz-network
 
 volumes:
   postgres-data:
 
 networks:
-  quiz-network:
+  aitquiz-network:
     driver: bridge

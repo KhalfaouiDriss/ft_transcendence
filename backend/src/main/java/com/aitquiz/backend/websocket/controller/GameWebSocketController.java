@@ -1,0 +1,88 @@
+package com.aitquiz.backend.websocket.controller;
+
+import com.aitquiz.backend.game.dto.AnswerSubmissionResponse;
+import com.aitquiz.backend.game.service.GameOrchestrator;
+import com.aitquiz.backend.room.dto.RoomDto;
+import com.aitquiz.backend.room.service.RoomService;
+import com.aitquiz.backend.websocket.dto.GameEventType;
+import com.aitquiz.backend.websocket.dto.WebSocketAnswerRequest;
+import com.aitquiz.backend.websocket.publisher.GameEventPublisher;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.annotation.SendToUser;
+import org.springframework.stereotype.Controller;
+
+import java.security.Principal;
+import java.util.UUID;
+
+/**
+ * Controller handling STOMP incoming message routes:
+ * /app/room/{code}/ready
+ * /app/room/{code}/start
+ * /app/room/{code}/answer
+ */
+@Controller
+@Slf4j
+public class GameWebSocketController {
+
+    private final RoomService roomService;
+    private final GameOrchestrator gameOrchestrator;
+    private final GameEventPublisher eventPublisher;
+
+    public GameWebSocketController(RoomService roomService,
+                                  GameOrchestrator gameOrchestrator,
+                                  GameEventPublisher eventPublisher) {
+        this.roomService = roomService;
+        this.gameOrchestrator = gameOrchestrator;
+        this.eventPublisher = eventPublisher;
+    }
+
+    @MessageMapping("/room/{code}/ready")
+    public void toggleReady(@DestinationVariable("code") String roomCode, Principal principal) {
+        UUID userId = extractUserId(principal);
+        log.info("STOMP toggleReady for room {} by user {}", roomCode, userId);
+
+        RoomDto updatedRoom = roomService.toggleReady(roomCode, userId);
+        eventPublisher.publishRoomState(roomCode, GameEventType.PLAYER_READY, updatedRoom);
+    }
+
+    @MessageMapping("/room/{code}/start")
+    public void startGame(@DestinationVariable("code") String roomCode, Principal principal) {
+        UUID userId = extractUserId(principal);
+        log.info("STOMP startGame for room {} by host {}", roomCode, userId);
+
+        gameOrchestrator.startGame(roomCode, userId);
+    }
+
+    @MessageMapping("/room/{code}/answer")
+    @SendToUser("/queue/answer-receipt")
+    public AnswerSubmissionResponse submitAnswer(@DestinationVariable("code") String roomCode,
+                             @Payload(required = false) WebSocketAnswerRequest request,
+                             Principal principal) {
+        UUID userId = extractUserId(principal);
+        UUID answerId = (request != null) ? request.getAnswerId() : null;
+
+        log.info("STOMP submitAnswer for room {} by user {}: answerId={}", roomCode, userId, answerId);
+        return gameOrchestrator.submitAnswer(roomCode, userId, answerId);
+    }
+
+    @MessageExceptionHandler
+    @SendToUser("/queue/errors")
+    public String handleException(Exception ex) {
+        log.error("Error processing STOMP message: {}", ex.getMessage());
+        return "Error: " + ex.getMessage();
+    }
+
+    private UUID extractUserId(Principal principal) {
+        if (principal == null || principal.getName() == null)
+            throw new IllegalStateException("Unauthenticated STOMP user");
+        try {
+            return UUID.fromString(principal.getName());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("Invalid user principal ID: " + principal.getName());
+        }
+    }
+}

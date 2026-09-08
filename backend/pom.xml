@@ -12,11 +12,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.quizgame</groupId>
-    <artifactId>quiz-backend</artifactId>
+    <groupId>com.aitquiz</groupId>
+    <artifactId>aitquiz-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>quiz-backend</name>
-    <description>Multiplayer Quiz Game Backend</description>
+    <name>aitquiz-backend</name>
+    <description>Multiplayer AitQuiz Backend</description>
 
     <properties>
         <java.version>21</java.version>
