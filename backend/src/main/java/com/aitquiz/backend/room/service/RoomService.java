@@ -96,7 +96,7 @@ public class RoomService {
 				.status(RoomStatus.WAITING)
 				.isPublic(isPublic)
 				.isPrivate(isPrivate)
-				.minPlayers(1)
+				.minPlayers(2)
 				.maxPlayers(maxPlayers)
 				.questionCount(questionCount)
 				.category(categoryName)
