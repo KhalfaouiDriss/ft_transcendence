@@ -140,9 +140,7 @@ export const Navbar: React.FC = () => {
               >
                 <img src={notificationImg} alt="Notifications" className="w-[22px] h-[22px] block" />
                 {notifications && notifications.length > 0 && (
-                  <span className="absolute -top-[5px] -right-[5px] bg-yellow text-[#000] text-[0.6rem] font-bold rounded-full px-[5px] py-[2px]">
-                    {notifications.length}
-                  </span>
+                  <span className="absolute top-[2px] right-[2px] w-[8px] h-[8px] bg-yellow rounded-full"></span>
                 )}
               </button>
               

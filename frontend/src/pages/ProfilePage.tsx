@@ -43,7 +43,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [isLoginNotifyActive, setIsLoginNotifyActive] = useState(true);
   const [isTwoFactorActive, setIsTwoFactorActive] = useState(user?.is2faEnabled ?? false);
   const [is2FAModalOpen, setIs2FAModalOpen] = useState(false);
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
@@ -797,22 +796,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     onClick={handleToggle2FA}
                   >
                     <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isTwoFactorActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between gap-[15px] py-[16px] border-b border-border last:border-b-0">
-                  <div>
-                    <div className="text-[0.82rem] font-[850] text-white">Login Notifications</div>
-                    <div className="mt-[4px] text-muted text-[0.7rem]">
-                      Get notified when a new login occurs.
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className={`relative w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isLoginNotifyActive ? 'bg-yellow' : 'bg-white/15'}`}
-                    onClick={() => setIsLoginNotifyActive((prev) => !prev)}
-                  >
-                    <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isLoginNotifyActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
                   </button>
                 </div>
               </div>
