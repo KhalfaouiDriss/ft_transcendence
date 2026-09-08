@@ -312,7 +312,7 @@ We carefully selected the following modules to meet and exceed the point require
 
 1. **Use a Framework as Backend (Spring Boot) & Frontend (React)**
    - **Justification:** To provide enterprise-level security, highly concurrent WebSocket handling, and a reactive UI.
-   - **Implementation:** Built using Spring WebFlux/MVC on the backend and React/Vite on the frontend.
+   - **Implementation:** Built using Spring boot on the backend and React/Vite on the frontend.
 2. **Implement Real-Time Features using WebSockets**
    - **Justification:** Trivia games require low-latency synchronization of timers and answers.
    - **Implementation:** Implemented STOMP over WebSockets for bi-directional event streaming.
@@ -360,27 +360,27 @@ We carefully selected the following modules to meet and exceed the point require
    - **Implementation:** TOTP (Time-based One-Time Password) using Google Authenticator and QR code generation.
 8. **Gamification System**
    - **Justification:** Increases user retention and engagement.
-   - **Implementation:** Users earn dynamic badges, custom avatars, and ranks based on their match performance.
+   - **Implementation:** Users earn dynamic achivements, leaderboard, and XP System.
 
 ---
 
 ## Individual Contributions & Features
 
-### **sel-bech** (AI Quiz Generator)
+### **sel-bech** (AI Quiz Generator) 
 - **Implemented:** Engineered the AI microservice architecture for dynamic quiz generation, ensuring questions are properly categorized, factual, and strictly formatted as JSON before reaching the game engine.
-- **Challenges:** Handling LLM hallucination and inconsistent output formats. Overcame this by implementing strict prompt engineering and fallback validation parsing logic.
+- **Challenges:** Handling LLM hallucination and inconsistent output formats. Overcame this by implementing strict prompt engineering.
 
 ### **lalfidi** (DevOps & Production Infrastructure)
 - **Implemented:** Established the complete production infrastructure using Docker Compose. Built the multi-container architecture and configured the Nginx reverse proxy for secure asset serving and WebSocket upgrading.
 - **Challenges:** Ensuring seamless WebSocket connections (`/ws`) through the Nginx proxy to the backend container without connection drops. Solved by properly configuring proxy headers and timeout directives.
 
 ### **maddame** (Backend Infrastructure, Security, & Multiplayer Engine)
-- **Implemented:** Created the entire Spring Boot backend by himself. This included the real-time STOMP WebSocket communication for remote players, the OAuth 2.0 / 2FA security layer, and all core database services.
-- **Challenges:** Managing complex session lifecycles securely while also synchronizing game states across remote clients. Overcame this by strictly utilizing HTTP-only cookies, robust CSRF tokens, and a server-authoritative timer system relying on Unix epoch timestamps.
+- **Implemented**: Created the entire Spring Boot backend by himself. This included the real-time STOMP WebSocket communication for remote players, the OAuth 2.0 / 2FA security layer, and all core database services.
+- **Challenges**: Managing complex session lifecycles securely while also synchronizing game states across remote clients. Overcame this by strictly utilizing HTTP-only cookies, robust CSRF tokens, and a server-authoritative timer system relying on Unix epoch timestamps.
 
 ### **dkhalfao** (Gamification, Notifications, Profile)
-- **Implemented:** Designed the player profile management system (including avatar changes), the global notification engine, and the gamification logic that awards points and badges based on match stats.
-- **Challenges:** Updating global leaderboard rankings in real-time without overwhelming the database. Optimized this by caching gamification results and batch-updating stats.
+- **Implemented:** Designed the player profile management system (including avatar changes), the global notification engine, and the gamification logic that awards achivements based on match stats.
+- **Challenges:** Updating global leaderboard rankings in real-time without overwhelming the database.
 
 ### **aagharbi** (UI Design, Responsivity, WCAG)
 - **Implemented:** Crafted the custom design system from scratch, built all React functional components, ensured 100% mobile responsivity, and tackled the Major WCAG 2.1 AA Accessibility module.
