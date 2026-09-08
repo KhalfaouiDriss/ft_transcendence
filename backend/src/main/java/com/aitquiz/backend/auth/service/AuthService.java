@@ -235,7 +235,7 @@ public class AuthService {
 				.expiresAt(now().plusMinutes(expirationMinutes()))
 				.build());
 		eventPublisher.publishEvent(AuthMailEvent.verification(user.getEmail(), user.getFirstName(), code));
-		log.info("Verification code issued for user {}: {}", user.getId(), code);
+		log.info("Verification email event published for user {}", user.getId());
 	}
 
 	private void sendPasswordResetCode(User user) {
@@ -247,7 +247,7 @@ public class AuthService {
 				.expiresAt(now().plusMinutes(expirationMinutes()))
 				.build());
 		eventPublisher.publishEvent(AuthMailEvent.passwordReset(user.getEmail(), user.getFirstName(), code));
-		log.info("Password reset code issued for user {}: {}", user.getId(), code);
+		log.info("Password reset email event published for user {}", user.getId());
 	}
 
 	private void validateVerificationToken(EmailVerificationToken token, String code) {
