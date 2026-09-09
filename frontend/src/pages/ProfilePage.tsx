@@ -852,7 +852,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     className={`flex items-center justify-between p-[12px_16px] rounded-[14px] bg-white/5 border transition-all duration-200 hover:bg-white/10 hover:border-white/15 hover:-translate-y-[1px] ${isUser ? 'bg-[linear-gradient(90deg,rgba(250,204,21,0.12),rgba(139,92,246,0.1))] border-yellow/35 shadow-[0_4px_15px_rgba(250,204,21,0.08)]' : 'border-white/10'}`}
                   >
                     <div className="flex items-center gap-[12px]">
-                      <img src={opp.avatar || displayUser.avatarUrl} alt={opp.name} className={`w-[40px] h-[40px] rounded-full object-cover border-[2px] ${isUser ? 'border-yellow' : 'border-white/15'}`} />
+                      <img src={opp.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${opp.name || 'default'}`} alt={opp.name} className={`w-[40px] h-[40px] rounded-full object-cover border-[2px] ${isUser ? 'border-yellow' : 'border-white/15'}`} />
                       <div className="flex flex-col">
                         <span className="text-[0.9rem] font-[800] text-white">{opp.name} {isUser ? '(You)' : ''}</span>
                       </div>
