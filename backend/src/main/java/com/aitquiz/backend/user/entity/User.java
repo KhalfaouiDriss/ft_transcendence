@@ -20,19 +20,22 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
 
+	public static final int NAME_MAX_LENGTH = 50;
+	public static final int NICKNAME_MAX_LENGTH = 10;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
 	@Column(updatable = false, nullable = false)
 	@EqualsAndHashCode.Include
 	private UUID id;
 
-	@Column(name = "first_name", nullable = false, length = 10)
+	@Column(name = "first_name", nullable = false, length = NAME_MAX_LENGTH)
 	private String firstName;
 
-	@Column(name = "last_name", nullable = false, length = 10)
+	@Column(name = "last_name", nullable = false, length = NAME_MAX_LENGTH)
 	private String lastName;
 
-	@Column(nullable = false, unique = true, length = 10)
+	@Column(nullable = false, unique = true, length = NICKNAME_MAX_LENGTH)
 	private String nickname;
 
 	@Column(nullable = false, unique = true, length = 255)

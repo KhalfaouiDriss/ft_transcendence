@@ -1,5 +1,6 @@
 package com.aitquiz.backend.auth.dto;
 
+import com.aitquiz.backend.user.entity.User;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -18,15 +19,15 @@ import lombok.Setter;
 public class RegisterRequest {
 
     @NotBlank(message = "First name is required")
-    @Size(max = 10, message = "First name must be at most 10 characters")
+    @Size(max = User.NAME_MAX_LENGTH, message = "First name must be at most 50 characters")
     private String firstName;
 
     @NotBlank(message = "Last name is required")
-    @Size(max = 10, message = "Last name must be at most 10 characters")
+    @Size(max = User.NAME_MAX_LENGTH, message = "Last name must be at most 50 characters")
     private String lastName;
 
     @NotBlank(message = "Nickname is required")
-    @Size(min = 3, max = 10, message = "Nickname must be between 3 and 10 characters")
+    @Size(min = 3, max = User.NICKNAME_MAX_LENGTH, message = "Nickname must be between 3 and 10 characters")
     private String nickname;
 
     @NotBlank(message = "Email is required")

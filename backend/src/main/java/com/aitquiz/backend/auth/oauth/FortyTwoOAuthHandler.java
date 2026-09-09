@@ -49,6 +49,9 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 		String email = IdentityNormalizer.normalizeEmail((String) attributes.get("email"));
 		String firstName = (String) attributes.get("first_name");
 		String lastName = (String) attributes.get("last_name");
+		String normalizedFirstName = IdentityNormalizer.normalizeText(firstName != null ? firstName : login);
+		String normalizedLastName = IdentityNormalizer.normalizeText(lastName != null ? lastName : "");
+		String normalizedLogin = IdentityNormalizer.normalizeText(login);
 		String avatarUrl = null;
 
 		Object imageObj = attributes.get("image");
@@ -71,14 +74,21 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 			response.sendRedirect(oauthErrorRedirect("email_conflict"));
 			return;
 		}
+		if (existingOAuthUser == null && (!isValidRequiredIdentityValue(normalizedFirstName)
+				|| !isValidOptionalIdentityValue(normalizedLastName)
+				|| !isValidNickname(normalizedLogin))) {
+			sessionAuthenticationService.clearAuthentication(request, response);
+			response.sendRedirect(oauthErrorRedirect("invalid_identity"));
+			return;
+		}
 
 		User user;
 		try {
 			user = java.util.Optional.ofNullable(existingOAuthUser).orElseGet(() -> {
 					User newUser = User.builder()
-							.firstName(firstName != null ? firstName : login)
-							.lastName(lastName != null ? lastName : "")
-							.nickname(login)
+							.firstName(normalizedFirstName)
+							.lastName(normalizedLastName)
+							.nickname(normalizedLogin)
 							.email(email)
 							.oauthProvider("FORTY_TWO")
 							.oauthId(oauthId)
@@ -115,6 +125,18 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		sessionAuthenticationService.replaceOAuthAuthentication(user.getId(), request, response);
 		response.sendRedirect(appProperties.getOauth().getFrontendRedirectUrl());
+	}
+
+	private static boolean isValidRequiredIdentityValue(String value) {
+		return value != null && !value.isBlank() && value.length() <= User.NAME_MAX_LENGTH;
+	}
+
+	private static boolean isValidOptionalIdentityValue(String value) {
+		return value != null && value.length() <= User.NAME_MAX_LENGTH;
+	}
+
+	private static boolean isValidNickname(String value) {
+		return value != null && !value.isBlank() && value.length() <= User.NICKNAME_MAX_LENGTH;
 	}
 
 	private String oauthErrorRedirect(String error) {

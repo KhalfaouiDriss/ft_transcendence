@@ -149,8 +149,8 @@ erDiagram
 
     users {
         uuid id PK
-        varchar(10) first_name
-        varchar(10) last_name
+        varchar(50) first_name
+        varchar(50) last_name
         varchar(10) nickname "case-insensitive unique for non-deleted users"
         varchar(255) email "case-insensitive unique for non-deleted users"
         varchar(255) password_hash "nullable"
