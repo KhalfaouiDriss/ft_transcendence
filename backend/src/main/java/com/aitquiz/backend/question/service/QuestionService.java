@@ -2,17 +2,13 @@ package com.aitquiz.backend.question.service;
 
 import com.aitquiz.backend.category.entity.Category;
 import com.aitquiz.backend.question.entity.Question;
-import com.aitquiz.backend.question.entity.QuestionSource;
 import com.aitquiz.backend.question.repository.QuestionRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @Service
 @Slf4j
@@ -36,8 +32,12 @@ public class QuestionService {
             generatedDtos = aiQuestionPort.generateQuestions(categoryName, subcategories, count)
                     .get(45, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Exception e) {
-            log.warn("AI question generation failed; using predefined questions instead: {}", e.getMessage());
-            return loadPredefinedQuestions(category, count, e);
+            log.error("AI question generation failed: {}", e.getMessage(), e);
+            throw new RuntimeException("Unable to generate quiz questions", e);
+        }
+
+        if (generatedDtos == null || generatedDtos.isEmpty()) {
+            throw new IllegalStateException("AI service returned no valid questions");
         }
 
         List<Question> savedQuestions = new ArrayList<>();
@@ -53,7 +53,6 @@ public class QuestionService {
                 Question question = Question.builder()
                         .content(dto.content())
                         .category(category)
-                        .source(QuestionSource.AI_GENERATED)
                         .answers(new java.util.ArrayList<>())
                         .build();
 
@@ -77,33 +76,8 @@ public class QuestionService {
         }
 
         if (savedQuestions.isEmpty()) {
-            log.warn("AI service returned no valid questions; using predefined questions instead");
-            return loadPredefinedQuestions(category, count, null);
+            throw new IllegalStateException("AI service returned no valid questions");
         }
         return savedQuestions;
-    }
-
-    private List<Question> loadPredefinedQuestions(Category category, int count, Exception aiFailure) {
-        int requestedCount = count > 0 ? count : 4;
-        Long categoryId = category != null ? category.getId() : null;
-        Map<UUID, Question> selected = new LinkedHashMap<>();
-
-        questionRepository.findRandomQuestionsByCategoryAndSource(
-                        categoryId, QuestionSource.PREDEFINED.name(), requestedCount)
-                .forEach(question -> selected.put(question.getId(), question));
-
-        if (selected.size() < requestedCount) {
-            questionRepository.findRandomQuestionsBySource(
-                            QuestionSource.PREDEFINED.name(), requestedCount)
-                    .forEach(question -> selected.putIfAbsent(question.getId(), question));
-        }
-
-        List<Question> fallback = selected.values().stream().limit(requestedCount).toList();
-        if (fallback.isEmpty()) {
-            throw new RuntimeException("Unable to generate quiz questions and no predefined questions are available", aiFailure);
-        }
-
-        log.info("Using {} predefined questions as an AI fallback", fallback.size());
-        return fallback;
     }
 }

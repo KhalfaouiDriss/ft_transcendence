@@ -6,7 +6,6 @@ import com.aitquiz.backend.ai.port.AiQuestionPort;
 import com.aitquiz.backend.category.entity.Category;
 import com.aitquiz.backend.question.entity.Answer;
 import com.aitquiz.backend.question.entity.Question;
-import com.aitquiz.backend.question.entity.QuestionSource;
 import com.aitquiz.backend.question.repository.AnswerRepository;
 import com.aitquiz.backend.question.repository.QuestionRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -91,7 +90,6 @@ public class AiQuestionAdapter implements AiQuestionPort {
             Question question = Question.builder()
                     .content(dto.content())
                     .category(category)
-                    .source(QuestionSource.AI_GENERATED)
                     .answers(new ArrayList<>())
                     .build();
 

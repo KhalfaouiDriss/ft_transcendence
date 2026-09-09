@@ -30,9 +30,13 @@ CREATE TABLE questions (
     id          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     content     TEXT         NOT NULL,
     category_id BIGINT       REFERENCES categories(id),
+<<<<<<< Updated upstream
     source      VARCHAR(20)  NOT NULL DEFAULT 'PREDEFINED',
     created_at  TIMESTAMP    NOT NULL DEFAULT now(),
     CONSTRAINT chk_question_source CHECK (source IN ('PREDEFINED', 'AI_GENERATED'))
+=======
+    created_at  TIMESTAMP    NOT NULL DEFAULT now()
+>>>>>>> Stashed changes
 );
 
 CREATE TABLE answers (
@@ -173,7 +177,7 @@ CREATE UNIQUE INDEX uq_active_password_reset_token
     WHERE used = FALSE;
 
 CREATE INDEX idx_rooms_public_waiting     ON rooms(is_public, status) WHERE status = 'WAITING';
-CREATE INDEX idx_questions_category       ON questions(category_id, source);
+CREATE INDEX idx_questions_category       ON questions(category_id);
 CREATE INDEX idx_room_participants_room   ON room_participants(room_id);
 CREATE INDEX idx_game_answers_question    ON game_answers(game_question_id);
 CREATE INDEX idx_verification_tokens_user ON email_verification_tokens(user_id);

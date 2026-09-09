@@ -177,7 +177,6 @@ erDiagram
         uuid id PK
         text content
         bigint category_id FK "nullable"
-        varchar(20) source
         timestamp created_at
     }
 
