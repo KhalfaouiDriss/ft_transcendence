@@ -108,12 +108,12 @@ public class UserService {
 	}
 
 	@Transactional
-	public void softDelete(UUID userId) {
+	public void deleteAccount(UUID userId) {
 		User user = findUser(userId);
-		user.setIsDeleted(true);
-		userRepository.save(user);
 		sessionInvalidationService.invalidateUserSessions(userId);
-		log.info("User {} soft-deleted", userId);
+		userRepository.delete(user);
+		userRepository.flush();
+		log.info("User {} permanently deleted", userId);
 	}
 
 	private User findUser(UUID userId) {

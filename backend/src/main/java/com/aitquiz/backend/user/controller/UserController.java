@@ -87,7 +87,7 @@ public class UserController {
 	}
 
 
-	@Operation(summary = "Delete current user account", description = "Soft-deletes the account. The user row is never removed from the database.")
+	@Operation(summary = "Delete current user account", description = "Permanently deletes the account and its account-owned data.")
 	@ApiResponses({
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Account deleted"),
 			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
@@ -97,7 +97,7 @@ public class UserController {
 			@AuthenticationPrincipal UserDetails userDetails) {
 
 		UUID userId = UUID.fromString(userDetails.getUsername());
-		userService.softDelete(userId);
+		userService.deleteAccount(userId);
 		return ResponseEntity.ok(ApiResponse.success("Account has been deleted."));
 	}
 

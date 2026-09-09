@@ -4,6 +4,8 @@ import com.aitquiz.backend.category.entity.Category;
 import com.aitquiz.backend.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.data.domain.Persistable;
 
 @Entity
@@ -21,6 +23,7 @@ public class PlayerCategoryStats implements Persistable<PlayerCategoryStatsId> {
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("userId")
     @JoinColumn(name = "user_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)

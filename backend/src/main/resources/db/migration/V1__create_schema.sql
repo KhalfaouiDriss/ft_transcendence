@@ -30,13 +30,7 @@ CREATE TABLE questions (
     id          UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     content     TEXT         NOT NULL,
     category_id BIGINT       REFERENCES categories(id),
-<<<<<<< Updated upstream
-    source      VARCHAR(20)  NOT NULL DEFAULT 'PREDEFINED',
-    created_at  TIMESTAMP    NOT NULL DEFAULT now(),
-    CONSTRAINT chk_question_source CHECK (source IN ('PREDEFINED', 'AI_GENERATED'))
-=======
     created_at  TIMESTAMP    NOT NULL DEFAULT now()
->>>>>>> Stashed changes
 );
 
 CREATE TABLE answers (
@@ -50,7 +44,7 @@ CREATE TABLE rooms (
     id            UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     name          VARCHAR(100),
     code          VARCHAR(10) NOT NULL,
-    host_id       UUID        NOT NULL REFERENCES users(id),
+    host_id       UUID        NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     status        VARCHAR(20) NOT NULL DEFAULT 'WAITING',
     is_public     BOOLEAN     NOT NULL DEFAULT TRUE,
     is_private    BOOLEAN     NOT NULL DEFAULT FALSE,
@@ -73,7 +67,7 @@ CREATE TABLE room_subcategories (
 CREATE TABLE room_participants (
     id                  UUID      PRIMARY KEY DEFAULT gen_random_uuid(),
     room_id             UUID      NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-    user_id             UUID      NOT NULL REFERENCES users(id),
+    user_id             UUID      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     joined_at           TIMESTAMP NOT NULL DEFAULT now(),
     is_ready            BOOLEAN   NOT NULL DEFAULT FALSE,
     previous_global_rank INT,
@@ -87,7 +81,7 @@ CREATE TABLE room_participants (
 
 CREATE TABLE games (
     id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    room_id    UUID        NOT NULL REFERENCES rooms(id),
+    room_id    UUID        NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
     status     VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
     started_at TIMESTAMP   NOT NULL DEFAULT now(),
     ended_at   TIMESTAMP,
@@ -107,7 +101,7 @@ CREATE TABLE game_questions (
 CREATE TABLE game_answers (
     id               UUID      PRIMARY KEY DEFAULT gen_random_uuid(),
     game_question_id UUID      NOT NULL REFERENCES game_questions(id) ON DELETE CASCADE,
-    user_id          UUID      NOT NULL REFERENCES users(id),
+    user_id          UUID      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     answer_id        UUID               REFERENCES answers(id),
     answered_at      TIMESTAMP,
     is_correct       BOOLEAN   NOT NULL DEFAULT FALSE,
@@ -117,7 +111,7 @@ CREATE TABLE game_answers (
 );
 
 CREATE TABLE player_stats (
-    user_id     UUID   PRIMARY KEY REFERENCES users(id),
+    user_id     UUID   PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     total_score BIGINT NOT NULL DEFAULT 0,
     total_wins  INT    NOT NULL DEFAULT 0,
     total_rooms INT    NOT NULL DEFAULT 0,
@@ -125,7 +119,7 @@ CREATE TABLE player_stats (
 );
 
 CREATE TABLE player_category_stats (
-    user_id     UUID   NOT NULL REFERENCES users(id),
+    user_id     UUID   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     category_id BIGINT NOT NULL REFERENCES categories(id),
     total_score BIGINT NOT NULL DEFAULT 0,
     total_games INT    NOT NULL DEFAULT 0,

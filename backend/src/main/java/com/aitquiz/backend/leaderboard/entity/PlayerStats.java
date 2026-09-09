@@ -3,6 +3,8 @@ package com.aitquiz.backend.leaderboard.entity;
 import com.aitquiz.backend.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.domain.Persistable;
 
@@ -24,6 +26,7 @@ public class PlayerStats implements Persistable<UUID> {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private User user;
 
     @Column(name = "total_score", nullable = false)
