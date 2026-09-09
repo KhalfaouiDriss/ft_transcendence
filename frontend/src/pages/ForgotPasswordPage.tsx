@@ -7,6 +7,10 @@ import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { ApiClient, getApiErrorMessage } from '@/services/api';
 
+interface PasswordResetRequestResponse {
+  data: boolean;
+}
+
 export const ForgotPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -36,7 +40,13 @@ export const ForgotPasswordPage: React.FC = () => {
     if (timeLeft > 0) return;
     try {
       setIsLoading(true);
-      await ApiClient.post('/auth/forgot-password', { email });
+      const response = await ApiClient.post<PasswordResetRequestResponse>('/auth/forgot-password', { email });
+      if (!response.data) {
+        setStep('email');
+        setErrors({ email: 'No account was found with this email address.' });
+        showToast('No account was found with this email address.', 'error');
+        return;
+      }
       setTimeLeft(30);
       showToast('Reset code resent successfully.', 'success');
     } catch (err: unknown) {
@@ -59,7 +69,12 @@ export const ForgotPasswordPage: React.FC = () => {
     setErrors({});
     setIsLoading(true);
     try {
-      await ApiClient.post('/auth/forgot-password', { email });
+      const response = await ApiClient.post<PasswordResetRequestResponse>('/auth/forgot-password', { email });
+      if (!response.data) {
+        setErrors({ email: 'No account was found with this email address.' });
+        showToast('No account was found with this email address.', 'error');
+        return;
+      }
       showToast('Verification code sent to your email', 'success');
       setStep('code');
     } catch (err: unknown) {
