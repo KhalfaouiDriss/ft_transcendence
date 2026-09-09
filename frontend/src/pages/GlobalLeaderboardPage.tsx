@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/app/providers/AuthProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
@@ -14,8 +12,6 @@ import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { Category, CategoryService } from '@/services/category.service';
 
 export const GlobalLeaderboardPage: React.FC = () => {
-  const navigate = useNavigate();
-
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');

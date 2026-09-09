@@ -20,19 +20,29 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
   onNavigateHome,
 }) => {
   const [totalPlayers, setTotalPlayers] = useState<number>(0);
+  const [topScore, setTopScore] = useState<number>(0);
 
   useEffect(() => {
     if (!isOpen) return;
 
     let ignore = false;
     setTotalPlayers(0);
+    setTopScore(0);
 
     LeaderboardAPI.getLeaderboard({ page: 1, limit: 1 })
       .then((res) => {
-        if (!ignore) setTotalPlayers(res.totalElements);
+        if (!ignore) {
+          setTotalPlayers(res.totalElements);
+          if (res.data && res.data.length > 0) {
+            setTopScore(res.data[0].score);
+          }
+        }
       })
       .catch(() => {
-        if (!ignore) setTotalPlayers(0);
+        if (!ignore) {
+          setTotalPlayers(0);
+          setTopScore(0);
+        }
       });
 
     return () => {
@@ -43,11 +53,20 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
   const hasPreviousRank = stats.previousRank != null && stats.previousRank > 0;
   const rankChange = stats.rankGained ?? 0;
   const currentRank = stats.newRank;
-  const progressPercent = currentRank === 1
-    ? 100
-    : totalPlayers > 1 && currentRank > 0
-      ? Math.max(0, Math.min(100, ((totalPlayers - currentRank) / (totalPlayers - 1)) * 100))
-      : 0;
+
+  const userScore = (stats.currentTotalScore && stats.currentTotalScore > 0)
+    ? stats.currentTotalScore
+    : (stats.score > 0 ? stats.score : (stats.pointsGained > 0 ? stats.pointsGained : 0));
+
+  let progressPercent = 0;
+  if (currentRank === 1) {
+    progressPercent = 100;
+  } else if (topScore > 0 && userScore > 0) {
+    progressPercent = Math.min(99, Math.max(1, (userScore / topScore) * 100));
+  } else if (totalPlayers > 1 && currentRank > 0) {
+    // Fallback: rank distance relative to total players
+    progressPercent = Math.max(0, Math.min(99, ((totalPlayers - currentRank + 1) / totalPlayers) * 100));
+  }
 
   // Determine badge variant and label based on rank change direction
   let badgeVariant: 'yellow' | 'red' | 'outline' = 'outline';

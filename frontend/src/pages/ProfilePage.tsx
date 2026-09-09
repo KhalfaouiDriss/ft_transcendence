@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -56,7 +56,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [matches, setMatches] = useState<MatchHistory[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isAllMatchesModalOpen, setIsAllMatchesModalOpen] = useState(false);
 
   // Keep form fields synced if user context updates
@@ -72,12 +71,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   useEffect(() => {
     const targetUserId = user?.id;
     if (!targetUserId) {
-      setIsLoading(false);
       return;
     }
 
     const fetchAllProfileData = () => {
-      setIsLoading(true);
       Promise.allSettled([
         UserService.getUserStats(targetUserId),
         UserService.getUserMatches(targetUserId),
@@ -93,7 +90,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               addNotification(`Achievement unlocked: ${achievement.name}.`, 'achievement', `achievement-${achievement.id}`);
             });
         }
-        setIsLoading(false);
       });
     };
 

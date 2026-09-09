@@ -85,7 +85,7 @@ export class WebSocketServiceFacade {
     };
   }
 
-  connect(url?: string) {
+  connect() {
     // Managed via the session-authenticated STOMP connection.
   }
 
@@ -96,4 +96,3 @@ export class WebSocketServiceFacade {
 }
 
 export const wsService = new WebSocketServiceFacade();
-export * from './stomp.service';

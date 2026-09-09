@@ -75,7 +75,6 @@ export const GamePage: React.FC = () => {
   const { showToast } = useToast();
 
   const [liveQuestion, setLiveQuestion] = useState<Question | null>(null);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
@@ -185,7 +184,6 @@ export const GamePage: React.FC = () => {
         if (liveState && liveState.question) {
           const formattedQ = formatQuestion(liveState);
           setLiveQuestion(formattedQ);
-          setCurrentQuestionIndex(liveState.questionIndex);
 
           // Use the TOTAL time limit + server start timestamp to calculate remaining.
           // timeLimitSeconds is always the full limit (e.g. 30), never the pre-computed remaining.
@@ -247,7 +245,6 @@ export const GamePage: React.FC = () => {
               questionStartedAtEpochMs: 0,
             };
             setLiveQuestion(formatQuestion(fallbackLiveState));
-            setCurrentQuestionIndex(gameState.currentQuestionIndex);
             setTimerSeconds(Math.max(0, gameState.timeRemainingSeconds || 0));
             timeLimitRef.current = fallbackLiveState.timeLimitSeconds;
           }
@@ -291,7 +288,6 @@ export const GamePage: React.FC = () => {
       if (qData) {
         const formattedQ = formatQuestion(data);
         setLiveQuestion(formattedQ);
-        setCurrentQuestionIndex(data.questionIndex || 0);
         setSrAnnouncement(`Question ${formattedQ.number} of ${formattedQ.totalQuestions}: ${formattedQ.text}. Category: ${formattedQ.category}. Time limit: ${data.timeLimitSeconds || data.timeRemainingSeconds || 15} seconds.`);
 
         // Use server timestamp for synchronized countdown.
@@ -459,8 +455,6 @@ export const GamePage: React.FC = () => {
       setSrAnnouncement('Warning: 5 seconds remaining in this round!');
     }
   }, [timerSeconds, isRevealed, liveQuestion]);
-
-  const currentUserPlayer = players.find((p) => String(p.id).toLowerCase() === String(user?.id).toLowerCase()) || players[0];
 
   // Handle option click
   const handleSelectOption = useCallback((optionId: string) => {

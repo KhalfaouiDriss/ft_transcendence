@@ -8,7 +8,6 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { RoomCard } from '@/components/room/RoomCard';
 import { CreateGameModal } from '@/components/room/CreateGameModal';
 import { JoinPrivateRoomModal } from '@/components/room/JoinPrivateRoomModal';
 import { DiscoverRoomsModal } from '@/components/room/DiscoverRoomsModal';

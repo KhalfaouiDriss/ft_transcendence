@@ -46,12 +46,6 @@ export interface Achievement {
   bgImage?: string;
 }
 
-export interface AuthState {
-  user: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-}
-
 export interface Player {
   id: string;
   nickname: string;
@@ -93,16 +87,6 @@ export interface Question {
   options: QuestionOption[];
   timeLimitSeconds: number;
   correctOptionId?: string; // Server authoritative
-}
-
-export interface GameState {
-  gameId: string;
-  roomId: string;
-  currentQuestion: Question | null;
-  phase: 'question' | 'reveal' | 'finished';
-  timerSecondsRemaining: number;
-  players: Player[];
-  selectedOptionId: string | null;
 }
 
 export interface PersonalStats {
