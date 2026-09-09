@@ -19,7 +19,7 @@ export const LobbyPage: React.FC = () => {
   const { user } = useAuth();
   const { showToast } = useToast();
 
-  const { room, players, isLoading, isStarting, setRoom, setPlayers, setIsStarting } = useRoom();
+  const { room, players, isLoading, isStarting, showRulesOverlay, setRoom, setPlayers, setIsStarting } = useRoom();
 
   const [isSelfReady, setIsSelfReady] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
@@ -247,7 +247,7 @@ export const LobbyPage: React.FC = () => {
 
         {/* CONTROLS FOOTER */}
         <div className="flex items-center justify-between pt-[25px] border-t border-border flex-wrap gap-[20px] max-[700px]:flex-col-reverse max-[700px]:items-stretch">
-          <Button variant="danger" size="lg" onClick={handleLeaveRoom} disabled={isStarting}>
+          <Button variant="danger" size="lg" onClick={handleLeaveRoom} disabled={isStarting || showRulesOverlay}>
             Leave Lobby
           </Button>
 
@@ -257,7 +257,7 @@ export const LobbyPage: React.FC = () => {
                 variant={isSelfReady ? 'secondary' : 'primary'}
                 size="lg"
                 onClick={handleToggleReady}
-                disabled={isStarting}
+                disabled={isStarting || showRulesOverlay}
               >
                 {isSelfReady ? '✕ Set Not Ready' : '✓ Ready Up'}
               </Button>
