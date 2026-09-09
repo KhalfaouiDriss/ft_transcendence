@@ -34,7 +34,7 @@ public class MatchHistoryService {
 	private final PlayerStatsRepository playerStatsRepository;
 
 	public MatchHistoryService(GameRepository gameRepository, GameAnswerRepository gameAnswerRepository,
-			UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
+							   UserRepository userRepository, PlayerStatsRepository playerStatsRepository) {
 		this.gameRepository = gameRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
 		this.userRepository = userRepository;
@@ -53,10 +53,10 @@ public class MatchHistoryService {
 							Collectors.summingInt(GameAnswer::getPointsEarned)));
 
 			Set<User> participantsSet = new LinkedHashSet<>();
-            answers.stream()
-                    .map(GameAnswer::getUser)
-                    .filter(Objects::nonNull)
-                    .forEach(participantsSet::add);
+			answers.stream()
+					.map(GameAnswer::getUser)
+					.filter(Objects::nonNull)
+					.forEach(participantsSet::add);
 			if (game.getRoom() != null && game.getRoom().getParticipants() != null)
 				game.getRoom().getParticipants().stream()
 						.map(RoomParticipant::getUser)
@@ -76,9 +76,9 @@ public class MatchHistoryService {
 				if (res.user().getId().equals(userId))
 					userRank = rank;
 				opponents.add(MatchOpponentDto.builder()
-						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank() 
+						.name(res.user().getNickname() != null && !res.user().getNickname().isBlank()
 								? res.user().getNickname() : "Player")
-						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "")
+						.avatar(res.user().getAvatarUrl() != null ? res.user().getAvatarUrl() : "https://api.dicebear.com/7.x/avataaars/svg?seed=" + res.user().getId().toString())
 						.rank(rank)
 						.score(res.score())
 						.build());
@@ -133,7 +133,7 @@ public class MatchHistoryService {
 		Game currentGame = gameRepository.findById(actualGameId)
 				.orElseThrow(() -> new ResourceNotFoundException("Game not found: " + gameIdOrCode));
 		List<GameAnswer> answers = gameAnswerRepository.findByGameIdAndUserId(actualGameId, userId);
-		
+
 		int correctAnswers = 0;
 		int incorrectAnswers = 0;
 		int score = 0;
