@@ -44,6 +44,7 @@ export const LoginPage: React.FC = () => {
       email_conflict: 'This email is already registered. Log in with your email and password instead.',
       identity_conflict: 'This 42 account could not be linked because its email or nickname is already in use.',
       missing_email: '42 did not provide an email address, so the account could not be created.',
+      invalid_identity: 'This 42 account has a name or nickname that is too long to create an account.',
     };
     showToast(messages[oauthError] || '42 login could not be completed.', 'error');
     navigate('/login', { replace: true });

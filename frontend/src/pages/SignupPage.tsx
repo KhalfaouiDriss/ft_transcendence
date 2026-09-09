@@ -179,7 +179,7 @@ export const SignupPage: React.FC = () => {
                 label="First Name"
                 id="firstName"
                 placeholder="Aymane"
-                maxLength={10}
+                maxLength={50}
                 value={formData.firstName}
                 onChange={handleChange}
                 error={errors.firstName}
@@ -189,7 +189,7 @@ export const SignupPage: React.FC = () => {
                 label="Last Name"
                 id="lastName"
                 placeholder="Doe"
-                maxLength={10}
+                maxLength={50}
                 value={formData.lastName}
                 onChange={handleChange}
                 error={errors.lastName}
