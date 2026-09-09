@@ -59,7 +59,6 @@ public class AchievementService {
 					.id(def.getId())
 					.name(def.getName())
 					.description(def.getDescription())
-					.icon(def.getIcon())
 					.bgImage(def.getBgImage())
 					.unlockedAt(unlockedAtStr)
 					.build();
@@ -83,17 +82,16 @@ public class AchievementService {
 
 	private List<AchievementDto> getStandardAchievementDefinitions() {
 		return List.of(
-				AchievementDto.builder().id("1").name("First Blood").description("Win your first game").icon("")
-						.build(),
+				AchievementDto.builder().id("1").name("First Blood").description("Win your first game").build(),
 				AchievementDto.builder().id("3").name("Sharpshooter").description("Achieve 90%+ accuracy in 3 games")
-						.icon("").build(),
+						.build(),
 				AchievementDto.builder().id("4").name("Speed Demon").description("Answer 5 questions under 3 seconds")
-						.icon("").build(),
+						.build(),
 				AchievementDto.builder().id("5").name("Bronze Contender")
-						.description("Reach 3rd place in Global Leaderboard").icon("").build(),
+						.description("Reach 3rd place in Global Leaderboard").build(),
 				AchievementDto.builder().id("6").name("Silver Prodigy")
-						.description("Reach 2nd place in Global Leaderboard").icon("").build(),
+						.description("Reach 2nd place in Global Leaderboard").build(),
 				AchievementDto.builder().id("7").name("Global Champion")
-						.description("Reach 1st place in Global Leaderboard").icon("").build());
+						.description("Reach 1st place in Global Leaderboard").build());
 	}
 }
