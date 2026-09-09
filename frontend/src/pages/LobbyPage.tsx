@@ -247,7 +247,7 @@ export const LobbyPage: React.FC = () => {
 
         {/* CONTROLS FOOTER */}
         <div className="flex items-center justify-between pt-[25px] border-t border-border flex-wrap gap-[20px] max-[700px]:flex-col-reverse max-[700px]:items-stretch">
-          <Button variant="danger" size="lg" onClick={handleLeaveRoom}>
+          <Button variant="danger" size="lg" onClick={handleLeaveRoom} disabled={isStarting}>
             Leave Lobby
           </Button>
 
@@ -257,6 +257,7 @@ export const LobbyPage: React.FC = () => {
                 variant={isSelfReady ? 'secondary' : 'primary'}
                 size="lg"
                 onClick={handleToggleReady}
+                disabled={isStarting}
               >
                 {isSelfReady ? '✕ Set Not Ready' : '✓ Ready Up'}
               </Button>
