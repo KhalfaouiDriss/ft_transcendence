@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Navbar } from '@/components/layout/Navbar';
+import { Footer } from '@/components/layout/Footer';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -298,6 +299,8 @@ export const HomePage: React.FC = () => {
         onJoinRoom={handleJoinPublicRoom}
         onHostNewRoom={() => setIsCreateModalOpen(true)}
       />
+
+      <Footer />
     </div>
   );
 };

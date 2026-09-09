@@ -114,8 +114,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     };
   }, [user?.id, addNotification]);
 
+  const truncate = (str: string | undefined | null, max: number = 10) => {
+    if (!str) return '';
+    return str.length > max ? `${str.substring(0, max)}...` : str;
+  };
+
   const displayUser = {
-    name: user?.firstName ? `${user.firstName} ${user.lastName}` : (user?.nickname || username || 'Player'),
+    name: user?.firstName ? `${truncate(user.firstName)} ${truncate(user.lastName)}`.trim() : (truncate(user?.nickname || username) || 'Player'),
     username: `@${user?.nickname || username || 'player'}`,
     avatarUrl: user?.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.id || 'default'}`,
     globalRank: stats?.globalRank ?? user?.globalRank ?? 0,
