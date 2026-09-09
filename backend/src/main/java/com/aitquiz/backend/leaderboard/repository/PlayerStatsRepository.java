@@ -27,8 +27,7 @@ public interface PlayerStatsRepository extends JpaRepository<PlayerStats, UUID> 
     @Query(value =
             "SELECT COUNT(*) FROM users u " +
             "LEFT JOIN player_stats ps ON ps.user_id = u.id " +
-            "WHERE u.is_deleted = false " +
-            "AND (" +
+            "WHERE (" +
             "  COALESCE(ps.total_score, 0) > :score " +
             "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) < :rooms) " +
             "  OR (COALESCE(ps.total_score, 0) = :score AND COALESCE(ps.total_rooms, 0) = :rooms AND u.created_at < :createdAt)" +

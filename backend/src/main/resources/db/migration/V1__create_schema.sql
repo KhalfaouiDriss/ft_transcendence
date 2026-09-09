@@ -12,7 +12,6 @@ CREATE TABLE users (
     oauth_id          VARCHAR(255),
     is_2fa_enabled    BOOLEAN      NOT NULL DEFAULT FALSE,
     two_factor_secret VARCHAR(255),
-    is_deleted        BOOLEAN      NOT NULL DEFAULT FALSE,
     email_verified    BOOLEAN      NOT NULL DEFAULT FALSE,
     created_at        TIMESTAMP    NOT NULL DEFAULT now(),
     updated_at        TIMESTAMP    NOT NULL DEFAULT now()
@@ -155,12 +154,10 @@ CREATE TABLE user_achievements (
 );
 
 CREATE UNIQUE INDEX uq_users_email_normalized
-    ON users (lower(email))
-    WHERE is_deleted = FALSE;
+    ON users (lower(email));
 
 CREATE UNIQUE INDEX uq_users_nickname_case_insensitive
-    ON users (lower(nickname))
-    WHERE is_deleted = FALSE;
+    ON users (lower(nickname));
 
 CREATE UNIQUE INDEX uq_active_email_verification_token
     ON email_verification_tokens (user_id)
@@ -178,8 +175,7 @@ CREATE INDEX idx_verification_tokens_user ON email_verification_tokens(user_id);
 CREATE INDEX idx_password_reset_tokens_user ON password_reset_tokens(user_id);
 CREATE INDEX idx_pending_users_cleanup
     ON users(created_at)
-    WHERE email_verified = FALSE
-      AND is_deleted = FALSE;
+    WHERE email_verified = FALSE;
 CREATE INDEX idx_user_achievements_user ON user_achievements(user_id);
 CREATE INDEX idx_player_stats_score ON player_stats(total_score DESC);
 

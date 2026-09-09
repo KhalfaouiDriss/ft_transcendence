@@ -22,10 +22,9 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
     boolean existsByNicknameIgnoreCase(String nickname);
 
-    @Modifying
-    @Query("DELETE FROM User user WHERE user.emailVerified = false "
-            + "AND user.isDeleted = false "
-            + "AND user.createdAt < :cutoff")
+	@Modifying
+	@Query("DELETE FROM User user WHERE user.emailVerified = false "
+			+ "AND user.createdAt < :cutoff")
     int deleteStaleUnverifiedRegistrations(@Param("cutoff") LocalDateTime cutoff);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

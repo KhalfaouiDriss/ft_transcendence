@@ -3,7 +3,6 @@ package com.aitquiz.backend.user.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
@@ -11,7 +10,6 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-@SQLRestriction("is_deleted = false")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -59,10 +57,6 @@ public class User {
 
 	@Column(name = "two_factor_secret", length = 255)
 	private String twoFactorSecret;
-
-	@Column(name = "is_deleted", nullable = false)
-	@Builder.Default
-	private Boolean isDeleted = false;
 
 	@Column(name = "email_verified", nullable = false)
 	@Builder.Default
