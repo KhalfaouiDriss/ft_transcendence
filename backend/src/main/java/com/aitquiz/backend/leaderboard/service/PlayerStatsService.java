@@ -90,8 +90,8 @@ public class PlayerStatsService {
 				UUID gameId = game.getId();
 				gameScores.put(gameId, gameScores.getOrDefault(gameId, 0) + (ga.getPointsEarned() != null ? ga.getPointsEarned() : 0));
 				if (!gameNames.containsKey(gameId)) {
-					String gName = (game.getRoom() != null && game.getRoom().getCategory() != null) 
-							? game.getRoom().getCategory() : "Arena Match";
+					String gName = (game.getRoom() != null && game.getRoom().getCategoryEntity() != null)
+							? game.getRoom().getCategoryEntity().getName() : "Arena Match";
 					gameNames.put(gameId, gName);
 					String gDate = ga.getAnsweredAt() != null ? ga.getAnsweredAt().format(formatter) : "Recent";
 					gameDates.put(gameId, gDate);
@@ -154,8 +154,8 @@ public class PlayerStatsService {
 						}
 						if (ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null
 								&& ga.getGameQuestion().getGame().getRoom() != null) {
-							String roomCat = ga.getGameQuestion().getGame().getRoom().getCategory();
-							if (roomCat != null && !roomCat.isBlank()) return roomCat;
+							Category roomCategory = ga.getGameQuestion().getGame().getRoom().getCategoryEntity();
+							if (roomCategory != null) return roomCategory.getName();
 						}
 						return "General";
 					}));

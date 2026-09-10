@@ -62,18 +62,13 @@ public class Room {
 	@Builder.Default
 	private Integer questionCount = 5;
 
-	@Column(name = "category")
-	private String category;
-
-	@ElementCollection(fetch = FetchType.EAGER)
-	@CollectionTable(name = "room_subcategories", joinColumns = @JoinColumn(name = "room_id"))
-	@Column(name = "subcategory")
-	@Builder.Default
-	private List<String> subcategories = new ArrayList<>();
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "category_id", nullable = false)
+	private Category categoryEntity;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "category_id")
-	private Category categoryEntity;
+	@JoinColumn(name = "subcategory_id", nullable = false)
+	private Category subcategoryEntity;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)

@@ -22,7 +22,8 @@ CREATE TABLE categories (
     name      VARCHAR(100) NOT NULL,
     slug      VARCHAR(100) NOT NULL,
     parent_id BIGINT       REFERENCES categories(id) ON DELETE SET NULL,
-    CONSTRAINT uq_categories_slug UNIQUE (slug)
+    CONSTRAINT uq_categories_slug UNIQUE (slug),
+    CONSTRAINT uq_categories_id_parent UNIQUE (id, parent_id)
 );
 
 CREATE TABLE questions (
@@ -50,17 +51,14 @@ CREATE TABLE rooms (
     min_players   INT         NOT NULL DEFAULT 2,
     max_players   INT                  DEFAULT 10,
     question_count INT                 DEFAULT 5,
-    category      VARCHAR(100),
-    category_id   BIGINT      REFERENCES categories(id),
+    category_id   BIGINT      NOT NULL REFERENCES categories(id),
+    subcategory_id BIGINT     NOT NULL REFERENCES categories(id),
     created_at    TIMESTAMP   NOT NULL DEFAULT now(),
     CONSTRAINT uq_rooms_code   UNIQUE (code),
+    CONSTRAINT fk_rooms_subcategory_parent
+        FOREIGN KEY (subcategory_id, category_id) REFERENCES categories(id, parent_id),
     CONSTRAINT chk_room_status CHECK (status IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'DISBANDED')),
     CONSTRAINT chk_min_players CHECK (min_players >= 2)
-);
-
-CREATE TABLE room_subcategories (
-    room_id     UUID         NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-    subcategory VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE room_participants (

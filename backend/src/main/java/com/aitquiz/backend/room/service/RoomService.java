@@ -15,8 +15,6 @@ import com.aitquiz.backend.user.entity.User;
 import com.aitquiz.backend.user.repository.UserRepository;
 import com.aitquiz.backend.websocket.publisher.GameEventPublisher;
 import com.aitquiz.backend.websocket.dto.GameEventType;
-import com.aitquiz.backend.user.entity.User;
-import com.aitquiz.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -69,24 +67,18 @@ public class RoomService {
 		String code = (request.getCode() != null && !request.getCode().isBlank()) ? normalizeRoomCode(request.getCode())
 				: roomCodeGenerator.generateUniqueCode(roomRepository);
 		int questionCount = request.getQuestionCount() != null ? request.getQuestionCount() : 5;
-		List<String> subcategories = request.getSubcategories() != null ? request.getSubcategories()
-				: new ArrayList<>();
 
-		String categoryName = request.getCategory();
-		com.aitquiz.backend.category.entity.Category categoryEntity = null;
-		if (categoryName != null && !categoryName.isBlank()) {
-			String cleanCat = categoryName.trim();
-			String slugCat = cleanCat.toLowerCase().replace(" ", "-");
-			categoryEntity = categoryRepository
-					.findBySlugIgnoreCaseOrNameIgnoreCase(cleanCat, cleanCat)
-					.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugCat, slugCat))
-					.or(() -> categoryRepository.findAll().stream()
-							.filter(c -> c.getName().equalsIgnoreCase(cleanCat) ||
-									c.getSlug().equalsIgnoreCase(slugCat) ||
-									c.getName().toLowerCase().contains(cleanCat.toLowerCase()) ||
-									cleanCat.toLowerCase().contains(c.getName().toLowerCase()))
-							.findFirst())
-					.orElse(null);
+		Category categoryEntity = resolveCategory(request.getCategory());
+		if (categoryEntity == null || categoryEntity.getParent() != null)
+			throw new IllegalArgumentException("A valid root category is required");
+
+		if (request.getSubcategory() == null || request.getSubcategory().isBlank())
+			throw new IllegalArgumentException("A subcategory is required");
+
+		Category subcategoryEntity = resolveCategory(request.getSubcategory());
+		if (subcategoryEntity == null || subcategoryEntity.getParent() == null
+				|| !categoryEntity.getId().equals(subcategoryEntity.getParent().getId())) {
+			throw new IllegalArgumentException("Subcategory does not belong to the selected category");
 		}
 
 		Room room = Room.builder()
@@ -99,9 +91,8 @@ public class RoomService {
 				.minPlayers(2)
 				.maxPlayers(maxPlayers)
 				.questionCount(questionCount)
-				.category(categoryName)
 				.categoryEntity(categoryEntity)
-				.subcategories(subcategories)
+				.subcategoryEntity(subcategoryEntity)
 				.participants(new ArrayList<>())
 				.build();
 		RoomParticipant participant = RoomParticipant.builder()
@@ -304,6 +295,24 @@ public class RoomService {
 				.orElseThrow(() -> new ResourceNotFoundException("User not found"));
 	}
 
+	private Category resolveCategory(String value) {
+		if (value == null || value.isBlank())
+			return null;
+
+		String cleanValue = value.trim();
+		String slugValue = cleanValue.toLowerCase().replace(" ", "-");
+		return categoryRepository
+				.findBySlugIgnoreCaseOrNameIgnoreCase(cleanValue, cleanValue)
+				.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugValue, slugValue))
+				.or(() -> categoryRepository.findAll().stream()
+						.filter(category -> category.getName().equalsIgnoreCase(cleanValue)
+								|| category.getSlug().equalsIgnoreCase(slugValue)
+								|| category.getName().toLowerCase().contains(cleanValue.toLowerCase())
+								|| cleanValue.toLowerCase().contains(category.getName().toLowerCase()))
+						.findFirst())
+				.orElse(null);
+	}
+
 	private String normalizeRoomCode(String code) {
 		return code == null ? null : code.trim().toUpperCase(java.util.Locale.ROOT);
 	}
@@ -311,8 +320,8 @@ public class RoomService {
 	private RoomDto toDto(Room room) {
 		boolean isPrivate = room.getIsPrivate() != null ? room.getIsPrivate()
 				: (room.getIsPublic() != null ? !room.getIsPublic() : false);
-		String cat = room.getCategory() != null ? room.getCategory()
-				: (room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : null);
+		String cat = room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : null;
+		String subcategory = room.getSubcategoryEntity().getName();
 		int playersCount = room.getParticipants() != null ? room.getParticipants().size() : 0;
 		int maxPlayers = room.getMaxPlayers() != null ? room.getMaxPlayers()
 				: (room.getMinPlayers() != null ? room.getMinPlayers() : 10);
@@ -324,7 +333,7 @@ public class RoomService {
 				.id(room.getId())
 				.name(room.getName())
 				.category(cat)
-				.subcategories(room.getSubcategories() != null ? room.getSubcategories() : new ArrayList<>())
+				.subcategory(subcategory)
 				.isPrivate(isPrivate)
 				.maxPlayers(maxPlayers)
 				.currentPlayersCount(playersCount)

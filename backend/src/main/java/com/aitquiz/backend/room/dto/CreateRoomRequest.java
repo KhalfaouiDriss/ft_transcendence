@@ -1,9 +1,8 @@
 package com.aitquiz.backend.room.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -13,8 +12,11 @@ import java.util.List;
 public class CreateRoomRequest {
 
 	private String name;
+	@NotBlank(message = "Category is required")
 	private String category;
-	private List<String> subcategories;
+
+	@NotBlank(message = "Subcategory is required")
+	private String subcategory;
 
 	@JsonProperty("isPrivate")
 	private Boolean isPrivate;

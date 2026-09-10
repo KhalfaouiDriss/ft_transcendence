@@ -1,7 +1,6 @@
 package com.aitquiz.backend.game.service;
 
 import com.aitquiz.backend.category.entity.Category;
-import com.aitquiz.backend.category.repository.CategoryRepository;
 import com.aitquiz.backend.common.config.AppProperties;
 import com.aitquiz.backend.common.exception.ResourceNotFoundException;
 import com.aitquiz.backend.game.dto.*;
@@ -45,7 +44,6 @@ public class GameService {
 	private final QuestionService questionService;
 	private final PlayerStatsService playerStatsService;
 	private final AppProperties appProperties;
-	private final CategoryRepository categoryRepository;
 	private final GameOrchestrator gameOrchestrator;
 
 	public GameService(GameRepository gameRepository,
@@ -57,7 +55,6 @@ public class GameService {
 					   QuestionService questionService,
 					   PlayerStatsService playerStatsService,
 					   AppProperties appProperties,
-					   CategoryRepository categoryRepository,
 					   @org.springframework.context.annotation.Lazy GameOrchestrator gameOrchestrator) {
 		this.gameRepository = gameRepository;
 		this.gameQuestionRepository = gameQuestionRepository;
@@ -68,7 +65,6 @@ public class GameService {
 		this.questionService = questionService;
 		this.playerStatsService = playerStatsService;
 		this.appProperties = appProperties;
-		this.categoryRepository = categoryRepository;
 		this.gameOrchestrator = gameOrchestrator;
 	}
 
@@ -81,11 +77,10 @@ public class GameService {
 				? appProperties.getGame().getAnswerTimeLimitSeconds()
 				: 30;
 
-		String subcategory = room.getSubcategories() != null && !room.getSubcategories().isEmpty()
-				? room.getSubcategories().get(0)
-				: null;
-		String categoryName = room.getCategory() != null ? room.getCategory() :
-				(room.getCategoryEntity() != null ? room.getCategoryEntity().getName() : "General");
+		String subcategory = room.getSubcategoryEntity().getName();
+		String categoryName = room.getCategoryEntity() != null
+				? room.getCategoryEntity().getName()
+				: "General";
 
 		List<Question> selectedQuestions = questionService.generateAndStoreQuestions(
 				room.getCategoryEntity(), categoryName, subcategory, questionsCount);
@@ -315,19 +310,6 @@ public class GameService {
 			}
 		}
 		Category categoryEntity = game.getRoom().getCategoryEntity();
-		if (categoryEntity == null && game.getRoom().getCategory() != null && categoryRepository != null) {
-			String catStr = game.getRoom().getCategory().trim();
-			String slugCat = catStr.toLowerCase().replace(" ", "-");
-			categoryEntity = categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(catStr, catStr)
-					.or(() -> categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(slugCat, slugCat))
-					.or(() -> categoryRepository.findAll().stream()
-							.filter(c -> c.getName().equalsIgnoreCase(catStr) ||
-									c.getSlug().equalsIgnoreCase(slugCat) ||
-									c.getName().toLowerCase().contains(catStr.toLowerCase()) ||
-									catStr.toLowerCase().contains(c.getName().toLowerCase()))
-							.findFirst())
-					.orElse(null);
-		}
 
 		playerStatsService.recordGameResults(scoresMap, categoryEntity);
 		if (participants != null) {

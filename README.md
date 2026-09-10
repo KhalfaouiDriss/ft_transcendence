@@ -130,7 +130,8 @@ erDiagram
     categories |o..o{ questions : "category_id"
     questions ||..o{ answers : "question_id"
     users ||..o{ rooms : "host_id"
-    categories |o..o{ rooms : "category_id"
+    categories ||..o{ rooms : "category_id"
+    categories ||..o{ rooms : "subcategory_id"
     rooms ||..o{ room_participants : "room_id"
     users ||..o{ room_participants : "user_id"
     rooms ||..o| games : "room_id"
@@ -144,7 +145,6 @@ erDiagram
     categories ||--o{ player_category_stats : "category_id"
     users ||..o{ email_verification_tokens : "user_id"
     users ||..o{ password_reset_tokens : "user_id"
-    rooms ||..o{ room_subcategories : "room_id"
     users ||..o{ user_achievements : "user_id"
 
     users {
@@ -194,10 +194,10 @@ erDiagram
         varchar(20) status
         boolean is_public
         int min_players
-        bigint category_id FK "nullable"
+        bigint category_id FK "required root category"
+        bigint subcategory_id FK "required child category"
         timestamp created_at
         varchar(100) name "nullable"
-        varchar(100) category "nullable"
         boolean is_private
         int max_players "nullable"
         int question_count "nullable"
@@ -275,11 +275,6 @@ erDiagram
         integer attempt_count
     }
 
-    room_subcategories {
-        uuid room_id FK
-        varchar(100) subcategory
-    }
-
     user_achievements {
         uuid id PK
         uuid user_id FK
@@ -292,7 +287,7 @@ erDiagram
 - **CATEGORIES**: Hierarchical self-referencing table for organizing trivia subjects (e.g., Science → Physics), linked to itself via parent_id.
 - **QUESTIONS & ANSWERS**: The master repository of all trivia content, categorized by subject, with each question's answers marked correct or incorrect.
 - **ROOMS & ROOM_PARTICIPANTS**: Manages active matchmaking lobbies, tracking the host, category, and which users are currently joined and ready.
-- **ROOM_SUBCATEGORIES**: Join table listing the subcategories selected for a given room, allowing hosts to scope a room to multiple trivia subjects at once.
+- **ROOMS category selection**: Each room references one root category and one child subcategory. The database enforces that the selected subcategory belongs to the selected category.
 - **GAMES**: Represents an active live trivia match linked one-to-one with a specific room, tracking start and end timestamps.
 - **GAME_QUESTIONS**: Maps a specific sequence of questions to a live game instance, tracking their display order and per-question time limits.
 - **GAME_ANSWERS**: Captures and evaluates real-time submissions from users during a live match, including response time and points earned.

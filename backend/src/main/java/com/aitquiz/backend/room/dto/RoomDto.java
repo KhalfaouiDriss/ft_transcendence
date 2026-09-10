@@ -16,7 +16,7 @@ public class RoomDto {
     private UUID id;
     private String name;
     private String category;
-    private List<String> subcategories;
+    private String subcategory;
 
     @JsonProperty("isPrivate")
     private boolean isPrivate;
