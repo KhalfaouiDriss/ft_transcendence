@@ -30,7 +30,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
     const matchesSearch =
       room.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       room.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      room.subcategories.some((sub) => sub.toLowerCase().includes(searchQuery.toLowerCase()));
+      room.subcategory.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesCategory = selectedCategory === 'All' || room.category === selectedCategory;
 

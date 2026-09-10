@@ -187,8 +187,8 @@ export const LobbyPage: React.FC = () => {
             </div>
             <h1 className="text-[clamp(1.8rem,4vw,3rem)] tracking-[-0.05em] text-white mb-[8px]">{resolvedRoom.name}</h1>
             <p className="text-muted text-[0.95rem]">
-              Category: <strong className="text-text">{resolvedRoom.category}</strong> • Subcategories:{' '}
-              {resolvedRoom.subcategories.join(', ')}
+              Category: <strong className="text-text">{resolvedRoom.category}</strong> • Subcategory:{' '}
+              {resolvedRoom.subcategory}
             </p>
           </div>
 

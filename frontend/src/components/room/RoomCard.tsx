@@ -29,9 +29,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
 
       <div className="flex flex-wrap items-center gap-[6px] text-[0.8rem] text-muted">
         <span className="text-yellow font-[700]">{room.category}</span>
-        {room.subcategories.slice(0, 2).map((sub, i) => (
-          <span key={i}>• {sub}</span>
-        ))}
+        <span>• {room.subcategory}</span>
       </div>
 
       <div className="flex items-center justify-between mt-[10px] pt-[12px] border-t border-border">

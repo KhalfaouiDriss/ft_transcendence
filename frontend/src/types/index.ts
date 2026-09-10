@@ -63,7 +63,7 @@ export interface QuizRoom {
   code?: string;
   name: string;
   category: string;
-  subcategories: string[];
+  subcategory: string;
   isPrivate: boolean;
   maxPlayers: number;
   currentPlayersCount: number;

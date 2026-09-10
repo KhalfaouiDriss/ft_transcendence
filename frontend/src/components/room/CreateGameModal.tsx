@@ -25,7 +25,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoadingCategories, setIsLoadingCategories] = useState<boolean>(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('Technology');
-  const [selectedSubcategories, setSelectedSubcategories] = useState<string[]>([]);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
   const [isPrivate, setIsPrivate] = useState(false);
   const [roomCode, setRoomCode] = useState('CODE-9428');
   const [maxPlayers, setMaxPlayers] = useState(6);
@@ -46,9 +46,9 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
           setSelectedCategory((prevCat) => {
             const match = data.find((c) => c.name === prevCat) || data[0];
             if (match.subcategories && match.subcategories.length > 0) {
-              setSelectedSubcategories([match.subcategories[0].name]);
+              setSelectedSubcategory(match.subcategories[0].name);
             } else {
-              setSelectedSubcategories([]);
+              setSelectedSubcategory(null);
             }
             return match.name;
           });
@@ -90,14 +90,14 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
     // Find category from backend data and default to its first subcategory
     const catObj = categories.find((c) => c.name === catName);
     if (catObj && catObj.subcategories && catObj.subcategories.length > 0) {
-      setSelectedSubcategories([catObj.subcategories[0].name]);
+      setSelectedSubcategory(catObj.subcategories[0].name);
     } else {
-      setSelectedSubcategories([]);
+      setSelectedSubcategory(null);
     }
   };
 
   const toggleSubcategory = (subName: string) => {
-    setSelectedSubcategories([subName]);
+    setSelectedSubcategory(subName);
   };
 
   const activeCategoryObj = categories.find((c) => c.name === selectedCategory);
@@ -109,11 +109,15 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
       setError('Lobby name is required');
       return;
     }
+    if (!selectedSubcategory) {
+      setError('Please select a subcategory');
+      return;
+    }
 
     onCreateRoom({
       name,
       category: selectedCategory,
-      subcategories: selectedSubcategories.length > 0 ? selectedSubcategories : undefined,
+      subcategory: selectedSubcategory,
       isPrivate,
       code: isPrivate ? roomCode : undefined,
       maxPlayers,
@@ -213,9 +217,9 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                   key={sub.id || sub.slug || sub.name}
                   type="button"
                   role="radio"
-                  aria-checked={selectedSubcategories.includes(sub.name)}
+                  aria-checked={selectedSubcategory === sub.name}
                   className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple ${
-                    selectedSubcategories.includes(sub.name)
+                    selectedSubcategory === sub.name
                       ? 'bg-purple/15 text-purple border-purple shadow-[0_0_12px_rgba(139,92,246,0.2)]'
                       : 'bg-white/5 border-border text-muted hover:bg-white/10 hover:text-white'
                   }`}
@@ -226,7 +230,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               ))
             ) : (
               <span className="text-[0.82rem] text-muted italic">
-                All {selectedCategory} questions (No subcategory restriction)
+                No subcategories available for this category
               </span>
             )}
           </div>

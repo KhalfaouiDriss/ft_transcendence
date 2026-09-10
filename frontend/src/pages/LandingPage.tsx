@@ -9,8 +9,7 @@ import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
 
 export const LandingPage: React.FC = () => {
-  const scrollToAbout = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const scrollToAbout = () => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
       aboutSection.scrollIntoView({ behavior: 'smooth' });
@@ -60,7 +59,7 @@ export const LandingPage: React.FC = () => {
             onClick={scrollToAbout}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && scrollToAbout(e as any)}
+            onKeyDown={(e) => e.key === 'Enter' && scrollToAbout()}
           >
             Scroll to explore <span className="inline-block text-yellow font-extrabold animate-arrow-pulse">↓</span>
           </div>
