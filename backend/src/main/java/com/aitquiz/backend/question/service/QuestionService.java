@@ -29,8 +29,7 @@ public class QuestionService {
         List<com.aitquiz.backend.ai.dto.GeneratedQuestionDto> generatedDtos;
         try {
             List<String> subcategories = subcategory != null ? List.of(subcategory) : List.of();
-            generatedDtos = aiQuestionPort.generateQuestions(categoryName, subcategories, count)
-                    .get(45, java.util.concurrent.TimeUnit.SECONDS);
+            generatedDtos = aiQuestionPort.generateQuestions(categoryName, subcategories, count);
         } catch (Exception e) {
             log.error("AI question generation failed: {}", e.getMessage(), e);
             throw new RuntimeException("Unable to generate quiz questions", e);

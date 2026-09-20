@@ -17,12 +17,8 @@ public class AiConfig {
         requestFactory.setConnectTimeout((int) Duration.ofSeconds(5).toMillis());
         requestFactory.setReadTimeout((int) Duration.ofSeconds(30).toMillis());
 
-        String baseUrl = appProperties.getAi().getBaseUrl();
-        if (baseUrl == null || baseUrl.isBlank())
-            baseUrl = "http://localhost:8000";
-
         return RestClient.builder()
-                .baseUrl(baseUrl)
+                .baseUrl(appProperties.getAi().getBaseUrl())
                 .requestFactory(requestFactory)
                 .build();
     }

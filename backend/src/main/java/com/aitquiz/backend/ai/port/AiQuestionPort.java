@@ -3,7 +3,6 @@ package com.aitquiz.backend.ai.port;
 import com.aitquiz.backend.ai.dto.GeneratedQuestionDto;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Port interface for AI question generation.
@@ -12,14 +11,14 @@ import java.util.concurrent.CompletableFuture;
 public interface AiQuestionPort {
 
     /**
-     * Asynchronously generates questions for a given category and optional subcategories.
+     * Generates questions for a given category and optional subcategories.
      *
      * @param category      the main category name
      * @param subcategories the subcategories list (may be empty or null)
      * @param count         the number of questions to generate
-     * @return CompletableFuture holding list of generated questions with answers
+     * @return list of generated questions with answers
      */
-    CompletableFuture<List<GeneratedQuestionDto>> generateQuestions(
+    List<GeneratedQuestionDto> generateQuestions(
             String category,
             List<String> subcategories,
             int count
