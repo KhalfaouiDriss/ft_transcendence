@@ -66,9 +66,9 @@ public class Room {
 	@JoinColumn(name = "category_id", nullable = false)
 	private Category categoryEntity;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "subcategory_id", nullable = false)
-	private Category subcategoryEntity;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subcategory_id", nullable = false)
+    private Category subcategoryEntity;
 
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
