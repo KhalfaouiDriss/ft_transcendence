@@ -8,12 +8,6 @@ import com.aitquiz.backend.auth.service.AuthService;
 import com.aitquiz.backend.auth.service.IdentityNormalizer;
 import com.aitquiz.backend.common.dto.ApiResponse;
 import com.aitquiz.backend.common.exception.ResourceNotFoundException;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -29,7 +23,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication", description = "Register, verify email, login, session, and logout")
 public class AuthController {
 
 	private final AuthService authService;
@@ -45,9 +38,6 @@ public class AuthController {
 		this.csrfTokenRepository = csrfTokenRepository;
 	}
 
-	@Operation(summary = "Get session status",
-			description = "Returns whether the current HTTP session is authenticated and initializes CSRF protection.")
-	@SecurityRequirements
 	@GetMapping("/session")
 	public ResponseEntity<ApiResponse<AuthSessionResponse>> session(
 			@AuthenticationPrincipal SessionPrincipal principal,
@@ -57,13 +47,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success(new AuthSessionResponse(principal != null)));
 	}
 
-	@Operation(summary = "Register a new user", description = "Creates a new account and sends a 6-digit verification code.")
-	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "User created"),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Validation error", content = @Content(schema = @Schema(implementation = ApiResponse.class))),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Email or nickname already taken", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
-	})
-	@SecurityRequirements
 	@PostMapping("/register")
 	public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request,
 			HttpServletRequest httpRequest) {
@@ -73,8 +56,6 @@ public class AuthController {
 				.body(ApiResponse.success("Registration successful. Please check your email for a verification code."));
 	}
 
-	@Operation(summary = "Verify email address", description = "Verifies the code and starts an authenticated session.")
-	@SecurityRequirements
 	@PostMapping("/verify-email")
 	public ResponseEntity<ApiResponse<String>> verifyEmail(
 			@Valid @RequestBody VerifyEmailRequest request,
@@ -87,9 +68,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("Email verified successfully."));
 	}
 
-	@Operation(summary = "Resend verification code",
-			description = "Returns the same response whether or not a code can be sent.")
-	@SecurityRequirements
 	@PostMapping("/resend-verification")
 	public ResponseEntity<ApiResponse<String>> resendVerification(
 			@Valid @RequestBody ResendVerificationRequest request,
@@ -100,8 +78,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("Verification code sent. Please check your email."));
 	}
 
-	@Operation(summary = "Login with email and password", description = "Starts a session or marks it as pending 2FA.")
-	@SecurityRequirements
 	@PostMapping("/login")
 	public ResponseEntity<ApiResponse<LoginResponse>> login(
 			@Valid @RequestBody LoginRequest request,
@@ -118,8 +94,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success(LoginResponse.success()));
 	}
 
-	@Operation(summary = "Verify 2FA during login", description = "Completes the pending five-minute 2FA session.")
-	@SecurityRequirements
 	@PostMapping("/login/verify")
 	public ResponseEntity<ApiResponse<String>> verifyLogin(
 			@Valid @RequestBody LoginVerifyRequest request,
@@ -137,13 +111,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success("2FA verification successful."));
 	}
 
-	@Operation(summary = "Request password reset",
-			description = "Requests a reset code without revealing whether the email belongs to an account.")
-	@ApiResponses({
-				@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Reset request accepted"),
-				@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Request rate limited", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
-	})
-	@SecurityRequirements
 	@PostMapping("/forgot-password")
 	public ResponseEntity<ApiResponse<Boolean>> forgotPassword(
 			@Valid @RequestBody ForgotPasswordRequest request,
@@ -159,8 +126,6 @@ public class AuthController {
 		return ResponseEntity.ok(ApiResponse.success(resetRequestIssued));
 	}
 
-	@Operation(summary = "Reset password with code")
-	@SecurityRequirements
 	@PostMapping("/reset-password")
 	public ResponseEntity<ApiResponse<String>> resetPassword(
 			@Valid @RequestBody ResetPasswordRequest request,
@@ -172,8 +137,6 @@ public class AuthController {
 				"Password has been reset successfully. You can now log in with your new password."));
 	}
 
-	@Operation(summary = "Verify password reset code")
-	@SecurityRequirements
 	@PostMapping("/verify-reset-code")
 	public ResponseEntity<ApiResponse<String>> verifyResetCode(
 			@Valid @RequestBody ResetPasswordCodeRequest request,

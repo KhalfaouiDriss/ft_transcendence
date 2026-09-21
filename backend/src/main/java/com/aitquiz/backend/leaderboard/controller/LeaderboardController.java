@@ -3,18 +3,12 @@ package com.aitquiz.backend.leaderboard.controller;
 import com.aitquiz.backend.common.dto.ApiResponse;
 import com.aitquiz.backend.leaderboard.dto.LeaderboardEntryDto;
 import com.aitquiz.backend.leaderboard.service.LeaderboardService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/leaderboard")
-@Tag(name = "Leaderboard", description = "Global leaderboard and ranking statistics")
 public class LeaderboardController {
 
 	private final LeaderboardService leaderboardService;
@@ -23,11 +17,6 @@ public class LeaderboardController {
 		this.leaderboardService = leaderboardService;
 	}
 
-	@Operation(summary = "Get global leaderboard", description = "Returns a paginated list of players filtered by search and category, and sorted by specified filter.")
-	@ApiResponses({
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Leaderboard page returned"),
-			@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(schema = @Schema(implementation = ApiResponse.class)))
-	})
 	@GetMapping
 	public ResponseEntity<ApiResponse<Page<LeaderboardEntryDto>>> getLeaderboard(
 			@RequestParam(required = false) String search,
