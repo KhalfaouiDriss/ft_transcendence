@@ -1,17 +1,17 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 
-class Settings(BaseSettings):
-    groq_api_key: str
-    llm_model: str
-    llm_reasoning_effort: str
-    llm_temperature: float
-    llm_max_output_tokens: int
-    llm_timeout_seconds: int
-    max_tool_rounds: int
-    top_k: int
+class Settings():
+    groq_api_key: str=os.environ.get("GROQ_API_KEY")
+    llm_model: str=os.environ.get("LLM_MODEL")
+    llm_temperature: float=float(os.environ.get("LLM_TEMPERATURE"))
+    llm_max_output_tokens: int=os.environ.get("LLM_MAX_OUTPUT_TOKENS")
+    llm_timeout_seconds: int=int(os.environ.get("LLM_TIMEOUT_SECONDS"))
+    max_tool_rounds: int=int(os.environ.get("MAX_TOOL_ROUNDS"))
+    top_k: int=int(os.environ.get("TOP_K"))
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 settings = Settings()
 def get_settings() -> Settings:
