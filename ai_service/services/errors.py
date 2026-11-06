@@ -11,3 +11,4 @@ class RateLimitError(AiServiceError):
 
 class LLMTimeoutError(AiServiceError):
     """LLM Timeout Error"""
+

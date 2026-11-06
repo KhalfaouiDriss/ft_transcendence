@@ -47,3 +47,6 @@ def build_quiz_prompt(category: str, subcategory: str, number_of_questions: int)
         Verify that the response contains exactly {number_of_questions} questions.
         """
     ).strip()
+
+
+print(build_quiz_system_prompt())

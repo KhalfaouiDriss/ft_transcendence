@@ -13,14 +13,25 @@ from services.errors import (
 def random_temperature() -> float:
     return round(random.uniform(0.1, 1.0), 2)
 
-async def generate_json(prompt: str, system_prompt: str) -> dict:
+async def generate_json(prompt: str, system_prompt: str, provider: str = "groq") -> dict:
     settings = get_settings()
 
-    if not settings.groq_api_key:
-        raise InvalidApiKeyError("GROQ_API_KEY is missing")
+    if provider == "groq":
+        api_key = settings.groq_api_key
+        model = settings.groq_model
+        base_url = settings.groq_base_url
+    elif provider == "openrouter":
+        api_key = settings.openrouter_api_key
+        model = settings.openrouter_model
+        base_url = settings.openrouter_base_url
+    else:
+        raise ValueError(f"Unknown AI provider: {provider}")
+
+    if not api_key:
+        raise InvalidApiKeyError(f"{provider.upper()}_API_KEY is missing")
 
     payload = {
-        "model": settings.groq_model,
+        "model": model,
         "messages": [
             {
                 "role": "system",
@@ -35,11 +46,11 @@ async def generate_json(prompt: str, system_prompt: str) -> dict:
     }
 
     headers = {
-        "Authorization": f"Bearer {settings.groq_api_key}"
+        "Authorization": f"Bearer {api_key}"
     }
 
     client = httpx.AsyncClient(
-        base_url=settings.groq_base_url,
+        base_url=base_url,
         timeout=20,
     )
 
@@ -51,16 +62,18 @@ async def generate_json(prompt: str, system_prompt: str) -> dict:
         )
 
     except httpx.TimeoutException:
-        raise LLMTimeoutError("Groq took too long to respond")
+        raise LLMTimeoutError(f"{provider} took too long to respond")
 
     finally:
         await client.aclose()
 
     if response.status_code == 429:
-        raise RateLimitError("Groq rate limit reached")
+        raise RateLimitError(f"{provider} rate limit reached")
 
     if response.status_code in (401, 403):
-        raise InvalidApiKeyError("Invalid GROQ_API_KEY")
+        raise InvalidApiKeyError(f"Invalid {provider.upper()}_API_KEY")
+
+    response.raise_for_status()
 
     data = response.json()
 
@@ -68,22 +81,20 @@ async def generate_json(prompt: str, system_prompt: str) -> dict:
 
     if not choices:
         raise RuntimeError(
-            f"Groq returned no choices: {data}"
+            f"{provider} returned no choices"
         )
 
     message = choices[0].get("message")
 
     if not message:
         raise RuntimeError(
-            f"Groq response missing message: {data}"
+            f"{provider} response missing message"
         )
 
     content = message.get("content")
 
     if not content:
         raise RuntimeError(
-            f"Groq response missing content: {data}"
+            f"{provider} response missing content"
         )
-    content = data["choices"][0]["message"]["content"]
-
     return json.loads(content)

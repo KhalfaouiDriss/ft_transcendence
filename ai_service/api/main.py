@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from fastapi import FastAPI, HTTPException
 from models.request import QuizRequest
 from models.response import QuizResponse
