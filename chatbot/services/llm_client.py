@@ -1,7 +1,7 @@
 from groq import Groq, AuthenticationError, RateLimitError, APITimeoutError, APIConnectionError, InternalServerError
 from config import get_settings
-from exceptions import LLMConfigurationError, LLMAuthenticationError, LLMResponseError, LLMRateLimitError, LLMTimeoutError, LLMConnectionError, LLMProviderError
-from tools.definitions import tools
+from services.errors import LLMConfigurationError, LLMAuthenticationError, LLMResponseError, LLMRateLimitError, LLMTimeoutError, LLMConnectionError, LLMProviderError
+from services.tools.definitions import tools
 
 
 def create_client() -> Groq:
