@@ -1,0 +1,6 @@
+groq
+fastembed
+chromadb
+langchain-text-splitters
+python-dotenv
+requests
