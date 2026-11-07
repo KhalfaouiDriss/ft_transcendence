@@ -1,8 +1,6 @@
-
 import requests
+from config import get_settings
 
-
-WIKIPEDIA_API_URL = "https://en.wikipedia.org/w/api.php"
 
 HEADERS = {
     "User-Agent": "ft-transcendence-chatbot/1.0"
@@ -13,10 +11,12 @@ def search_wikipedia(query: str) -> dict:
     if not query.strip():
         raise ValueError("Wikipedia search query cannot be empty")
 
+    api_url = get_settings().wikipedia_api_url
+
     try:
         # Step 1: Search for relevant Wikipedia articles
         search_response = requests.get(
-            WIKIPEDIA_API_URL,
+            api_url,
             params={
                 "action": "query",
                 "list": "search",
@@ -45,7 +45,7 @@ def search_wikipedia(query: str) -> dict:
         )
 
         content_response = requests.get(
-            WIKIPEDIA_API_URL,
+            api_url,
             params={
                 "action": "query",
                 "pageids": page_ids,
