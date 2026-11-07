@@ -1,11 +1,11 @@
-from llm_client import create_client, request_completion
-from tools.local_docs import search_local_docs
-from tools.wikipedia import search_wikipedia
+from services.llm_client import create_client, request_completion
+from services.tools.local_docs import search_local_docs
+from services.tools.wikipedia import search_wikipedia
 from groq.types.chat import ChatCompletionMessageToolCall
 import json
 from config import get_settings
 from prompts.chat_prompt import system_prompt
-from errors import LLMError
+from services.errors import LLMError
 
 
 def chat(user_message: str) -> dict:
@@ -57,3 +57,4 @@ def execute_tool(tool_call: ChatCompletionMessageToolCall) -> dict:
         return search_wikipedia(arguments["query"])
     
     raise ValueError(f"Unknown tool: {tool_call.function.name}")
+
