@@ -25,7 +25,6 @@ def add_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> None:
         metadatas=[
             {
                 "source": chunk.source,
-                "doc_type": chunk.doc_type,
                 "section": chunk.section,
             }
             for chunk in chunks
@@ -33,17 +32,15 @@ def add_chunks(chunks: list[Chunk], embeddings: list[list[float]]) -> None:
     )
 
 
-def search(query_embedding: list[float], top_k: int, doc_type: str | None = None) -> list[Chunk]:
-    """Return the closest chunks, optionally limited to one document type."""
+def search(query_embedding: list[float], top_k: int) -> list[Chunk]:
+    """Return the closest chunks to a query embedding."""
     if top_k < 1:
         return []
 
-    options = {"where": {"doc_type": doc_type}} if doc_type else {}
     matches = _collection.query(
         query_embeddings=[query_embedding],
         n_results=top_k,
         include=["documents", "metadatas"],
-        **options,
     )
 
     ids = matches["ids"][0]
@@ -54,7 +51,6 @@ def search(query_embedding: list[float], top_k: int, doc_type: str | None = None
             id=chunk_id,
             text=text,
             source=metadata["source"],
-            doc_type=metadata["doc_type"],
             section=metadata.get("section", ""),
         )
         for chunk_id, text, metadata in zip(ids, documents, metadatas)

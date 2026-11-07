@@ -7,11 +7,10 @@ class Chunk:
     id: str
     text: str
     source: str
-    doc_type: str
     section: str = ""
 
 
-def chunk_markdown(text: str, source: str, doc_type: str) -> list[Chunk]:
+def chunk_markdown(text: str, source: str) -> list[Chunk]:
     """Split Markdown into one chunk per heading section."""
     splitter = MarkdownHeaderTextSplitter(
         headers_to_split_on=[
@@ -31,7 +30,6 @@ def chunk_markdown(text: str, source: str, doc_type: str) -> list[Chunk]:
             id=f"{source}#{index}",
             text=section.page_content,
             source=source,
-            doc_type=doc_type,
             section=" > ".join(section.metadata.values()),
         )
         for index, section in enumerate(sections)

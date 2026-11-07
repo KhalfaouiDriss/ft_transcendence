@@ -4,15 +4,6 @@ from .embeddings import embed_texts
 from .vector_store import add_chunks, count, reset
 
 
-DOC_TYPE_BY_FILE = {
-    "game_documentation.md": "game",
-    "privacy_policy.md": "privacy",
-    "terms_and_conditions.md": "terms",
-    "troubleshooting.md": "troubleshooting",
-    "faq.md": "faq",
-    "app_functionality.md": "game",
-}
-
 DOCS_DIR = Path("chatbot/data/docs")
 
 
@@ -28,8 +19,7 @@ def build_index(docs_dir: Path = DOCS_DIR) -> int:
     chunks = []
     for file in files:
         text = file.read_text(encoding="utf-8")
-        doc_type = DOC_TYPE_BY_FILE.get(file.name, "general")
-        chunks.extend(chunk_markdown(text, file.name, doc_type))
+        chunks.extend(chunk_markdown(text, file.name))
 
     if not chunks:
         raise ValueError(f"Markdown files in {docs_dir} contain no text to index")
