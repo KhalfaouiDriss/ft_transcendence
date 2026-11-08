@@ -1,50 +1,91 @@
 # Aitquiz Frequently Asked Questions
 
-## How do I start playing?
+## Getting started
 
-Create an account or sign in, then open Home. Create a room or join an available public room. You can also join a private room with its code. In the lobby, wait for the host to start the match.
+### How do I start playing?
 
-## How do I create a room?
+Create an account or sign in. On Home, create your own room, join a private room with its code, use Quick Play for an available public room, or browse rooms with Discover Rooms. After joining, wait in the lobby for the host to start the match.
 
-From Home, open the create-room flow. Choose a room name, category, subcategory, visibility, player limit, and question count. The category and subcategory must be compatible. The host enters the room as a ready participant.
+### Do I need an account to play?
 
-## How do I join a private room?
+Room and match features require authentication. The landing page and privacy and terms pages are public; guests can also use the sign-up, sign-in, and password-recovery flows.
 
-Use the private-room join form and enter the room code. You must be signed in. A room that has already started is not open to new participants.
+## Rooms
 
-## Who can start a match?
+### How do I create a room?
 
-The room host starts the match. The room must have at least two players. Participants can mark themselves ready in the lobby.
+Choose **Create Game** on Home. Enter a lobby name and select one main category, one of its subcategories, public or private visibility, the player limit, and question count. The current form defaults to 6 players and 6 questions, allows up to 8 players, and offers 4–10 questions. The room creator becomes host and starts as a ready participant.
 
-## How many answers does each question have?
+### What is the difference between a public and a private room?
 
-The AI question-generation prompt requests four choices and one correct answer for each generated question.
+A public waiting room can appear in Discover Rooms, where players can browse and join available rooms. A private room is joined with its room code.
 
-## How long do I have to answer?
+### How do I join a private room?
 
-The current backend configuration sets the question timer to 30 seconds. The server controls the countdown. If time expires without an answer, that question receives no points.
+Choose **Join Private Room**, enter the room code, and submit it. You must be signed in, the code must identify a room, and the room must still be waiting with space for another player.
 
-## How are points awarded?
+### What does Quick Play do?
 
-The backend validates submitted answers. A correct answer earns the configured points for a correct answer; an incorrect or missing answer earns zero for that question. Match scores feed into player statistics and rankings.
+Quick Play attempts to join an available public room. If none is available, the app tells you and opens the create-room flow.
 
-## Can I join a game after it starts?
+### Who can start or disband a room?
 
-No. A player who is not already a participant cannot join a room once its game has started.
+Only the host can start or disband a waiting room. Other participants can leave. A room needs at least two players to start; the host is initially ready and other participants can mark themselves ready.
 
-## Can I enable two-factor authentication?
+### Can I join a game after it starts?
 
-Yes. Open Settings/Profile and use the two-factor authentication controls to set it up, verify it, or disable it. The app uses time-based one-time passwords (TOTP).
+No. New participants cannot join after the room has moved into its game.
 
-## How do I reset my password?
+## Questions and scoring
 
-Use the Forgot Password page, request a reset code for your account email, and follow the page's verification and password-reset steps. If the email does not arrive, check the address and your spam folder, then try again later.
+### How are quiz questions selected?
 
-## Where can I read the privacy policy and terms?
+The host chooses a category and one of its subcategories when creating the room. The backend sends that topic and the requested question count to the separate AI question-generation service.
 
-Open `/privacy` for the privacy policy or `/terms` for the terms of service. Those pages are the source for the policy text shown by the application.
+### How many answers does each question have?
 
-## Is chatbot question answering part of the main game deployment?
+The AI question-generation prompt requests four choices and one correct answer for each question.
 
-The repository contains a separate chatbot implementation. The current root Docker Compose configuration does not define a chatbot container, so chatbot availability depends on how it is started and deployed separately.
+### How long do I have to answer?
 
+The current backend configuration sets a 30-second timer per question. The backend controls the countdown.
+
+### How are points awarded?
+
+The backend validates the submitted option and calculates the score. A correct answer earns the configured points; an incorrect, missing, or late answer earns zero for that question. Scores from matches are used in player statistics and rankings.
+
+### When does the next question appear?
+
+The backend advances when the timer expires or all current participants have answered.
+
+## Profiles and rankings
+
+### What can I see on my profile?
+
+The Analytics tab can show your global rank, total points, games played, recent score history, average response speed, accuracy, best correct-answer streak, win rate, performance by category, recent matches, and achievements. Profile Settings include account controls, which vary for local and 42-linked accounts.
+
+### What can I do on the leaderboard?
+
+Search players by name or username, filter by category, and sort by rank, accuracy, or games played. Results are paginated, ten players per page. The page can also show a top-three podium and your own position.
+
+### Can I change my nickname or avatar?
+
+Local-account users can manage profile information and avatar in the profile settings. For a 42 Intra-linked account, the linked nickname, email, and avatar are managed by 42 and cannot be changed in Aitquiz.
+
+### Can I enable two-factor authentication?
+
+Yes. Use the two-factor authentication controls in profile settings to set up, verify, or disable TOTP two-factor authentication.
+
+## Account and support
+
+### How do I reset my password?
+
+Use the Forgot Password page, request a reset code for your account email, then complete the verification and password-reset steps. If the email does not arrive, check that the address is correct and look in your spam folder before trying again later.
+
+### Where can I read the privacy policy and terms?
+
+Open `/privacy` for the Privacy Policy or `/terms` for the Terms of Service. The corresponding Markdown files in this documentation folder reproduce the text from those application pages.
+
+### Is chatbot question answering part of the game question generator?
+
+No. The game question-generation service creates quiz questions for matches. The Python chatbot is a separate service that answers user queries using local Markdown retrieval and Wikipedia. The root Docker Compose configuration does not currently define a chatbot container.
