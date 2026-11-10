@@ -23,21 +23,26 @@ def chat(user_message: str) -> dict:
     ]
 
     client = create_client()
-    tool_results = []
+    tools_used = []
+    sources = []
 
     for i in range(settings.max_tool_rounds):
         response = request_completion(client, messages)
 
         if not response.tool_calls:
             return {
-                "response": response.content,
+                "answer": response.content,
+                "sources": sources,
+                "tools": tools_used,
             }
 
         messages.append(response.model_dump(exclude_none=True))
 
         for tool_call in response.tool_calls:
+            tool_name = tool_call.function.name
+            tools_used.append(tool_name)
             tool_result = execute_tool(tool_call)
-            tool_results.append(tool_result)
+            sources.extend(get_sources(tool_name, tool_result))
 
             messages.append({
                 "role": "tool",
@@ -47,6 +52,33 @@ def chat(user_message: str) -> dict:
             })
 
     raise LLMError("Maximum tool rounds reached without a final response.")
+
+
+def get_sources(tool_name: str, tool_result: dict) -> list[dict]:
+    """Convert tool results into source details for the chat response."""
+    sources = []
+
+    for result in tool_result.get("results", []):
+        if tool_name == "search_local_docs" and result.get("source"):
+            source = {
+                "type": "docs",
+                "title": result.get("section") or result["source"],
+                "file": result["source"],
+                "section": result.get("section"),
+            }
+        elif tool_name == "search_wikipedia" and result.get("url"):
+            source = {
+                "type": "wikipedia",
+                "title": result.get("title", ""),
+                "url": result["url"],
+            }
+        else:
+            continue
+
+        if source not in sources:
+            sources.append(source)
+
+    return sources
 
 
 def execute_tool(tool_call: ChatCompletionMessageToolCall) -> dict:
