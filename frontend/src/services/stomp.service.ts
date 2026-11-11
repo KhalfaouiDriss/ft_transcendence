@@ -13,9 +13,12 @@ export interface QuestionBroadcastEvent {
   question: {
     id: string;
     content: string;
+    category?: string;
     answers: Array<{ id: string; content: string }>;
   };
   timeRemainingSeconds: number;
+  timeLimitSeconds?: number;
+  questionStartedAtEpochMs?: number;
 }
 
 export interface ScoreboardBroadcastEvent {
@@ -29,6 +32,7 @@ export interface ScoreboardBroadcastEvent {
     score: number;
   }>;
   isFinal: boolean;
+  final?: boolean;
 }
 
 export interface AnswerReceiptEvent {
@@ -54,8 +58,24 @@ export class QuizStompService {
   private onConnectCallbacks: Array<() => void> = [];
   private activeSubscriptions = new Map<string, () => void>();
   private subscriptionCounter = 0;
+  private connectionListeners = new Set<(connected: boolean) => void>();
 
-  connect(onConnected?: () => void, onError?: (err: any) => void) {
+  get connected(): boolean {
+    return this.isConnected;
+  }
+
+  onConnectionChange(callback: (connected: boolean) => void): () => void {
+    this.connectionListeners.add(callback);
+    return () => { this.connectionListeners.delete(callback); };
+  }
+
+  private updateConnection(connected: boolean): void {
+    if (this.isConnected === connected) return;
+    this.isConnected = connected;
+    this.connectionListeners.forEach((callback) => callback(connected));
+  }
+
+  connect(onConnected?: () => void, onError?: (err: any) => void): void {
     if (onConnected) {
       if (this.isConnected) {
         onConnected();
@@ -99,24 +119,25 @@ export class QuizStompService {
       heartbeatOutgoing: 4000,
       debug: () => {},
       onConnect: () => {
+        // Install subscriptions before consumers resynchronize via REST.
         this.isConnected = true;
+        this.activeSubscriptions.forEach((resubscribe) => resubscribe());
         const callbacks = [...this.onConnectCallbacks];
         this.onConnectCallbacks = [];
         callbacks.forEach((cb) => cb());
-        // Re-establish all active room and public topic subscriptions on reconnection
-        this.activeSubscriptions.forEach((resubscribe) => resubscribe());
+        this.connectionListeners.forEach((callback) => callback(true));
       },
       onDisconnect: () => {
-        this.isConnected = false;
+        this.updateConnection(false);
       },
       onStompError: (frame) => {
         if (onError) onError(frame);
       },
       onWebSocketClose: () => {
-        this.isConnected = false;
+        this.updateConnection(false);
       },
       onWebSocketError: () => {
-        this.isConnected = false;
+        this.updateConnection(false);
       },
     });
 
@@ -132,7 +153,8 @@ export class QuizStompService {
       if (unsubscribed || !this.client || !this.isConnected) return;
 
       // Clean existing subscriptions if any
-      subscriptions.forEach((sub) => sub.unsubscribe());
+      // Old subscription handles belong to the previous socket. Do not send
+      // UNSUBSCRIBE frames for them on a newly established connection.
       subscriptions = [];
 
       // State Topic
@@ -270,21 +292,27 @@ export class QuizStompService {
     };
   }
 
-  sendReady(roomCode: string) {
+  sendReady(roomCode: string): void {
     this.publish(`/app/room/${roomCode}/ready`, {});
   }
 
-  startGame(roomCode: string) {
+  startGame(roomCode: string): void {
     this.publish(`/app/room/${roomCode}/start`, {});
   }
 
-  submitAnswer(roomCode: string, answerId: string | null) {
+  submitAnswer(roomCode: string, answerId: string | null): void {
     this.publish(`/app/room/${roomCode}/answer`, { answerId });
   }
 
-  private publish(destination: string, body: any) {
+  /** A successful publish is not an acknowledgement; wait for the server receipt. */
+  trySubmitAnswer(roomCode: string, answerId: string): boolean {
+    if (!this.isConnected) return false;
+    return this.publish(`/app/room/${roomCode}/answer`, { answerId });
+  }
+
+  private publish(destination: string, body: unknown): boolean {
     if (!this.client || !this.isConnected || !this.client.connected) {
-      return;
+      return false;
     }
 
     try {
@@ -292,15 +320,16 @@ export class QuizStompService {
         destination,
         body: JSON.stringify(body),
       });
+      return true;
     } catch {
-      // Silently ignore send attempts on closing or closed sockets
+      return false;
     }
   }
 
-  disconnect() {
+  disconnect(): void {
+    this.updateConnection(false);
     this.activeSubscriptions.clear();
     this.onConnectCallbacks = [];
-    this.isConnected = false;
 
     if (this.client) {
       const activeClient = this.client;

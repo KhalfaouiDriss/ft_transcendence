@@ -132,12 +132,12 @@ export class ApiClient {
     return response.data;
   }
 
-  static get<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'GET' });
+  static get<T>(endpoint: string, options?: { signal?: AbortSignal; timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, { ...options, method: 'GET' });
   }
 
-  static post<T>(endpoint: string, data?: unknown): Promise<T> {
-    return this.request<T>(endpoint, { method: 'POST', data });
+  static post<T>(endpoint: string, data?: unknown, options?: { signal?: AbortSignal; timeout?: number }): Promise<T> {
+    return this.request<T>(endpoint, { ...options, method: 'POST', data });
   }
 
   static put<T>(endpoint: string, data?: unknown): Promise<T> {

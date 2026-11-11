@@ -69,8 +69,7 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
 
   return (
     <Card as="button" type="button" variant="plain" hoverable={false}
-      role="radio"
-      aria-checked={isSelected}
+      aria-pressed={isSelected}
       aria-label={ariaLabel}
       aria-keyshortcuts={`${optionLetter} ${index + 1}`}
       className={`w-full p-[18px_22px] rounded-[16px] backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all relative cursor-pointer focus-visible:ring-offset-[#0e0e11] ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${

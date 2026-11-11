@@ -64,7 +64,7 @@ export const RoomService = {
   },
 
   async leaveRoom(code: string): Promise<void> {
-    await ApiClient.post<ApiResponse<void>>(`/rooms/${encodeURIComponent(normalizeRoomCode(code))}/leave`);
+    await ApiClient.post<ApiResponse<void>>(`/rooms/${encodeURIComponent(normalizeRoomCode(code))}/leave`, undefined, { timeout: 10000 });
   },
 
   async toggleReady(code: string): Promise<QuizRoom> {
