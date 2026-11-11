@@ -1,4 +1,5 @@
 import React from 'react';
+import { Card } from '@/components/ui/Card';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
 import logoImg from '@/assets/logo.png';
@@ -126,7 +127,7 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
         </section>
 
         {/* AUTH CARD (SWAPS PLACES ACCORDING TO MODE) */}
-        <section className="[grid-area:card] w-full py-[30px] px-[34px] rounded-[24px] border border-border bg-gradient-to-br from-white/[0.085] to-white/[0.035] backdrop-blur-[25px] shadow-[0_30px_100px_rgba(0,0,0,0.35)] transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[500px]:p-[22px]">{children}</section>
+        <Card as="section" variant="plain" hoverable={false} className="[grid-area:card] w-full py-[30px] px-[34px] rounded-[24px] bg-gradient-to-br from-white/[0.085] to-white/[0.035] backdrop-blur-[25px] shadow-[0_30px_100px_rgba(0,0,0,0.35)] transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[500px]:p-[22px]">{children}</Card>
       </div>
     </main>
   );

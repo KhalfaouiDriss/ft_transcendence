@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Avatar, getGeneratedAvatarUrl } from '@/components/ui/Avatar';
 
 const STATIC_AVATARS = [
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Felix',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Alexander',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Liam',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Mia',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Noah',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Zoe',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Ethan',
-  'https://api.dicebear.com/7.x/avataaars/svg?seed=Maya',
-];
+  'Felix', 'Aneka', 'Alexander', 'Sophia', 'Liam', 'Mia', 'Noah', 'Zoe', 'Ethan', 'Maya',
+].map(getGeneratedAvatarUrl);
 
 interface AvatarSelectModalProps {
   isOpen: boolean;
@@ -59,7 +51,7 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
           {STATIC_AVATARS.map((url, idx) => {
             const isSelected = selectedAvatar === url;
             return (
-              <button
+              <Button variant="unstyled" size="custom"
                 key={url}
                 type="button"
                 onClick={() => setSelectedAvatar(url)}
@@ -69,18 +61,18 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
                     : 'border-white/15 bg-white/5 hover:border-yellow/60 hover:scale-105 hover:bg-white/10'
                 }`}
                 aria-label={`Select avatar ${idx + 1}`}
+                aria-pressed={isSelected}
               >
-                <img
+                <Avatar size="full" borderClassName=""
                   src={url}
-                  alt={`Avatar ${idx + 1}`}
-                  className="w-full h-full object-cover rounded-full"
+                  name={`Avatar ${idx + 1}`}
                 />
                 {isSelected && (
                   <span className="absolute -top-[3px] -right-[3px] w-[22px] h-[22px] rounded-full bg-yellow text-[#111] font-[900] text-[0.72rem] flex items-center justify-center shadow-md border border-[#111]">
                     ✓
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>

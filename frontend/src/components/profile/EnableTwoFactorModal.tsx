@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 interface EnableTwoFactorModalProps {
   isOpen: boolean;
@@ -23,7 +24,9 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
   const [code, setCode] = useState('');
   const [qrUrl, setQrUrl] = useState('');
   const [manualKey, setManualKey] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(true);
+  const [isQrLoading, setIsQrLoading] = useState(true);
+  const [qrError, setQrError] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -31,6 +34,9 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
       const fetchSecret = async () => {
         try {
           setIsGenerating(true);
+          setIsQrLoading(true);
+          setQrError(false);
+          setQrUrl('');
           const data = await generate2FASecret();
           // The backend returns an otpauth:// URI, which we need to convert into a QR code image URL
           const qrImage = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(data.qrCodeUri)}`;
@@ -70,11 +76,19 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
         
         <div className="flex justify-center py-[10px]">
           <div className="bg-white p-[12px] rounded-[12px] flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.2)]">
-            {isGenerating ? (
-              <div className="p-[50px] text-[#666]">Loading QR Code...</div>
-            ) : (
-              <img src={qrUrl} alt="2FA QR Code" className="w-[150px] h-[150px] block" />
+            {(isGenerating || isQrLoading) && !qrError && (
+              <LoadingSpinner tone="current" className="text-[#666]" label="Loading QR code..." />
             )}
+            {!isGenerating && qrUrl && !qrError && (
+              <img
+                src={qrUrl}
+                alt="2FA QR Code"
+                className={`w-[150px] h-[150px] ${isQrLoading ? 'hidden' : 'block'}`}
+                onLoad={() => setIsQrLoading(false)}
+                onError={() => { setIsQrLoading(false); setQrError(true); }}
+              />
+            )}
+            {qrError && <p role="status" className="text-[#666] text-[0.85rem]">QR code unavailable. Use the manual key below.</p>}
           </div>
         </div>
 

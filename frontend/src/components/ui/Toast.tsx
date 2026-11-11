@@ -1,4 +1,5 @@
 ﻿import React, { createContext, useContext, useState, useCallback } from 'react';
+import { Button } from '@/components/ui/Button';
 export interface ToastMessage {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
@@ -55,9 +56,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 {toast.type === 'info' && 'ℹ'}
               </span>
               <span className="flex-1 text-[0.88rem] leading-[1.4]">{toast.message}</span>
-              <button className="bg-transparent border-none text-muted cursor-pointer text-[0.8rem] p-[2px] hover:text-white transition-colors" onClick={() => removeToast(toast.id)}>
+              <Button variant="icon" size="custom" aria-label="Dismiss notification" className="bg-transparent border-none text-muted cursor-pointer text-[0.8rem] p-[2px] hover:text-white transition-colors" onClick={() => removeToast(toast.id)}>
                 ✕
-              </button>
+              </Button>
             </div>
           );
         })}

@@ -15,6 +15,7 @@ import { ApiClient, getApiErrorMessage } from '@/services/api';
 import { RoomService } from '@/services/room.service';
 import { useToast } from '@/components/ui/Toast';
 import { useRoom } from '@/app/providers/RoomProvider';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -211,7 +212,7 @@ export const GamePage: React.FC = () => {
             const finalPlayers = (gameState.playerScores || []).map((ps) => ({
               id: ps.userId,
               nickname: ps.nickname,
-              avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId}`,
+              avatarUrl: ps.avatarUrl || '',
               score: ps.score || 0,
               isReady: true,
               isHost: false,
@@ -225,7 +226,7 @@ export const GamePage: React.FC = () => {
               gameState.playerScores.map((ps) => ({
                 id: ps.userId,
                 nickname: ps.nickname,
-                avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${ps.userId}`,
+                avatarUrl: ps.avatarUrl || '',
                 score: ps.score || 0,
                 isReady: true,
                 isHost: false,
@@ -351,7 +352,7 @@ export const GamePage: React.FC = () => {
             updated.push({
               id: ps.userId || ps.playerId || ps.id,
               nickname: ps.nickname,
-              avatarUrl: ps.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pIdLower}`,
+              avatarUrl: ps.avatarUrl || '',
               score: ps.score || 0,
               isReady: true,
               isHost: false,
@@ -508,7 +509,7 @@ export const GamePage: React.FC = () => {
         <BackgroundDecoration />
         <div className="flex-1 flex flex-col justify-center items-center p-[30px_50px_50px] max-[800px]:p-[20px_18px_50px]">
           <div className="text-center text-white">
-            <h2 className="text-[1.5rem]">⏳ Waiting for the game to start...</h2>
+            <LoadingSpinner size="lg" label="Waiting for the game to start..." />
             <p className="opacity-70 mt-[8px]">Connecting to the game server</p>
           </div>
         </div>
@@ -558,7 +559,7 @@ export const GamePage: React.FC = () => {
         {/* MAIN GAME CONTENT GRID (SIDEBAR RANKING + QUESTION CARD) */}
         <div className="flex gap-[32px] items-stretch w-full max-[1024px]:flex-col-reverse">
           {/* SIDEBAR SCOREBOARD CONTAINER */}
-          <aside className="w-[290px] shrink-0 bg-white/5 border border-border rounded-[26px] p-[26px_20px] backdrop-blur-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex flex-col max-[1024px]:w-full max-[1024px]:max-h-[400px]">
+          <Card as="aside" variant="plain" hoverable={false} className="w-[290px] shrink-0 bg-white/5 rounded-[26px] p-[26px_20px] backdrop-blur-[16px] shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex flex-col max-[1024px]:w-full max-[1024px]:max-h-[400px]">
             <div className="pb-[14px] mb-[18px] border-b border-white/10">
               <span className="text-[0.88rem] font-[800] uppercase tracking-[0.08em] text-yellow">Live Ranking ({sortedPlayers.length})</span>
             </div>
@@ -598,9 +599,9 @@ export const GamePage: React.FC = () => {
                           {player.nickname}
                         </div>
                         {isLeft && (
-                          <span className="text-[0.62rem] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700 tracking-wider">
+                          <Badge variant="muted" size="custom" className="text-[0.62rem] !font-bold px-1.5 py-0.5 !rounded">
                             LEFT
-                          </span>
+                          </Badge>
                         )}
                       </div>
                       <div className={`mt-[3px] text-[0.82rem] font-[700] ${
@@ -613,7 +614,7 @@ export const GamePage: React.FC = () => {
                 );
               })}
             </div>
-          </aside>
+          </Card>
 
           {/* MAIN QUESTION CONTAINER */}
           <Card variant="default" hoverable={false} className="flex-1 min-w-0 p-[45px_50px] rounded-[28px] flex flex-col justify-between min-h-[550px] max-[1024px]:p-[30px_25px] max-[1024px]:min-h-auto max-[800px]:p-[20px_15px]">
@@ -628,6 +629,8 @@ export const GamePage: React.FC = () => {
           </div>
 
           <ProgressBar
+            label="Question time remaining"
+            valueText={`${timerSeconds} seconds remaining`}
             progress={timeLimitRef.current > 0 ? (timerSeconds / timeLimitRef.current) * 100 : 0}
             color={timerSeconds <= 3 ? 'red' : 'yellow'}
             height={4}

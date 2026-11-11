@@ -58,7 +58,7 @@ export const LeaderboardAPI = {
         rank: p.rank > 0 ? p.rank : (pageIndex * params.limit) + index + 1, // Fallback if rank is 0
         nickname: p.nickname || 'Unknown',
         username: `@${(p.nickname || 'user').toLowerCase().replace(/\s+/g, '')}`,
-        avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.id}`,
+        avatarUrl: p.avatarUrl || '',
         score: p.score || 0,
         accuracy: Math.round(p.accuracy || 0),
         gamesPlayed: p.gamesPlayed || 0,
@@ -87,7 +87,7 @@ export const LeaderboardAPI = {
           rank: p.globalRank || 0,
           nickname: p.nickname,
           username: `@${(p.nickname || 'user').toLowerCase()}`,
-          avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.id}`,
+          avatarUrl: p.avatarUrl || '',
           score: p.score || 0,
           accuracy: 0,
           gamesPlayed: 0,

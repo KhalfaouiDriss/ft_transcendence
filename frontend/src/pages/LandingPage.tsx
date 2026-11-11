@@ -54,15 +54,12 @@ export const LandingPage: React.FC = () => {
             </a>
           </div>
 
-          <div
+          <Button variant="unstyled" size="custom"
             className="relative mt-[45px] text-muted text-[0.8rem] tracking-[0.15em] uppercase animate-bounce-slow inline-flex items-center gap-[6px] px-[16px] py-[8px] rounded-full bg-white/5 border border-white/10 backdrop-blur-[10px] transition-all duration-300 select-none cursor-pointer z-10 hover:text-yellow hover:border-yellow/40 hover:bg-yellow/10 hover:shadow-[0_0_20px_rgba(250,204,21,0.2)]"
             onClick={scrollToAbout}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === 'Enter' && scrollToAbout()}
           >
             Scroll to explore <span className="inline-block text-yellow font-extrabold animate-arrow-pulse">↓</span>
-          </div>
+          </Button>
         </div>
       </main>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
+import { Slider } from '@/components/ui/Slider';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { QuizRoom } from '@/types';
@@ -154,7 +155,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
               Main Category (Select 1)
             </label>
             {isLoadingCategories && (
-              <span className="text-[0.75rem] text-yellow animate-pulse font-medium">
+              <span role="status" className="text-[0.75rem] text-yellow animate-pulse motion-reduce:animate-none font-medium">
                 Loading categories...
               </span>
             )}
@@ -164,18 +165,20 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             className="flex flex-wrap gap-[8px]"
             role="radiogroup"
             aria-label="Main Category Selection"
+            aria-busy={isLoadingCategories}
           >
             {isLoadingCategories && categories.length === 0 ? (
               // Loading skeleton chips
               Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={`cat-skel-${idx}`}
-                  className="h-[36px] w-[90px] rounded-[10px] bg-white/5 animate-pulse border border-border/40"
+                  aria-hidden="true"
+                  className="h-[36px] w-[90px] rounded-[10px] bg-white/5 animate-pulse motion-reduce:animate-none border border-border/40"
                 />
               ))
             ) : (
               categories.map((cat) => (
-                <button
+                <Button variant="unstyled" size="custom"
                   key={cat.id || cat.slug || cat.name}
                   type="button"
                   role="radio"
@@ -188,7 +191,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                   onClick={() => handleCategorySelect(cat.name)}
                 >
                   {cat.name}
-                </button>
+                </Button>
               ))
             )}
           </div>
@@ -203,17 +206,19 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             className="flex flex-wrap gap-[8px]"
             role="radiogroup"
             aria-label="Subcategory Selection"
+            aria-busy={isLoadingCategories}
           >
             {isLoadingCategories && categories.length === 0 ? (
               Array.from({ length: 4 }).map((_, idx) => (
                 <div
                   key={`subcat-skel-${idx}`}
-                  className="h-[36px] w-[100px] rounded-[10px] bg-white/5 animate-pulse border border-border/40"
+                  aria-hidden="true"
+                  className="h-[36px] w-[100px] rounded-[10px] bg-white/5 animate-pulse motion-reduce:animate-none border border-border/40"
                 />
               ))
             ) : currentSubcategories.length > 0 ? (
               currentSubcategories.map((sub) => (
-                <button
+                <Button variant="unstyled" size="custom"
                   key={sub.id || sub.slug || sub.name}
                   type="button"
                   role="radio"
@@ -226,7 +231,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                   onClick={() => toggleSubcategory(sub.name)}
                 >
                   {sub.name}
-                </button>
+                </Button>
               ))
             ) : (
               <span className="text-[0.82rem] text-muted italic">
@@ -240,17 +245,18 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
         <div className="flex flex-col gap-[10px]">
           <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">Room Type</label>
           <div className="grid grid-cols-2 p-[4px] bg-black/30 rounded-[12px] gap-[4px]">
-            <button
+            <Button variant="unstyled" size="custom"
               type="button"
               className={`flex items-center justify-center p-[10px] rounded-[9px] text-[0.85rem] font-[700] transition-all duration-200 cursor-pointer ${
                 !isPrivate ? 'bg-yellow text-[#111]' : 'bg-transparent text-muted hover:text-white'
               }`}
               onClick={() => setIsPrivate(false)}
+              aria-pressed={!isPrivate}
             >
               <img src={worldSvg} alt="Public" style={{ width: '16px', marginRight: '6px' }} />
               Public Room
-            </button>
-            <button
+            </Button>
+            <Button variant="unstyled" size="custom"
               type="button"
               className={`flex items-center justify-center p-[10px] rounded-[9px] text-[0.85rem] font-[700] transition-all duration-200 cursor-pointer ${
                 isPrivate ? 'bg-yellow text-[#111]' : 'bg-transparent text-muted hover:text-white'
@@ -259,52 +265,45 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                 setIsPrivate(true);
                 generateCode();
               }}
+              aria-pressed={isPrivate}
             >
               <img src={lockSvg} alt="Private" style={{ width: '16px', marginRight: '6px' }} />
               Private Room (Code required)
-            </button>
+            </Button>
           </div>
 
           {isPrivate && (
             <div className="flex items-center justify-between p-[12px_16px] rounded-[12px] border border-dashed border-yellow/40 bg-yellow/5 text-[0.88rem] text-muted">
               <span>Room Code: <strong className="text-yellow text-[1.05rem] tracking-[0.1em]">{roomCode}</strong></span>
-              <button type="button" className="flex items-center gap-[4px] bg-transparent border-none text-yellow text-[0.8rem] font-[700] cursor-pointer hover:underline" onClick={copyToClipboard}>
+              <Button variant="unstyled" size="custom" type="button" className="flex items-center gap-[4px] bg-transparent border-none text-yellow text-[0.8rem] font-[700] cursor-pointer hover:underline" onClick={copyToClipboard}>
                 <img src={copySvg} alt="Copy" style={{ width: '16px' }} />
                 <span>Copy Code</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>
 
         {/* SLIDERS GRID */}
         <div className="grid grid-cols-2 gap-[20px] mt-[5px] max-[550px]:grid-cols-1">
-          <div>
-            <label className="block text-[0.82rem] text-[#d4d4d8] mb-[8px]">
+          <Slider
+            label={<>
               Max Players: <strong className="text-yellow">{maxPlayers}</strong> (Max 8)
-            </label>
-            <input
-              type="range"
-              min={2}
-              max={8}
-              value={maxPlayers}
-              onChange={(e) => setMaxPlayers(Number(e.target.value))}
-              className="w-full accent-yellow cursor-pointer"
-            />
-          </div>
+            </>}
+            min={2}
+            max={8}
+            value={maxPlayers}
+            onChange={(e) => setMaxPlayers(Number(e.target.value))}
+          />
 
-          <div>
-            <label className="block text-[0.82rem] text-[#d4d4d8] mb-[8px]">
+          <Slider
+            label={<>
               Questions: <strong className="text-yellow">{questionCount}</strong> (4 - 10)
-            </label>
-            <input
-              type="range"
-              min={4}
-              max={10}
-              value={questionCount}
-              onChange={(e) => setQuestionCount(Number(e.target.value))}
-              className="w-full accent-yellow cursor-pointer"
-            />
-          </div>
+            </>}
+            min={4}
+            max={10}
+            value={questionCount}
+            onChange={(e) => setQuestionCount(Number(e.target.value))}
+          />
         </div>
 
         <div className="flex justify-end gap-[12px] mt-[15px]">

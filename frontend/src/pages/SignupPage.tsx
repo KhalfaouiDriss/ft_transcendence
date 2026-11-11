@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContainerLayout } from '@/components/auth/AuthContainerLayout';
 import { Input } from '@/components/ui/Input';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
@@ -245,24 +246,17 @@ export const SignupPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex gap-[10px] items-start my-[14px] text-muted text-[0.8rem] leading-[1.4]">
-              <input
-                type="checkbox"
-                id="agreeTerms"
-                className="mt-[2px] accent-yellow cursor-pointer"
-                checked={formData.agreeTerms}
-                onChange={handleChange}
-              />
-              <label htmlFor="agreeTerms">
+            <Checkbox
+              id="agreeTerms"
+              className="my-[14px]"
+              checked={formData.agreeTerms}
+              onChange={handleChange}
+              error={errors.agreeTerms}
+              label={<>
                 I agree to the <Link to="/privacy" className="text-yellow no-underline hover:underline">Privacy Policy</Link> and{' '}
                 <Link to="/terms" className="text-yellow no-underline hover:underline">Terms</Link> of Aitquiz.
-              </label>
-            </div>
-            {errors.agreeTerms && (
-              <span style={{ color: 'var(--red)', fontSize: '0.78rem', display: 'block', marginTop: -10, marginBottom: 12 }}>
-                {errors.agreeTerms}
-              </span>
-            )}
+              </>}
+            />
 
             <Button type="submit" variant="primary" fullWidth isLoading={isLoading && loadingType === 'local'}>
               Create Aitquiz Account →
@@ -313,25 +307,25 @@ export const SignupPage: React.FC = () => {
                   Resend code in {timeLeft}s
                 </span>
               ) : (
-                <button
+                <Button variant="text" size="custom"
                   type="button"
                   onClick={handleResend}
                   style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
                   disabled={isLoading}
                 >
                   Resend Code
-                </button>
+                </Button>
               )}
             </div>
             
             <div style={{ marginTop: 15, textAlign: 'center' }}>
-              <button
+              <Button variant="text" size="custom"
                 type="button"
                 onClick={() => setStep('details')}
                 style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '0.9rem' }}
               >
                 ← Back to details
-              </button>
+              </Button>
             </div>
           </form>
         )}

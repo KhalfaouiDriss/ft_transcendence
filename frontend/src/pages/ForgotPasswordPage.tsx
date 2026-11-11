@@ -268,27 +268,27 @@ export const ForgotPasswordPage: React.FC = () => {
             </div>
 
             <div className="mt-[20px] flex items-center justify-between text-[0.85rem] max-[480px]:flex-col max-[480px]:gap-[10px]">
-              <button
+              <Button variant="text" size="custom"
                 type="button"
                 onClick={() => setStep('email')}
                 className="bg-transparent border-none text-muted cursor-pointer hover:text-white transition-colors"
               >
                 ← Change Email
-              </button>
+              </Button>
 
               {timeLeft > 0 ? (
                 <span className="text-muted text-[0.85rem]">
                   Resend in <strong className="text-yellow">{timeLeft}s</strong>
                 </span>
               ) : (
-                <button
+                <Button variant="text" size="custom"
                   type="button"
                   onClick={handleResend}
                   className="bg-transparent border-none text-yellow cursor-pointer font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded"
                   disabled={isLoading}
                 >
                   Resend Code
-                </button>
+                </Button>
               )}
             </div>
           </form>

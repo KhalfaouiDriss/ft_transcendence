@@ -263,9 +263,9 @@ export const LoginPage: React.FC = () => {
               </div>
             </form>
             
-            <button type="button" className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <Button variant="text" size="custom" type="button" className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80" onClick={() => setStep('credentials')} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
               ← Back to Login
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex flex-col">
@@ -307,25 +307,25 @@ export const LoginPage: React.FC = () => {
                   Resend code in {verificationResendCooldown}s
                 </span>
               ) : (
-                <button
+                <Button variant="text" size="custom"
                   type="button"
                   onClick={handleResendVerification}
                   style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600 }}
                   disabled={isLoading}
                 >
                   Resend Code
-                </button>
+                </Button>
               )}
             </div>
 
-            <button
+            <Button variant="text" size="custom"
               type="button"
               className="inline-block mt-[16px] text-primary no-underline text-[0.85rem] font-medium transition-opacity duration-200 self-start hover:opacity-80"
               onClick={() => setStep('credentials')}
               style={{ background: 'none', border: 'none', cursor: 'pointer' }}
             >
               ← Back to Login
-            </button>
+            </Button>
           </div>
         )}
       </div>

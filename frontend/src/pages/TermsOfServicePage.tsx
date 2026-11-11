@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
 import { Link, useNavigate } from 'react-router-dom';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import logoImg from '@/assets/logo.png';
 
 interface Section {
@@ -64,7 +66,7 @@ export const TermsOfServicePage: React.FC = () => {
         {/* Navigation Bar */}
         <header className="flex items-center justify-between mb-[35px] flex-wrap gap-[15px]">
           <div className="flex items-center gap-[20px]">
-            <button 
+            <Button variant="icon" size="custom"
               onClick={() => navigate(-1)} 
               className="text-muted hover:text-white transition-colors flex items-center justify-center p-[8px] bg-white/5 hover:bg-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow"
               aria-label="Go back to previous page"
@@ -72,7 +74,7 @@ export const TermsOfServicePage: React.FC = () => {
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m15 18-6-6 6-6"/>
               </svg>
-            </button>
+            </Button>
             <Link to="/" className="flex items-center gap-[10px] text-[1.35rem] font-black tracking-[-0.05em] text-white no-underline">
               <img src={logoImg} alt="Aitquiz Logo" className="h-[40px] w-auto object-contain drop-shadow-[0_0_15px_rgba(250,204,21,0.35)]" />
               Aitquiz
@@ -88,12 +90,12 @@ export const TermsOfServicePage: React.FC = () => {
         {/* Hero Header */}
         <div className="mb-[35px]">
           <div className="flex items-center gap-[10px] flex-wrap mb-[12px]">
-            <span className="inline-flex items-center gap-[6px] px-[10px] py-[4px] rounded-full text-[0.75rem] font-bold bg-yellow/10 text-yellow border border-yellow/20">
+            <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[4px] text-[0.75rem] !font-bold !border-yellow/20">
               Kingdom of Morocco Jurisdiction
-            </span>
-            <span className="inline-flex items-center gap-[6px] px-[10px] py-[4px] rounded-full text-[0.75rem] font-bold bg-white/5 text-muted border border-border">
+            </Badge>
+            <Badge variant="outline" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[4px] text-[0.75rem] !font-bold">
               Version 2.0 (Production)
-            </span>
+            </Badge>
           </div>
           <h1 className="text-[clamp(2.2rem,4.5vw,3.6rem)] tracking-[-0.05em] text-white font-black leading-[1.1]">
             Terms of Service
@@ -124,7 +126,7 @@ export const TermsOfServicePage: React.FC = () => {
                 <ul className="flex flex-col gap-[4px] list-none p-0 m-0">
                   {SECTIONS.map((sec) => (
                     <li key={sec.id}>
-                      <button
+                      <Button variant="unstyled" size="custom"
                         onClick={() => scrollToSection(sec.id)}
                         className={`w-full text-left py-[6px] px-[10px] rounded-md text-[0.8rem] transition-colors ${
                           activeSection === sec.id
@@ -133,7 +135,7 @@ export const TermsOfServicePage: React.FC = () => {
                         }`}
                       >
                         {sec.title}
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>

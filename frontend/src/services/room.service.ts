@@ -8,7 +8,7 @@ export const mapRoomParticipantToPlayer = (p: any, hostId?: string): Player => {
   return {
     id: pId,
     nickname: p.nickname || p.userNickname || 'Player',
-    avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId || 'default'}`,
+    avatarUrl: p.avatarUrl || '',
     score: p.score || 0,
     isReady: Boolean(p.isReady ?? p.ready ?? false),
     isHost: Boolean(p.isHost ?? (pId && hostId && String(pId).toLowerCase() === String(hostId).toLowerCase())),

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { AppNotification } from '@/types';
@@ -79,7 +80,7 @@ export const Navbar: React.FC = () => {
       <div className="flex items-center gap-[10px]">
         {/* MOBILE HAMBURGER MENU */}
         <div className="hidden max-[600px]:block" ref={mobileMenuRef}>
-          <button 
+          <Button variant="icon" size="custom"
             className="p-[6px] text-white bg-transparent border-none cursor-pointer rounded-[8px] hover:bg-white/10 transition-colors flex items-center justify-center"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle Navigation Menu"
@@ -87,7 +88,7 @@ export const Navbar: React.FC = () => {
             aria-controls="mobile-navigation-menu"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
+          </Button>
           
           {isMobileMenuOpen && (
             <div id="mobile-navigation-menu" className="absolute top-[68px] left-[14px] right-[14px] bg-[#141414]/95 backdrop-blur-[20px] border border-white/10 rounded-[14px] p-[10px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50 flex flex-col gap-[6px]">
@@ -132,7 +133,7 @@ export const Navbar: React.FC = () => {
         {user && (
           <>
             <div className="relative max-[600px]:static mr-[6px] max-[600px]:mr-0" ref={notifRef}>
-              <button
+              <Button variant="icon" size="custom"
                 onClick={() => setIsNotifOpen((prev) => !prev)}
                 className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex items-center justify-center p-[4px] rounded-full hover:bg-white/10 transition-colors"
                 aria-label={`Notifications${notifications.length ? ` (${notifications.length})` : ''}`}
@@ -142,7 +143,7 @@ export const Navbar: React.FC = () => {
                 {notifications && notifications.length > 0 && (
                   <span className="absolute top-[2px] right-[2px] w-[8px] h-[8px] bg-yellow rounded-full"></span>
                 )}
-              </button>
+              </Button>
               
               {isNotifOpen && (
                 <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100] max-[600px]:fixed max-[600px]:top-[74px] max-[600px]:left-[14px] max-[600px]:right-[14px] max-[600px]:w-auto max-[600px]:max-w-none max-[600px]:shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-[600px]:bg-[#141414]/98 max-[600px]:backdrop-blur-[25px]">
@@ -152,7 +153,7 @@ export const Navbar: React.FC = () => {
                       <span className="text-[0.7rem] text-muted block mt-[1px]">Room activity, results & account updates</span>
                     </div>
                     {notifications && notifications.length > 0 && (
-                      <button onClick={clearNotifications} className="bg-transparent border-none text-muted text-[0.8rem] font-[750] cursor-pointer hover:text-white transition-colors shrink-0 ml-[8px]">Clear</button>
+                      <Button variant="unstyled" size="custom" onClick={clearNotifications} className="bg-transparent border-none text-muted text-[0.8rem] font-[750] cursor-pointer hover:text-white transition-colors shrink-0 ml-[8px]">Clear</Button>
                     )}
                   </div>
                   {notifications && notifications.length > 0 ? (
@@ -181,7 +182,7 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="relative" ref={profileMenuRef}>
-              <button
+              <Button variant="unstyled" size="custom"
                 className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                 aria-expanded={isProfileMenuOpen}
@@ -193,13 +194,13 @@ export const Navbar: React.FC = () => {
                   <strong className="block text-[0.86rem] leading-[1.2]">{user.nickname}</strong>
                 </div>
                 <span className="text-muted text-[0.75rem]">▾</span>
-              </button>
+              </Button>
 
               {isProfileMenuOpen && (
                 <div className="absolute top-[52px] right-0 w-[160px] p-[6px] rounded-[14px] border border-white/10 bg-[#141414]/95 backdrop-blur-[20px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50">
-                  <button className="flex items-center gap-[10px] px-[14px] py-[10px] rounded-[10px] text-white text-[0.88rem] font-sans bg-transparent border-none w-full cursor-pointer text-left font-[750] transition-all duration-200 no-underline box-border hover:bg-[#ff3232]/10 hover:text-[#ff6b6b]" onClick={handleLogout}>
+                  <Button variant="unstyled" size="custom" className="flex items-center gap-[10px] px-[14px] py-[10px] rounded-[10px] text-white text-[0.88rem] font-sans bg-transparent border-none w-full cursor-pointer text-left font-[750] transition-all duration-200 no-underline box-border hover:bg-[#ff3232]/10 hover:text-[#ff6b6b]" onClick={handleLogout}>
                     <img src={logoutImg} alt="Log Out" className="w-[16px] h-[16px]" /> Log Out
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>

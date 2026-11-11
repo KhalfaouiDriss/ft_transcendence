@@ -9,6 +9,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Player, PersonalStats } from '@/types';
 import { UserService } from '@/services/user.service';
 import { GlobalLeaderboardProgressModal } from '@/components/leaderboard/GlobalLeaderboardProgressModal';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 // Import podium background images explicitly for Vite
 import winnerBg from '@/assets/winner_bg.png';
@@ -34,6 +35,10 @@ export const ResultsPage: React.FC = () => {
   const [userScore, setUserScore] = useState<number>(0);
   const [totalParticipants, setTotalParticipants] = useState<number>(0);
   const [isRankModalOpen, setIsRankModalOpen] = useState<boolean>(true);
+  const [isLoadingResults, setIsLoadingResults] = useState(true);
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const [resultsError, setResultsError] = useState<string | null>(null);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
   // Match Breakdown Statistics
   const [personalStats, setPersonalStats] = useState<PersonalStats>({
@@ -51,6 +56,12 @@ export const ResultsPage: React.FC = () => {
   });
 
   useEffect(() => {
+    let cancelled = false;
+    setIsLoadingResults(true);
+    setIsLoadingStats(true);
+    setResultsError(null);
+    setStatsError(null);
+
     // 1. Check if real-time players state was passed from GamePage
     const statePlayers: Player[] = location.state?.players;
 
@@ -60,7 +71,7 @@ export const ResultsPage: React.FC = () => {
         rank: idx + 1,
         id: p.id,
         nickname: p.nickname || 'Player',
-        avatarUrl: p.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.id}`,
+        avatarUrl: p.avatarUrl || '',
         score: p.score || 0,
       }));
 
@@ -76,6 +87,7 @@ export const ResultsPage: React.FC = () => {
 
       setUserRank(calculatedRank);
       setUserScore(calculatedScore);
+      setIsLoadingResults(false);
 
       if (gameId) {
         addNotification(
@@ -88,6 +100,7 @@ export const ResultsPage: React.FC = () => {
       if (gameId) {
         UserService.getMatchPersonalStats(gameId)
           .then((stats) => {
+            if (cancelled) return;
             const newRankVal = stats.newRank > 0 ? stats.newRank : calculatedRank;
             const prevRankVal = stats.previousRank > 0 ? stats.previousRank : null;
             const rankGainedVal = prevRankVal == null ? null : prevRankVal - newRankVal;
@@ -111,9 +124,12 @@ export const ResultsPage: React.FC = () => {
             }));
           })
           .catch(() => {
-            // Keep the derived scoreboard visible if detailed stats are unavailable.
-          });
+            if (!cancelled) setStatsError('Detailed match statistics are unavailable.');
+          })
+          .finally(() => { if (!cancelled) setIsLoadingStats(false); });
       } else {
+        setIsLoadingStats(false);
+        setStatsError('Detailed match statistics are unavailable.');
         setPersonalStats((prev) => ({
           ...prev,
           score: calculatedScore,
@@ -123,20 +139,21 @@ export const ResultsPage: React.FC = () => {
           rankGained: null,
         }));
       }
-      return;
+      return () => { cancelled = true; };
     }
 
     // 2. Fallback: Fetch latest match results from backend API
     if (user?.id) {
       UserService.getUserMatches(user.id)
-        .then((matches) => {
+        .then(async (matches) => {
+          if (cancelled) return;
           if (matches && matches.length > 0) {
             const latestMatch = matches[0];
             const formattedPodium: PodiumPlayer[] = (latestMatch.opponents || []).map((opp) => ({
               rank: opp.rank,
               id: opp.name,
               nickname: opp.name,
-              avatarUrl: opp.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+              avatarUrl: opp.avatar || '',
               score: opp.score || 0,
             }));
 
@@ -147,6 +164,7 @@ export const ResultsPage: React.FC = () => {
             const me = formattedPodium.find((p) => p.nickname === user.nickname);
             const scoreVal = me ? me.score : formattedPodium[0]?.score || 0;
             setUserScore(scoreVal);
+            setIsLoadingResults(false);
 
             if (gameId) {
               addNotification(
@@ -157,8 +175,9 @@ export const ResultsPage: React.FC = () => {
             }
 
             if (gameId) {
-              UserService.getMatchPersonalStats(gameId)
+              await UserService.getMatchPersonalStats(gameId)
                 .then((stats) => {
+                  if (cancelled) return;
                   const newRankVal = stats.newRank > 0 ? stats.newRank : latestMatch.userRank || 1;
                   const prevRankVal = stats.previousRank > 0 ? stats.previousRank : null;
                   const rankGainedVal = prevRankVal == null ? null : prevRankVal - newRankVal;
@@ -182,9 +201,12 @@ export const ResultsPage: React.FC = () => {
                   }));
                 })
                 .catch(() => {
-                  // Keep the fallback match summary visible if detailed stats are unavailable.
-                });
+                  if (!cancelled) setStatsError('Detailed match statistics are unavailable.');
+                })
+                .finally(() => { if (!cancelled) setIsLoadingStats(false); });
             } else {
+              setIsLoadingStats(false);
+              setStatsError('Detailed match statistics are unavailable.');
               setPersonalStats((prev) => ({
                 ...prev,
                 score: scoreVal,
@@ -194,13 +216,41 @@ export const ResultsPage: React.FC = () => {
                 rankGained: null,
               }));
             }
+          } else {
+            setResultsError('No match results were found.');
+            setIsLoadingStats(false);
           }
         })
         .catch(() => {
-          // Results can still render with the current user's fallback values.
-        });
+          if (!cancelled) {
+            setResultsError('Unable to load match results. Please try again.');
+            setIsLoadingStats(false);
+          }
+        })
+        .finally(() => { if (!cancelled) setIsLoadingResults(false); });
+    } else {
+      setResultsError('Sign in to view match results.');
+      setIsLoadingResults(false);
+      setIsLoadingStats(false);
     }
+    return () => { cancelled = true; };
   }, [location.state, user?.id, user?.nickname, addNotification]);
+
+  if (isLoadingResults || resultsError) {
+    return (
+      <div className="min-h-screen w-full relative overflow-x-hidden">
+        <BackgroundDecoration />
+        <main id="main-content" tabIndex={-1} className="relative min-h-screen flex flex-col items-center justify-center gap-[20px] p-[24px] text-center outline-none">
+          {isLoadingResults ? <LoadingSpinner size="lg" label="Loading match results..." /> : (
+            <>
+              <p role="status" className="text-muted">{resultsError}</p>
+              <Button onClick={() => navigate('/home')}>Back to Home</Button>
+            </>
+          )}
+        </main>
+      </div>
+    );
+  }
 
   const firstPlace = podium[0] || { rank: 1, nickname: 'Champion', avatarUrl: '', score: userScore };
   const secondPlace = podium[1] || null;
@@ -263,7 +313,9 @@ export const ResultsPage: React.FC = () => {
         <section className="mb-[50px]">
           <h2 className="text-[1.5rem] text-white mb-[20px] text-center">Your Game Breakdown</h2>
 
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">
+          {isLoadingStats ? <LoadingSpinner label="Loading match statistics..." /> : statsError ? (
+            <p role="status" className="text-center text-muted">{statsError}</p>
+          ) : <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">
             <Card variant="default" className="p-[24px] flex flex-col items-center text-center gap-[8px]">
               <span className="text-[0.82rem] text-muted font-[700]">Accuracy</span>
               <strong className="text-[2rem] text-yellow font-[900]">{personalStats.accuracy}%</strong>
@@ -289,7 +341,7 @@ export const ResultsPage: React.FC = () => {
               <strong className="text-[2rem] text-yellow font-[900]">+{personalStats.pointsGained.toLocaleString()}</strong>
               <span className="text-[0.78rem] text-muted">Added to Profile</span>
             </Card>
-          </div>
+          </div>}
         </section>
 
         {/* ACTIONS */}
@@ -298,7 +350,7 @@ export const ResultsPage: React.FC = () => {
             ← Back to Home
           </Button>
 
-          <Button variant="outline" size="lg" onClick={() => setIsRankModalOpen(true)}>
+          <Button variant="outline" size="lg" disabled={isLoadingStats || !!statsError} onClick={() => setIsRankModalOpen(true)}>
             View Rank Progress
           </Button>
 
@@ -310,7 +362,7 @@ export const ResultsPage: React.FC = () => {
 
       {/* RANK PROGRESSION POPUP MODAL */}
       <GlobalLeaderboardProgressModal
-        isOpen={isRankModalOpen}
+        isOpen={isRankModalOpen && !isLoadingStats && !statsError}
         onClose={() => setIsRankModalOpen(false)}
         stats={personalStats}
         onNavigateHome={() => navigate('/home')}

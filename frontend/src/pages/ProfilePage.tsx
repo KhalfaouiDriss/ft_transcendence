@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from '@/components/ui/Card';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -9,6 +10,7 @@ import { Footer } from '@/components/layout/Footer';
 import { useToast } from '@/components/ui/Toast';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { UserService } from '@/services/user.service';
 import { stompService } from '@/services/stomp.service';
 import firstBloodImg from '@/assets/first_blod.png';
@@ -21,7 +23,11 @@ import { EnableTwoFactorModal } from '@/components/profile/EnableTwoFactorModal'
 import { DisableTwoFactorModal } from '@/components/profile/DisableTwoFactorModal';
 import { DeleteAccountModal } from '@/components/profile/DeleteAccountModal';
 import { AvatarSelectModal } from '@/components/profile/AvatarSelectModal';
+import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 import { getApiErrorMessage } from '@/services/api';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 
 interface ProfilePageProps {
   initialTab?: 'analytics' | 'settings';
@@ -57,6 +63,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const [matches, setMatches] = useState<MatchHistory[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [isAllMatchesModalOpen, setIsAllMatchesModalOpen] = useState(false);
+  const [isLoadingProfileData, setIsLoadingProfileData] = useState(true);
+  const [profileErrors, setProfileErrors] = useState({ stats: false, matches: false, achievements: false });
 
   // Keep form fields synced if user context updates
   useEffect(() => {
@@ -71,17 +79,33 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   useEffect(() => {
     const targetUserId = user?.id;
     if (!targetUserId) {
+      setIsLoadingProfileData(false);
       return;
     }
 
+    let cancelled = false;
+    let requestId = 0;
+    setStats(null);
+    setMatches([]);
+    setAchievements([]);
+    setIsLoadingProfileData(true);
+    setProfileErrors({ stats: false, matches: false, achievements: false });
+
     const fetchAllProfileData = () => {
+      const currentRequest = ++requestId;
       Promise.allSettled([
         UserService.getUserStats(targetUserId),
         UserService.getUserMatches(targetUserId),
         UserService.getUserAchievements(targetUserId),
       ]).then(([statsRes, matchesRes, achRes]) => {
+        if (cancelled || currentRequest !== requestId) return;
         if (statsRes.status === 'fulfilled') setStats(statsRes.value);
         if (matchesRes.status === 'fulfilled') setMatches(matchesRes.value);
+        setProfileErrors({
+          stats: statsRes.status === 'rejected',
+          matches: matchesRes.status === 'rejected',
+          achievements: achRes.status === 'rejected',
+        });
         if (achRes.status === 'fulfilled') {
           setAchievements(achRes.value);
           achRes.value
@@ -90,6 +114,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               addNotification(`Achievement unlocked: ${achievement.name}.`, 'achievement', `achievement-${achievement.id}`);
             });
         }
+        setIsLoadingProfileData(false);
       });
     };
 
@@ -105,6 +130,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
     });
 
     return () => {
+      cancelled = true;
       window.removeEventListener('focus', fetchAllProfileData);
       unsubStomp();
     };
@@ -118,14 +144,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
   const displayUser = {
     name: user?.firstName ? `${truncate(user.firstName)} ${truncate(user.lastName)}`.trim() : (truncate(user?.nickname || username) || 'Player'),
     username: `@${user?.nickname || username || 'player'}`,
-    avatarUrl: user?.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.id || 'default'}`,
-    globalRank: stats?.globalRank ?? user?.globalRank ?? 0,
-    totalPoints: (stats?.totalScore ?? user?.score ?? 0).toLocaleString(),
-    gamesPlayed: stats?.totalRooms ?? 0,
-    winRate: stats?.winRate ? `${Math.round(stats.winRate)}%` : '0%',
-    accuracy: stats?.accuracy ? `${Math.round(stats.accuracy)}%` : '0%',
-    averageSpeed: stats?.averageSpeed ? `${stats.averageSpeed.toFixed(1)}s` : '0.0s',
-    bestStreak: stats?.bestStreak ?? 0,
+    avatarUrl: user?.avatarUrl,
+    globalRank: isLoadingProfileData ? '—' : stats?.globalRank ?? user?.globalRank ?? '—',
+    totalPoints: isLoadingProfileData ? '—' : (stats?.totalScore ?? user?.score)?.toLocaleString() ?? '—',
+    gamesPlayed: isLoadingProfileData || !stats ? '—' : stats.totalRooms ?? 0,
+    winRate: stats ? `${Math.round(stats.winRate ?? 0)}%` : '—',
+    accuracy: stats ? `${Math.round(stats.accuracy ?? 0)}%` : '—',
+    averageSpeed: stats ? `${(stats.averageSpeed ?? 0).toFixed(1)}s` : '—',
+    bestStreak: stats?.bestStreak ?? '—',
   };
 
   const handleSaveAccount = async (e: React.FormEvent) => {
@@ -273,17 +299,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
-      <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
+      <BackgroundDecoration />
 
       <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px] outline-none">
         <Navbar />
 
         {/* PROFILE HEADER BANNER */}
-        <section className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] border border-border bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
+        <Card as="section" variant="plain" hoverable={false} className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
           <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
             <div className="relative">
-              <div
-                className={`relative w-[105px] h-[105px] rounded-full overflow-hidden border-[3px] transition-all duration-300 ${
+              <Button variant="unstyled" size="custom"
+                className={`block relative w-[105px] h-[105px] rounded-full overflow-hidden border-[3px] transition-all duration-300 ${
                   is42User
                     ? 'border-yellow/70 cursor-not-allowed select-none shadow-[0_0_20px_rgba(250,204,21,0.12)]'
                     : 'border-yellow cursor-pointer shadow-[0_0_35px_rgba(250,204,21,0.2)] group'
@@ -297,19 +323,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 }}
                 title={is42User ? 'Profile picture is managed by 42 Intra' : 'Click to change profile picture'}
                 aria-label={is42User ? 'Profile picture (managed by 42 Intra)' : 'Change profile picture'}
-                role={is42User ? 'img' : 'button'}
                 tabIndex={is42User ? -1 : 0}
-                onKeyDown={(e) => {
-                  if (!is42User && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    setIsAvatarModalOpen(true);
-                  }
-                }}
               >
-                <img
+                <Avatar size="full" borderClassName=""
                   src={displayUser.avatarUrl}
-                  alt={displayUser.name}
-                  className={`w-full h-full object-cover transition-transform duration-300 ${
+                  name={user?.nickname || displayUser.name}
+                  imageClassName={`transition-transform duration-300 ${
                     !is42User ? 'group-hover:scale-110' : ''
                   }`}
                 />
@@ -318,7 +337,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     <span className="text-white text-[0.8rem] font-bold uppercase">Change</span>
                   </div>
                 )}
-              </div>
+              </Button>
               {is42User && (
                 <div
                   className="absolute bottom-0 right-0 w-[28px] h-[28px] rounded-full bg-[#18181b] border-[2px] border-yellow text-yellow flex items-center justify-center text-[0.72rem] shadow-lg pointer-events-none select-none"
@@ -334,10 +353,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               <div className="flex items-center gap-[10px] flex-wrap">
                 <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
                 {is42User && (
-                  <span className="inline-flex items-center gap-[5px] px-[8px] py-[2px] rounded-full text-[0.65rem] font-[800] bg-yellow/15 text-yellow border border-yellow/30 shadow-[0_0_10px_rgba(250,204,21,0.15)]">
-                    <span className="text-[0.65rem] leading-none">🔒</span>
+                  <Badge variant="yellow" size="xs" shape="pill" uppercase={false} className="!gap-[5px] shadow-[0_0_10px_rgba(250,204,21,0.15)]">
+                    <span aria-hidden="true" className="text-[0.65rem] leading-none">🔒</span>
                     42 Intra
-                  </span>
+                  </Badge>
                 )}
               </div>
               <div className="mt-[5px] text-muted text-[0.85rem]">{displayUser.username}</div>
@@ -363,31 +382,37 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
               <div className="mt-[4px] text-muted text-[0.7rem]">Games Played</div>
             </div>
           </div>
-        </section>
+        </Card>
 
         {/* DASHBOARD TABS */}
         <div className="flex gap-[10px] mb-[25px]">
-          <button
+          <Button variant="unstyled" size="custom"
             className={`px-[20px] py-[12px] rounded-[10px] border border-border text-[0.8rem] font-[850] cursor-pointer transition-all duration-200 hover:border-yellow hover:text-white ${activeTab === 'analytics' ? 'border-yellow bg-yellow text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]' : 'bg-white/5 text-muted'}`}
             onClick={() => setActiveTab('analytics')}
+            aria-pressed={activeTab === 'analytics'}
           >
             Analytics
-          </button>
-          <button
+          </Button>
+          <Button variant="unstyled" size="custom"
             className={`px-[20px] py-[12px] rounded-[10px] border border-border text-[0.8rem] font-[850] cursor-pointer transition-all duration-200 hover:border-yellow hover:text-white ${activeTab === 'settings' ? 'border-yellow bg-yellow text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]' : 'bg-white/5 text-muted'}`}
             onClick={() => setActiveTab('settings')}
+            aria-pressed={activeTab === 'settings'}
           >
             Settings
-          </button>
+          </Button>
         </div>
 
         {/* ANALYTICS SECTION */}
-        {activeTab === 'analytics' && (
+        {activeTab === 'analytics' && isLoadingProfileData && (
+          <LoadingSpinner label="Loading profile analytics..." />
+        )}
+        {activeTab === 'analytics' && !isLoadingProfileData && (
           <section id="analytics">
+            {profileErrors.stats && <p role="status" className="mb-[20px] text-muted">Unable to refresh profile statistics. Any previously loaded data is still shown.</p>}
             {/* ROW 1: PLAYER PROGRESS */}
             <div style={{ width: '100%', marginBottom: '20px' }}>
               {/* PLAYER PROGRESS SVG LINE CHART */}
-              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+              <Card variant="panel" hoverable={false} className="flex flex-col">
                 <div className="flex items-center justify-between mb-[20px]">
                   <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Player Progress</h2>
                   <span className="text-muted text-[0.7rem]">Score History</span>
@@ -399,7 +424,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     if (displayHistory.length === 0) {
                       return (
                         <div className="empty-history-text" style={{ padding: '20px', color: 'var(--text-secondary)', textAlign: 'center', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          No score history recorded yet. Play games to track progress!
+                          {profileErrors.stats ? 'Score history is unavailable.' : 'No score history recorded yet. Play games to track progress!'}
                         </div>
                       );
                     }
@@ -430,42 +455,42 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   <span>Recent Games</span>
                   <span>Current Rank: #{displayUser.globalRank}</span>
                 </div>
-              </div>
+              </Card>
 
 
             </div>
 
             {/* ROW 2: 4 METRIC ANALYTICS CARDS */}
             <div className="grid grid-cols-4 gap-[15px] mt-[20px] max-[900px]:grid-cols-2 max-[600px]:grid-cols-1">
-              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="metric" hoverable={false}>
                 <div className="text-muted text-[0.7rem]">Average Speed</div>
                 <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.averageSpeed}</div>
                 <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Response time</div>
-              </div>
+              </Card>
 
-              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="metric" hoverable={false}>
                 <div className="text-muted text-[0.7rem]">Accuracy</div>
                 <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.accuracy}</div>
                 <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Correct answers</div>
-              </div>
+              </Card>
 
-              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="metric" hoverable={false}>
                 <div className="text-muted text-[0.7rem]">Best Streak</div>
                 <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.bestStreak}</div>
                 <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Consecutive correct</div>
-              </div>
+              </Card>
 
-              <div className="p-[20px] rounded-[17px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="metric" hoverable={false}>
                 <div className="text-muted text-[0.7rem]">Win Rate</div>
                 <div className="mt-[7px] text-yellow text-[1.6rem] font-[950]">{displayUser.winRate}</div>
                 <div className="mt-[5px] text-green text-[0.7rem] font-[800]">Victory ratio</div>
-              </div>
+              </Card>
             </div>
 
             {/* ROW 3: CATEGORY PERFORMANCE & RECENT GAMES */}
             <div className="grid grid-cols-[1.4fr_1fr] gap-[20px] max-[900px]:grid-cols-1" style={{ marginTop: '20px' }}>
               {/* CATEGORY PERFORMANCE */}
-              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+              <Card variant="panel" hoverable={false} className="flex flex-col">
                 <div className="flex items-center justify-between mb-[20px]">
                   <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Category Performance</h2>
                   <span className="text-muted text-[0.7rem]">Accuracy</span>
@@ -481,22 +506,26 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                             <div className="text-[0.8rem] font-[800] text-white">{cat.category}</div>
                             <div className="text-yellow text-[0.75rem] font-[900]">{perc}%</div>
                           </div>
-                          <div className="h-[8px] overflow-hidden rounded-[10px] bg-white/10">
-                            <div className="h-full rounded-[10px] bg-[linear-gradient(90deg,var(--yellow),var(--purple))]" style={{ width: `${perc}%` }}></div>
-                          </div>
+                          <ProgressBar
+                            progress={perc}
+                            label={`${cat.category} accuracy`}
+                            role="meter"
+                            color="gradient"
+                            height={8}
+                          />
                         </div>
                       );
                     })
                   ) : (
                     <div style={{ padding: '20px', color: 'var(--text-secondary)' }}>
-                      No category stats available yet.
+                      {profileErrors.stats ? 'Category statistics are unavailable.' : 'No category stats available yet.'}
                     </div>
                   )}
                 </div>
-              </div>
+              </Card>
 
               {/* RECENT GAMES */}
-              <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col">
+              <Card variant="panel" hoverable={false} className="flex flex-col">
                 <div className="flex items-center justify-between mb-[20px]">
                   <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Recent Games</h2>
                 </div>
@@ -505,9 +534,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   {matches && matches.length > 0 ? (
                     <>
                       {matches.slice(0, 4).map((game) => (
-                        <div 
+                        <Button variant="unstyled" size="custom"
                           key={game.id} 
-                          className="flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer"
+                          className="w-full text-left flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer"
                           onClick={() => setSelectedGame(game)}
                         >
                           <div className="flex items-center gap-[12px]">
@@ -517,7 +546,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                             </div>
                           </div>
                           <div className="text-yellow text-[0.85rem] font-[900]">#{game.userRank}</div>
-                        </div>
+                        </Button>
                       ))}
                       {matches.length > 4 && (
                         <Button 
@@ -532,15 +561,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     </>
                   ) : (
                     <div style={{ padding: '20px', color: 'var(--text-secondary)' }}>
-                      No recent matches played yet.
+                      {profileErrors.matches ? 'Unable to load recent matches.' : 'No recent matches played yet.'}
                     </div>
                   )}
                 </div>
-              </div>
+              </Card>
             </div>
 
             {/* ACHIEVEMENTS SECTION */}
-            <div className="p-[24px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px] flex flex-col" style={{ marginTop: '20px' }}>
+            <Card variant="panel" hoverable={false} className="flex flex-col" style={{ marginTop: '20px' }}>
               <div className="flex items-center justify-between mb-[20px]">
                 <h2 className="text-[1rem] tracking-[-0.03em] text-white font-[850]">Achievements</h2>
               </div>
@@ -549,22 +578,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                   achievements.map((ach) => {
                     const bg = getAchievementBg(ach);
                     return (
-                      <div key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: bg ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${bg})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent', opacity: ach.unlockedAt ? 1 : 0.5 }}>
+                      <Card variant="plain" hoverable={false} key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: bg ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${bg})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent', opacity: ach.unlockedAt ? 1 : 0.5 }}>
                         {ach.icon && <div className="achievement-icon" style={{ fontSize: '2rem', marginBottom: '10px' }}>{ach.icon}</div>}
                         <div className="achievement-info" style={{ marginTop: ach.icon ? '0' : '30px' }}>
                           <div className="achievement-name" style={{ fontWeight: 'bold', marginBottom: '5px' }}>{ach.name}</div>
                           <div className="achievement-desc" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{ach.description}</div>
                         </div>
-                      </div>
+                      </Card>
                     );
                   })
                 ) : (
                   <div style={{ padding: '20px', color: 'var(--text-secondary)', gridColumn: '1 / -1' }}>
-                    No achievements unlocked yet. Keep playing to earn badges!
+                    {profileErrors.achievements ? 'Unable to load achievements.' : 'No achievements unlocked yet. Keep playing to earn badges!'}
                   </div>
                 )}
               </div>
-            </div>
+            </Card>
           </section>
         )}
 
@@ -573,14 +602,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
           <section id="settings" className="block">
             <div className="grid grid-cols-2 gap-[20px] max-[900px]:grid-cols-1">
               {/* ACCOUNT INFORMATION */}
-              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="settings" hoverable={false}>
                 <div className="flex items-center justify-between gap-[10px] mb-[5px]">
                   <h2 className="text-[1rem] text-white font-[850]">Account Information</h2>
                   {is42User && (
-                    <span className="inline-flex items-center gap-[6px] px-[10px] py-[3px] rounded-full text-[0.68rem] font-[800] bg-yellow/10 text-yellow border border-yellow/25 shadow-[0_0_12px_rgba(250,204,21,0.12)]">
-                      <span className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
+                    <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[3px] text-[0.68rem] shadow-[0_0_12px_rgba(250,204,21,0.12)]">
+                      <span aria-hidden="true" className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
                       42 Intra Linked
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <p className="mb-[20px] text-muted text-[0.75rem] leading-[1.5]">
@@ -601,19 +630,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 <form onSubmit={handleSaveAccount}>
                   <div className="mb-[17px]">
                     <div className="flex items-center justify-between mb-[7px]">
-                      <label className="text-muted text-[0.72rem] font-[750]">Nickname</label>
+                      <label htmlFor="profile-nickname" className="text-muted text-[0.72rem] font-[750]">Nickname</label>
                       {is42User && (
                         <span className="text-[0.65rem] text-muted/80 font-[600]">
                           Locked by 42 Intra
                         </span>
                       )}
                     </div>
-                    <input
-                      className={`w-full p-[13px_14px] outline-none rounded-[10px] border text-[0.78rem] transition-colors duration-200 ${
-                        is42User
-                          ? 'border-white/10 bg-black/40 text-muted/80 cursor-not-allowed select-none'
-                          : 'border-border bg-black/25 text-text focus:border-yellow'
-                      }`}
+                    <Input variant="compact" id="profile-nickname"
+                      inputClassName={is42User ? 'select-none' : ''}
+                      autoComplete="nickname"
                       type="text"
                       maxLength={10}
                       value={nickname}
@@ -625,19 +651,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
                   <div className="mb-[17px]">
                     <div className="flex items-center justify-between mb-[7px]">
-                      <label className="text-muted text-[0.72rem] font-[750]">Email Address</label>
+                      <label htmlFor="profile-email" className="text-muted text-[0.72rem] font-[750]">Email Address</label>
                       {is42User && (
                         <span className="text-[0.65rem] text-muted/80 font-[600]">
                           Locked by 42 Intra
                         </span>
                       )}
                     </div>
-                    <input
-                      className={`w-full p-[13px_14px] outline-none rounded-[10px] border text-[0.78rem] transition-colors duration-200 ${
-                        is42User
-                          ? 'border-white/10 bg-black/40 text-muted/80 cursor-not-allowed select-none'
-                          : 'border-border bg-black/25 text-text focus:border-yellow'
-                      }`}
+                    <Input variant="compact" id="profile-email"
+                      inputClassName={is42User ? 'select-none' : ''}
+                      autoComplete="email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -646,7 +669,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     />
                   </div>
 
-                  <button
+                  <Button variant="unstyled" size="custom"
                     className={`p-[12px_20px] rounded-[10px] border-none text-[0.8rem] font-[900] transition-colors duration-200 ${
                       is42User
                         ? 'bg-white/10 text-muted/60 cursor-not-allowed border border-white/5 opacity-60'
@@ -656,18 +679,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     disabled={is42User}
                   >
                     {is42User ? 'Profile Locked by 42 Intra' : 'Save Changes'}
-                  </button>
+                  </Button>
                 </form>
-              </div>
+              </Card>
 
               {/* CHANGE PASSWORD */}
-              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="settings" hoverable={false}>
                 <div className="flex items-center justify-between gap-[10px] mb-[5px]">
                   <h2 className="text-[1rem] text-white font-[850]">Change Password</h2>
                   {is42User && (
-                    <span className="inline-flex items-center gap-[5px] px-[10px] py-[3px] rounded-full text-[0.68rem] font-[800] bg-yellow/10 text-yellow border border-yellow/25">
+                    <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" uppercase={false} className="!gap-[5px] px-[10px] py-[3px] text-[0.68rem]">
                       OAuth 2.0
-                    </span>
+                    </Badge>
                   )}
                 </div>
                 <p className="mb-[20px] text-muted text-[0.75rem] leading-[1.5]">
@@ -706,9 +729,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
                     <div className="space-y-[14px] opacity-40 select-none pointer-events-none">
                       <div>
-                        <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
-                        <input
-                          className="w-full p-[13px_14px] rounded-[10px] border border-white/10 bg-black/40 text-muted text-[0.78rem]"
+                        <label htmlFor="profile-managed-current-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
+                        <Input variant="compact" id="profile-managed-current-password" inputClassName="disabled:!text-muted"
                           type="password"
                           value="••••••••••••"
                           disabled
@@ -716,9 +738,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                         />
                       </div>
                       <div>
-                        <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
-                        <input
-                          className="w-full p-[13px_14px] rounded-[10px] border border-white/10 bg-black/40 text-muted text-[0.78rem]"
+                        <label htmlFor="profile-managed-new-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
+                        <Input variant="compact" id="profile-managed-new-password" inputClassName="disabled:!text-muted"
                           type="password"
                           value="••••••••••••"
                           disabled
@@ -727,20 +748,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                       </div>
                     </div>
 
-                    <button
+                    <Button variant="unstyled" size="custom"
                       className="p-[12px_20px] rounded-[10px] border border-white/10 bg-white/5 text-muted/60 text-[0.8rem] font-[900] cursor-not-allowed opacity-50"
                       type="button"
                       disabled
                     >
                       Password Disabled for 42 Intra
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <form onSubmit={handleUpdatePassword}>
                     <div className="mb-[17px]">
-                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
-                      <input
-                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                      <label htmlFor="profile-current-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
+                      <Input variant="compact" id="profile-current-password" autoComplete="current-password"
                         type="password"
                         placeholder="Current password"
                         value={currentPassword}
@@ -749,9 +769,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     </div>
 
                     <div className="mb-[17px]">
-                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
-                      <input
-                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                      <label htmlFor="profile-new-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
+                      <Input variant="compact" id="profile-new-password" autoComplete="new-password"
                         type="password"
                         placeholder="New password"
                         value={newPassword}
@@ -760,9 +779,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     </div>
 
                     <div className="mb-[17px]">
-                      <label className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
-                      <input
-                        className="w-full p-[13px_14px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow"
+                      <label htmlFor="profile-confirm-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
+                      <Input variant="compact" id="profile-confirm-password" autoComplete="new-password"
                         type="password"
                         placeholder="Confirm password"
                         value={confirmPassword}
@@ -770,15 +788,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                       />
                     </div>
 
-                    <button className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
+                    <Button variant="unstyled" size="custom" className="p-[12px_20px] rounded-[10px] border-none bg-yellow text-[#111] text-[0.8rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-[#fde047]" type="submit">
                       Update Password
-                    </button>
+                    </Button>
                   </form>
                 )}
-              </div>
+              </Card>
 
               {/* SECURITY OPTIONS */}
-              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="settings" hoverable={false}>
                 <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Security</h2>
                 <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Protect your account with additional security features.
@@ -791,18 +809,21 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                       Add another layer of security to your account.
                     </div>
                   </div>
-                  <button
+                  <Button variant="unstyled" size="custom"
                     type="button"
                     className={`relative w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isTwoFactorActive ? 'bg-yellow' : 'bg-white/15'}`}
                     onClick={handleToggle2FA}
+                    role="switch"
+                    aria-label="Two-factor authentication"
+                    aria-checked={isTwoFactorActive}
                   >
                     <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isTwoFactorActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
 
               {/* ACCOUNT DANGER ZONE */}
-              <div className="p-[25px] rounded-[20px] border border-border bg-white/5 backdrop-blur-[15px]">
+              <Card variant="settings" hoverable={false}>
                 <h2 className="mb-[5px] text-[1rem] text-white font-[850]">Account Management</h2>
                 <p className="mb-[22px] text-muted text-[0.75rem] leading-[1.5]">
                   Manage your account data and account deletion.
@@ -814,15 +835,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     Deleting your account is permanent. Your profile, statistics, ranking
                     history, and personal data will be permanently removed.
                   </p>
-                  <button
+                  <Button variant="unstyled" size="custom"
                     type="button"
                     className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-white"
                     onClick={handleOpenDeleteModal}
                   >
                     Delete My Account
-                  </button>
+                  </Button>
                 </div>
-              </div>
+              </Card>
             </div>
           </section>
         )}
@@ -848,7 +869,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                     className={`flex items-center justify-between p-[12px_16px] rounded-[14px] bg-white/5 border transition-all duration-200 hover:bg-white/10 hover:border-white/15 hover:-translate-y-[1px] ${isUser ? 'bg-[linear-gradient(90deg,rgba(250,204,21,0.12),rgba(139,92,246,0.1))] border-yellow/35 shadow-[0_4px_15px_rgba(250,204,21,0.08)]' : 'border-white/10'}`}
                   >
                     <div className="flex items-center gap-[12px]">
-                      <img src={opp.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${opp.name || 'default'}`} alt={opp.name} className={`w-[40px] h-[40px] rounded-full object-cover border-[2px] ${isUser ? 'border-yellow' : 'border-white/15'}`} />
+                      <Avatar src={opp.avatar} name={opp.name} size={40} borderClassName={`border-[2px] ${isUser ? 'border-yellow' : 'border-white/15'}`} />
                       <div className="flex flex-col">
                         <span className="text-[0.9rem] font-[800] text-white">{opp.name} {isUser ? '(You)' : ''}</span>
                       </div>
@@ -902,9 +923,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
       >
         <div style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: '10px' }}>
           {matches.map((game) => (
-            <div 
+            <Button variant="unstyled" size="custom"
               key={game.id} 
-              className="flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer mb-[8px]"
+              className="w-full text-left flex items-center justify-between p-[14px] rounded-[12px] bg-white/5 cursor-pointer mb-[8px]"
               onClick={() => {
                 setIsAllMatchesModalOpen(false);
                 setSelectedGame(game);
@@ -917,7 +938,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 </div>
               </div>
               <div className="text-yellow text-[0.85rem] font-[900]">#{game.userRank}</div>
-            </div>
+            </Button>
           ))}
         </div>
       </Modal>

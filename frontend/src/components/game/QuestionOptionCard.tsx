@@ -1,6 +1,8 @@
 import React from 'react';
+import { Card } from '@/components/ui/Card';
 import { Player, QuestionOption } from '@/types';
 import { Avatar } from '@/components/ui/Avatar';
+import { Badge } from '@/components/ui/Badge';
 
 interface QuestionOptionCardProps {
   option: QuestionOption;
@@ -66,7 +68,7 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
   }`;
 
   return (
-    <button
+    <Card as="button" type="button" variant="plain" hoverable={false}
       role="radio"
       aria-checked={isSelected}
       aria-label={ariaLabel}
@@ -107,18 +109,18 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
             ))}
 
             {isCorrect && (
-              <span className="text-[0.75rem] font-[800] p-[3px_8px] rounded-[6px] ml-auto bg-[#22c55e]/20 text-green">
+              <Badge variant="green" appearance="status" bordered={false} size="custom" uppercase={false} className="text-[0.75rem] p-[3px_8px] !rounded-[6px] ml-auto">
                 ✓ Correct
-              </span>
+              </Badge>
             )}
             {isSelected && !isCorrect && (
-              <span className="text-[0.75rem] font-[800] p-[3px_8px] rounded-[6px] ml-auto bg-red-500/20 text-red-500">
+              <Badge variant="red" appearance="status" bordered={false} size="custom" uppercase={false} className="text-[0.75rem] p-[3px_8px] !rounded-[6px] ml-auto">
                 ✕ Incorrect
-              </span>
+              </Badge>
             )}
           </div>
         )}
       </div>
-    </button>
+    </Card>
   );
 };

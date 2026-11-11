@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 import { Navbar } from '@/components/layout/Navbar';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
@@ -10,6 +15,8 @@ import thirdBgImg from '@/assets/third_bg.png';
 import { LeaderboardPlayer } from '@/types';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
 import { Category, CategoryService } from '@/services/category.service';
+import { Avatar } from '@/components/ui/Avatar';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 export const GlobalLeaderboardPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -89,7 +96,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
-      <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
+      <BackgroundDecoration />
 
       <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px] outline-none">
         {/* TOPBAR NAVIGATION */}
@@ -97,10 +104,10 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
         {/* HERO */}
         <section className="text-center mb-[30px] block">
-          <div className="inline-flex items-center gap-[8px] mb-[14px] px-[14px] py-[7px] rounded-full border border-yellow/25 bg-yellow/10 text-yellow text-[0.68rem] font-black uppercase tracking-[0.08em]">
+          <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" className="!gap-[8px] mb-[14px] px-[14px] py-[7px] text-[0.68rem] !font-black !tracking-[0.08em]">
             <img src={worldSvg} alt="" className="w-[14px] h-[14px] object-contain" />
             Worldwide Competition
-          </div>
+          </Badge>
           <h1 className="text-[clamp(2.2rem,4.5vw,3.6rem)] font-[950] tracking-[-0.06em] text-white mb-[10px]">
             Global <span className="text-yellow">Leaderboard</span>
           </h1>
@@ -113,18 +120,19 @@ export const GlobalLeaderboardPage: React.FC = () => {
         {/* FILTERS */}
         <section className="flex items-center gap-[12px] mb-[35px] p-[15px] rounded-[16px] border border-border bg-white/5 max-[650px]:flex-col max-[650px]:items-stretch">
           <div className="relative flex-1">
-            <img src={searchSvg} alt="Search" className="absolute top-1/2 -translate-y-1/2 left-[14px] text-muted text-[0.85rem]" style={{ width: '18px', opacity: 0.6 }} />
-            <input
+            <Input variant="compact"
               type="text"
-              className="w-full py-[13px] pr-[15px] pl-[40px] outline-none rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] focus:border-yellow"
+              aria-label="Search players by name or username"
+              leftIcon={<img src={searchSvg} alt="" className="w-[18px] opacity-60" />}
               placeholder="Search players by name or username..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
-          <select
-            className="min-w-[160px] p-[13px] outline-none rounded-[10px] border border-border bg-[#1a1a1f] text-text text-[0.78rem] focus:border-yellow max-[650px]:w-full"
+          <Select
+            aria-label="Filter leaderboard by category"
+            className="min-w-[160px] max-[650px]:w-full"
             value={categoryFilter}
             onChange={handleCategoryChange}
           >
@@ -132,86 +140,75 @@ export const GlobalLeaderboardPage: React.FC = () => {
             {categories.map((category) => (
               <option key={category.slug} value={category.slug}>{category.name}</option>
             ))}
-          </select>
+          </Select>
 
-          <select
-            className="min-w-[160px] p-[13px] outline-none rounded-[10px] border border-border bg-[#1a1a1f] text-text text-[0.78rem] focus:border-yellow max-[650px]:w-full"
+          <Select
+            aria-label="Sort leaderboard"
+            className="min-w-[160px] max-[650px]:w-full"
             value={sortFilter}
             onChange={handleSortChange}
           >
             <option value="rank">Sort by: Rank</option>
             <option value="accuracy">Sort by: Accuracy</option>
             <option value="games">Sort by: Games Played</option>
-          </select>
+          </Select>
         </section>
 
         {/* PODIUM (TOP 3) */}
         {topThree.length >= 3 && (
           <section className="grid grid-cols-3 items-end gap-[20px] max-w-[850px] mx-auto mb-[45px] max-[900px]:gap-[12px] max-[650px]:grid-cols-1 max-[650px]:items-stretch max-[650px]:max-w-[350px]">
             {/* SECOND PLACE */}
-            <div 
-              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[245px] bg-cover bg-center max-[650px]:order-2"
+            <Card variant="plain" hoverable={false}
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center max-[650px]:min-h-auto min-h-[245px] bg-cover bg-center max-[650px]:order-2"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBgImg})` }}
             >
               <div className="mb-[14px] text-[#d4d4d8] text-[1.7rem] font-[950]">#2</div>
-              <img 
-                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d4d4d8]" 
+              <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-[#d4d4d8]"
                 src={topThree[1].avatarUrl} 
-                alt={topThree[1].nickname}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[1].username || '2'}`;
-                }}
+                name={topThree[1].nickname}
               />
               <div className="text-[0.95rem] font-black text-white">{topThree[1].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[1].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[1].score.toLocaleString()}</div>
               <div className="mt-[2px] text-muted text-[0.62rem]">POINTS</div>
-            </div>
+            </Card>
 
             {/* FIRST PLACE */}
-            <div 
-              className="relative flex flex-col items-center rounded-[22px] border text-center max-[650px]:min-h-auto min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
+            <Card variant="plain" hoverable={false}
+              className="relative flex flex-col items-center rounded-[22px] text-center max-[650px]:min-h-auto min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBgImg})` }}
             >
               <div className="mb-[14px] text-yellow text-[1.7rem] font-[950]">#1</div>
-              <img 
-                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-yellow" 
+              <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-yellow"
                 src={topThree[0].avatarUrl} 
-                alt={topThree[0].nickname}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[0].username || '1'}`;
-                }}
+                name={topThree[0].nickname}
               />
               <div className="text-[0.95rem] font-black text-white">{topThree[0].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[0].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[0].score.toLocaleString()}</div>
               <div className="mt-[2px] text-muted text-[0.62rem]">POINTS</div>
-            </div>
+            </Card>
 
             {/* THIRD PLACE */}
-            <div 
-              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] border border-border text-center max-[650px]:min-h-auto min-h-[220px] bg-cover bg-center max-[650px]:order-3"
+            <Card variant="plain" hoverable={false}
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center max-[650px]:min-h-auto min-h-[220px] bg-cover bg-center max-[650px]:order-3"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBgImg})` }}
             >
               <div className="mb-[14px] text-[#d97706] text-[1.7rem] font-[950]">#3</div>
-              <img 
-                className="w-[75px] h-[75px] mb-[12px] rounded-full object-cover border-[3px] border-[#d97706]" 
+              <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-[#d97706]"
                 src={topThree[2].avatarUrl} 
-                alt={topThree[2].nickname}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${topThree[2].username || '3'}`;
-                }}
+                name={topThree[2].nickname}
               />
               <div className="text-[0.95rem] font-black text-white">{topThree[2].nickname}</div>
               <div className="mt-[4px] text-muted text-[0.68rem]">{topThree[2].username}</div>
               <div className="mt-[17px] text-yellow text-[1.15rem] font-[950]">{topThree[2].score.toLocaleString()}</div>
               <div className="mt-[2px] text-muted text-[0.62rem]">POINTS</div>
-            </div>
+            </Card>
           </section>
         )}
 
         {/* LEADERBOARD TABLE */}
-        <section className="overflow-x-auto rounded-[22px] border border-border bg-white/5 max-[650px]:overflow-x-auto">
+        <Card as="section" variant="plain" hoverable={false} className="overflow-x-auto rounded-[22px] bg-white/5 max-[650px]:overflow-x-auto">
           <div className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em] max-[900px]:grid-cols-[65px_3fr_1fr_1fr] max-[900px]:[&>*:nth-child(4)]:hidden max-[650px]:min-w-[700px]">
             <div>Rank</div>
             <div>Player</div>
@@ -222,7 +219,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
           <div className="w-full">
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.7 }}>Loading players...</div>
+              <LoadingSpinner label="Loading players..." />
             ) : players.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.7 }}>No players found.</div>
             ) : (
@@ -245,13 +242,10 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-[13px]">
-                    <img 
-                      className={`w-[43px] h-[43px] rounded-full object-cover border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`} 
+                    <Avatar size={43}
+                      borderClassName={`border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`}
                       src={player.avatarUrl} 
-                      alt={player.nickname} 
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${player.username || 'user'}`;
-                      }}
+                      name={player.nickname}
                     />
                     <div>
                       <div className="text-[0.82rem] font-[850] text-white">{player.nickname}</div>
@@ -277,7 +271,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
               ))
             )}
           </div>
-        </section>
+        </Card>
 
         {/* YOUR POSITION */}
         {myPosition && (
@@ -304,12 +298,14 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   {index > 0 && array[index - 1] !== page - 1 && (
                     <span style={{ padding: '0 10px', color: 'rgba(255,255,255,0.5)' }}>...</span>
                   )}
-                  <button
+                  <Button variant="unstyled" size="custom"
                     className={`w-[36px] h-[36px] rounded-[9px] border border-border text-[0.75rem] font-[850] cursor-pointer transition-colors duration-200 hover:border-yellow hover:text-yellow ${currentPage === page ? 'border-yellow bg-yellow text-[#111]' : 'bg-white/5 text-muted'}`}
                     onClick={() => setCurrentPage(page)}
+                    aria-label={`Go to page ${page}`}
+                    aria-current={currentPage === page ? 'page' : undefined}
                   >
                     {page}
-                  </button>
+                  </Button>
                 </React.Fragment>
               ))}
           </div>

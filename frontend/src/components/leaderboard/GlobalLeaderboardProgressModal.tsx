@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PersonalStats } from '@/types';
 import { LeaderboardAPI } from '@/services/leaderboard.service';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 interface GlobalLeaderboardProgressModalProps {
   isOpen: boolean;
@@ -21,11 +22,15 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
 }) => {
   const [totalPlayers, setTotalPlayers] = useState<number>(0);
   const [topScore, setTopScore] = useState<number>(0);
+  const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState(true);
+  const [leaderboardError, setLeaderboardError] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
 
     let ignore = false;
+    setIsLoadingLeaderboard(true);
+    setLeaderboardError(false);
     setTotalPlayers(0);
     setTopScore(0);
 
@@ -42,8 +47,10 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
         if (!ignore) {
           setTotalPlayers(0);
           setTopScore(0);
+          setLeaderboardError(true);
         }
-      });
+      })
+      .finally(() => { if (!ignore) setIsLoadingLeaderboard(false); });
 
     return () => {
       ignore = true;
@@ -118,11 +125,17 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
         </div>
 
         <div className="flex flex-col gap-[8px] text-left">
-          <div className="flex justify-between text-[0.8rem] text-muted">
-            <span>Progress to Rank #1</span>
-            <span>{Math.round(progressPercent)}%</span>
-          </div>
-          <ProgressBar progress={progressPercent} color="yellow" height={8} />
+          {isLoadingLeaderboard ? <LoadingSpinner size="sm" variant="inline" label="Loading leaderboard progress..." /> : leaderboardError ? (
+            <p role="status" className="text-muted text-[0.8rem]">Leaderboard progress is unavailable.</p>
+          ) : (
+            <>
+              <div className="flex justify-between text-[0.8rem] text-muted">
+                <span>Progress to Rank #1</span>
+                <span>{Math.round(progressPercent)}%</span>
+              </div>
+              <ProgressBar label="Progress to rank one" progress={progressPercent} color="yellow" height={8} />
+            </>
+          )}
         </div>
 
         <div className="flex justify-center gap-[12px] mt-[24px]">

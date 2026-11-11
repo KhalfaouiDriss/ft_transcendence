@@ -50,11 +50,12 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         <div className="flex items-center justify-between gap-[15px] flex-wrap max-[650px]:flex-col max-[650px]:items-stretch">
           <div className="flex-1 min-w-[260px]">
             <Input
+              aria-label="Search rooms"
               placeholder="Search rooms by title, category, or tags..."
               leftIcon={<img src={searchSvg} alt="Search" style={{ width: '18px', opacity: 0.6 }} />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-white/5 border-white/12 text-white"
+              inputClassName="!bg-white/5 !border-white/12 text-white"
             />
           </div>
 
@@ -73,7 +74,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         {/* CATEGORY FILTER CHIPS */}
         <div className="flex items-center gap-[10px] overflow-x-auto pb-[5px] custom-scrollbar">
           {categories.map((cat) => (
-            <button
+            <Button variant="unstyled" size="custom"
               key={cat}
               className={`p-[6px_14px] rounded-[20px] border text-[0.82rem] font-[600] whitespace-nowrap cursor-pointer transition-all duration-200 ${
                 selectedCategory === cat 
@@ -81,9 +82,10 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
                   : 'bg-white/5 border-white/12 text-muted hover:bg-white/12 hover:text-white'
               }`}
               onClick={() => setSelectedCategory(cat)}
+              aria-pressed={selectedCategory === cat}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 

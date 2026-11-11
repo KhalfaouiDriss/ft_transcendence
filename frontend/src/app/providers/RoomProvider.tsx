@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useId, useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { QuizRoom, Player } from '@/types';
 import { RoomService, mapRoomParticipantToPlayer, normalizeRoomCode } from '@/services/room.service';
 import { wsService } from '@/services/websocket.service';
 import { useAuth } from './AuthProvider';
 import { useToast } from '@/components/ui/Toast';
+import { Modal } from '@/components/ui/Modal';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 interface RoomContextType {
   room: QuizRoom | null;
@@ -26,6 +28,8 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isStarting, setIsStarting] = useState(false);
   const [showRulesOverlay, setShowRulesOverlay] = useState(false);
   const startTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rulesTitleId = useId();
+  const rulesDescriptionId = useId();
 
   const { user, isAuthenticated, addNotification } = useAuth();
   const navigate = useNavigate();
@@ -125,7 +129,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return [...prev, {
           id: pId,
           nickname,
-          avatarUrl: data.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${pId}`,
+          avatarUrl: data.avatarUrl || '',
           score: data.score || 0,
           isReady: Boolean(data.isReady ?? false),
           isHost: Boolean(data.isHost ?? false),
@@ -226,23 +230,27 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     >
       {children}
       {/* Global Rules Overlay when game starts */}
-      {showRulesOverlay && (
-        <div className="fixed inset-0 w-screen h-screen bg-[#0a0a0c]/95 backdrop-blur-[15px] z-[9999] flex items-center justify-center animate-[fadeIn_0.3s_ease-out_forwards]">
-          <div className="bg-card border border-border rounded-[24px] p-[50px] max-w-[600px] w-[90%] text-center shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] animate-[slideUp_0.4s_ease-out_forwards]">
-            <h2 className="text-yellow text-[2rem] font-bold mb-[10px]">Get Ready!</h2>
-            <h3 className="text-white text-[1.5rem] font-medium mb-[30px]">Rules of the Game</h3>
-            <ul className="text-left list-none p-0 mb-[40px]">
-              <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
-                1 - You <strong className="text-white">can't undo</strong> your answer once submitted.
-              </li>
-              <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
-                2 - <strong className="text-white">Think</strong>, <strong className="text-white">Master</strong>, <strong className="text-white">Enjoy!</strong>
-              </li>
-            </ul>
-            <div className="w-[50px] h-[50px] border-[4px] border-[rgba(250,204,21,0.2)] border-t-[4px] border-t-yellow rounded-full mx-auto animate-[spin_1s_linear_infinite]" />
-          </div>
-        </div>
-      )}
+      <Modal
+        isOpen={showRulesOverlay}
+        dismissible={false}
+        maxWidth="600px"
+        className="text-center sm:!p-[50px]"
+        overlayClassName="!bg-[#0a0a0c]/95 !backdrop-blur-[15px]"
+        aria-labelledby={rulesTitleId}
+        aria-describedby={rulesDescriptionId}
+      >
+        <h2 id={rulesTitleId} className="text-yellow text-[2rem] font-bold mb-[10px]">Get Ready!</h2>
+        <h3 className="text-white text-[1.5rem] font-medium mb-[30px]">Rules of the Game</h3>
+        <ul id={rulesDescriptionId} className="text-left list-none p-0 mb-[40px]">
+          <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
+            1 - You <strong className="text-white">can't undo</strong> your answer once submitted.
+          </li>
+          <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
+            2 - <strong className="text-white">Think</strong>, <strong className="text-white">Master</strong>, <strong className="text-white">Enjoy!</strong>
+          </li>
+        </ul>
+        <LoadingSpinner size="lg" variant="inline" label="" decorative spinnerClassName="!w-[50px] !h-[50px]" />
+      </Modal>
     </RoomContext.Provider>
   );
 };

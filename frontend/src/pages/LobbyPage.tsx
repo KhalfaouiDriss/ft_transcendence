@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/Toast';
 import { wsService } from '@/services/websocket.service';
 import { RoomService, mapRoomParticipantToPlayer, normalizeRoomCode } from '@/services/room.service';
 import { getApiErrorMessage } from '@/services/api';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
 export const LobbyPage: React.FC = () => {
   const { roomId } = useParams<{ roomId: string }>();
@@ -142,7 +143,7 @@ export const LobbyPage: React.FC = () => {
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
         <div className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center h-screen">
-          <h2 className="text-white">{isJoining ? 'Joining Lobby...' : 'Loading Lobby...'}</h2>
+          <LoadingSpinner size="lg" label={isJoining ? 'Joining lobby...' : 'Loading lobby...'} />
         </div>
       </div>
     );
@@ -167,13 +168,13 @@ export const LobbyPage: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
-      <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.25} />
+      <BackgroundDecoration />
 
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[700px]:px-[18px]">
         <Navbar />
 
         {/* LOBBY HEADER CARD */}
-        <div className="flex items-center justify-between p-[30px] rounded-[24px] border border-border bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">
+        <Card variant="plain" hoverable={false} className="flex items-center justify-between p-[30px] rounded-[24px] bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">
           <div>
             <div className="flex items-center gap-[12px] mb-[12px]">
               <Badge variant={resolvedRoom.isPrivate ? 'purple' : 'yellow'}>
@@ -200,7 +201,7 @@ export const LobbyPage: React.FC = () => {
               </strong>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* PLAYERS GRID */}
         <section className="mb-[40px]">
@@ -237,10 +238,10 @@ export const LobbyPage: React.FC = () => {
 
             {/* Empty Slots */}
             {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-              <div key={`empty-slot-${idx}`} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
+              <Card variant="plain" hoverable={false} key={`empty-slot-${idx}`} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
                 <div className="w-[48px] h-[48px] rounded-full border border-dashed border-border flex items-center justify-center text-[1.2rem] text-muted">+</div>
                 <span>Waiting for player...</span>
-              </div>
+              </Card>
             ))}
           </div>
         </section>

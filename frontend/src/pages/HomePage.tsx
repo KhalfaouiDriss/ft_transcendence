@@ -172,7 +172,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
-      <BackgroundDecoration showVerticalWordTrains verticalOpacity={0.28} />
+      <BackgroundDecoration />
 
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[650px]:px-[18px] max-[650px]:pt-[20px] max-[650px]:pb-[60px]">
         <Navbar />
@@ -202,6 +202,8 @@ export const HomePage: React.FC = () => {
               Score: {displayedScore.toLocaleString()} PTS
             </div>
             <ProgressBar 
+              label="Score compared with the leaderboard leader"
+              valueText={topScore > 0 ? `${displayedScore.toLocaleString()} of ${topScore.toLocaleString()} points` : 'Leader score unavailable'}
               progress={topScore > 0 ? Math.min(100, (displayedScore / topScore) * 100) : 0}
               color="yellow" 
               height={6} 
