@@ -15,6 +15,7 @@ const LobbyPage = lazy(() => import('@/pages/LobbyPage').then(m => ({ default: m
 const GamePage = lazy(() => import('@/pages/GamePage').then(m => ({ default: m.GamePage })));
 const ResultsPage = lazy(() => import('@/pages/ResultsPage').then(m => ({ default: m.ResultsPage })));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const ProfileLayout = lazy(() => import('@/layouts/ProfileLayout').then(m => ({ default: m.ProfileLayout })));
 const SettingsPage = lazy(() => import('@/pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
 const TermsOfServicePage = lazy(() => import('@/pages/TermsOfServicePage').then(m => ({ default: m.TermsOfServicePage })));
@@ -119,26 +120,35 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: '/profile/:username',
         element: (
           <SuspenseWrapper>
-            <ProfilePage />
+            <ProfileLayout />
           </SuspenseWrapper>
         ),
+        children: [
+          {
+            path: '/profile/:username',
+            element: (
+              <SuspenseWrapper>
+                <ProfilePage />
+              </SuspenseWrapper>
+            ),
+          },
+          {
+            path: '/settings',
+            element: (
+              <SuspenseWrapper>
+                <SettingsPage />
+              </SuspenseWrapper>
+            ),
+          },
+        ],
       },
       {
         path: '/leaderboard',
         element: (
           <SuspenseWrapper>
             <GlobalLeaderboardPage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        path: '/settings',
-        element: (
-          <SuspenseWrapper>
-            <SettingsPage />
           </SuspenseWrapper>
         ),
       },
