@@ -103,7 +103,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
         <Navbar />
 
         {/* HERO */}
-        <section className="text-center mb-[30px] block">
+        <section className="text-center mb-[30px]">
           <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" className="!gap-[8px] mb-[14px] px-[14px] py-[7px] text-[0.68rem] !font-black !tracking-[0.08em]">
             <img src={worldSvg} alt="" className="w-[14px] h-[14px] object-contain" />
             Worldwide Competition
@@ -159,7 +159,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
           <section className="grid grid-cols-3 items-end gap-[20px] max-w-[850px] mx-auto mb-[45px] max-[900px]:gap-[12px] max-[650px]:grid-cols-1 max-[650px]:items-stretch max-[650px]:max-w-[350px]">
             {/* SECOND PLACE */}
             <Card variant="plain" hoverable={false}
-              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center max-[650px]:min-h-auto min-h-[245px] bg-cover bg-center max-[650px]:order-2"
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center min-h-[245px] bg-cover bg-center max-[650px]:order-2"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBgImg})` }}
             >
               <div className="mb-[14px] text-[#d4d4d8] text-[1.7rem] font-[950]">#2</div>
@@ -175,7 +175,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
             {/* FIRST PLACE */}
             <Card variant="plain" hoverable={false}
-              className="relative flex flex-col items-center rounded-[22px] text-center max-[650px]:min-h-auto min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
+              className="relative flex flex-col items-center rounded-[22px] text-center min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBgImg})` }}
             >
               <div className="mb-[14px] text-yellow text-[1.7rem] font-[950]">#1</div>
@@ -191,7 +191,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
             {/* THIRD PLACE */}
             <Card variant="plain" hoverable={false}
-              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center max-[650px]:min-h-auto min-h-[220px] bg-cover bg-center max-[650px]:order-3"
+              className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center min-h-[220px] bg-cover bg-center max-[650px]:order-3"
               style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBgImg})` }}
             >
               <div className="mb-[14px] text-[#d97706] text-[1.7rem] font-[950]">#3</div>
@@ -208,7 +208,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
         )}
 
         {/* LEADERBOARD TABLE */}
-        <Card as="section" variant="plain" hoverable={false} className="overflow-x-auto rounded-[22px] bg-white/5 max-[650px]:overflow-x-auto">
+        <Card as="section" variant="plain" hoverable={false} className="overflow-x-auto rounded-[22px] bg-white/5">
           <div className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em] max-[900px]:grid-cols-[65px_3fr_1fr_1fr] max-[900px]:[&>*:nth-child(4)]:hidden max-[650px]:min-w-[700px]">
             <div>Rank</div>
             <div>Player</div>
@@ -231,13 +231,13 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   <div className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
                     <span className="text-text">#{player.rank}</span>
                     {player.movementType === 'up' && (
-                      <span className="text-[0.62rem] font-black text-green">↑ {player.movementValue || 1}</span>
+                      <span className="text-[0.62rem] text-green">↑ {player.movementValue || 1}</span>
                     )}
                     {player.movementType === 'down' && (
-                      <span className="text-[0.62rem] font-black text-red">↓ {player.movementValue || 1}</span>
+                      <span className="text-[0.62rem] text-red">↓ {player.movementValue || 1}</span>
                     )}
                     {player.movementType === 'same' && (
-                      <span className="text-[0.62rem] font-black text-muted">•</span>
+                      <span className="text-[0.62rem]">•</span>
                     )}
                   </div>
 

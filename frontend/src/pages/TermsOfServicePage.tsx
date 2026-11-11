@@ -68,7 +68,7 @@ export const TermsOfServicePage: React.FC = () => {
           <div className="flex items-center gap-[20px]">
             <Button variant="icon" size="custom"
               onClick={() => navigate(-1)} 
-              className="text-muted hover:text-white transition-colors flex items-center justify-center p-[8px] bg-white/5 hover:bg-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow"
+              className="text-muted hover:text-white transition-colors flex p-[8px] bg-white/5 hover:bg-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow"
               aria-label="Go back to previous page"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -110,7 +110,7 @@ export const TermsOfServicePage: React.FC = () => {
           
           {/* Quick Navigation Sidebar */}
           <aside className="hidden lg:block sticky top-[30px]">
-            <Card variant="default" className="p-[20px] bg-dark-card/80 backdrop-blur-md border border-border">
+            <Card variant="default" className="p-[20px] bg-dark-card/80 backdrop-blur-md">
               <h2 className="text-[0.85rem] font-bold text-white uppercase tracking-[0.08em] mb-[15px] flex items-center gap-[8px]">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-yellow">
                   <line x1="8" y1="6" x2="21" y2="6"></line>
@@ -123,7 +123,7 @@ export const TermsOfServicePage: React.FC = () => {
                 Table of Contents
               </h2>
               <nav aria-label="Terms of Service Sections">
-                <ul className="flex flex-col gap-[4px] list-none p-0 m-0">
+                <ul className="flex flex-col gap-[4px] list-none">
                   {SECTIONS.map((sec) => (
                     <li key={sec.id}>
                       <Button variant="unstyled" size="custom"
@@ -154,7 +154,7 @@ export const TermsOfServicePage: React.FC = () => {
 
           {/* Legal Content Document */}
           <main id="main-content" className="flex flex-col gap-[25px]">
-            <Card variant="default" className="p-[40px] max-[768px]:p-[24px] bg-dark-card/90 border border-border leading-[1.75] text-[0.95rem] text-muted">
+            <Card variant="default" className="p-[40px] max-[768px]:p-[24px] bg-dark-card/90 leading-[1.75] text-[0.95rem] text-muted">
 
               {/* SECTION 1 */}
               <section id="acceptance" className="mb-[40px] scroll-mt-[50px]">

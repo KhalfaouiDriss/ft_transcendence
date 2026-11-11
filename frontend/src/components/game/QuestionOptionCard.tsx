@@ -73,7 +73,7 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
       aria-checked={isSelected}
       aria-label={ariaLabel}
       aria-keyshortcuts={`${optionLetter} ${index + 1}`}
-      className={`w-full p-[18px_22px] rounded-[16px] border backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all duration-250 relative cursor-pointer focus-visible:ring-2 focus-visible:ring-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e0e11] focus-visible:outline-none ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${
+      className={`w-full p-[18px_22px] rounded-[16px] backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all relative cursor-pointer focus-visible:ring-offset-[#0e0e11] ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${
         disabled || isRevealed ? 'cursor-default' : ''
       }`}
       onClick={() => !disabled && !isRevealed && onSelect(option.id)}

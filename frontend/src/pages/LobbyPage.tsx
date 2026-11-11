@@ -238,8 +238,8 @@ export const LobbyPage: React.FC = () => {
 
             {/* Empty Slots */}
             {Array.from({ length: emptySlotsCount }).map((_, idx) => (
-              <Card variant="plain" hoverable={false} key={`empty-slot-${idx}`} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border border-dashed border-border rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
-                <div className="w-[48px] h-[48px] rounded-full border border-dashed border-border flex items-center justify-center text-[1.2rem] text-muted">+</div>
+              <Card variant="plain" hoverable={false} key={`empty-slot-${idx}`} className="flex flex-col items-center justify-center p-[30px_20px] gap-[12px] border-dashed rounded-[20px] bg-[rgba(255,255,255,0.015)] text-muted text-[0.85rem]">
+                <div className="w-[48px] h-[48px] rounded-full border border-dashed border-border flex items-center justify-center text-[1.2rem]">+</div>
                 <span>Waiting for player...</span>
               </Card>
             ))}

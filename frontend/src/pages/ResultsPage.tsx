@@ -287,7 +287,7 @@ export const ResultsPage: React.FC = () => {
           )}
 
           {/* FIRST PLACE */}
-          <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] min-h-[330px] border-yellow/55 shadow-[0_20px_70px_rgba(250,204,21,0.15)] !bg-cover !bg-center max-[800px]:order-1 max-[800px]:min-h-auto" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBg})` }}>
+          <Card variant="podium" hoverable={false} className="flex flex-col items-center text-center gap-[10px] min-h-[330px] border-yellow/55 shadow-[0_20px_70px_rgba(250,204,21,0.15)] !bg-cover !bg-center max-[800px]:order-1" style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBg})` }}>
             <div className="text-[1.5rem]"></div>
             <Avatar src={firstPlace.avatarUrl} name={firstPlace.nickname} size="xl" />
             <strong className="text-[1.3rem] text-yellow font-[900]">{firstPlace.nickname}</strong>

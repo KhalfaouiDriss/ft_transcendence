@@ -146,7 +146,7 @@ export const ForgotPasswordPage: React.FC = () => {
       <div className="grid grid-cols-1 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
         <Link
           to="/login"
-          className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
+          className="border-none py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow"
         >
           Back to Login
         </Link>
@@ -271,7 +271,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <Button variant="text" size="custom"
                 type="button"
                 onClick={() => setStep('email')}
-                className="bg-transparent border-none text-muted cursor-pointer hover:text-white transition-colors"
+                className="text-muted cursor-pointer hover:text-white transition-colors"
               >
                 ← Change Email
               </Button>
@@ -284,7 +284,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 <Button variant="text" size="custom"
                   type="button"
                   onClick={handleResend}
-                  className="bg-transparent border-none text-yellow cursor-pointer font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded"
+                  className="text-yellow cursor-pointer font-semibold hover:underline focus-visible:rounded"
                   disabled={isLoading}
                 >
                   Resend Code

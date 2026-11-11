@@ -41,10 +41,10 @@ export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
       maxWidth="440px"
     >
       <div className="flex flex-col gap-[20px]">
-        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
+        <p className="text-muted text-[0.95rem] leading-[1.5]">
           Are you sure you want to disable Two-Factor Authentication? This will reduce the security of your account.
         </p>
-        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
+        <p className="text-muted text-[0.95rem] leading-[1.5]">
           To proceed, please enter the 6-digit code from your authenticator app.
         </p>
 

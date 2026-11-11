@@ -354,7 +354,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                 <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
                 {is42User && (
                   <Badge variant="yellow" size="xs" shape="pill" uppercase={false} className="!gap-[5px] shadow-[0_0_10px_rgba(250,204,21,0.15)]">
-                    <span aria-hidden="true" className="text-[0.65rem] leading-none">🔒</span>
+                    <span aria-hidden="true" className="leading-none">🔒</span>
                     42 Intra
                   </Badge>
                 )}
@@ -599,7 +599,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
 
         {/* SETTINGS SECTION */}
         {activeTab === 'settings' && (
-          <section id="settings" className="block">
+          <section id="settings">
             <div className="grid grid-cols-2 gap-[20px] max-[900px]:grid-cols-1">
               {/* ACCOUNT INFORMATION */}
               <Card variant="settings" hoverable={false}>
@@ -711,7 +711,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ initialTab = 'analytic
                           <div className="text-[0.68rem] text-yellow/90 font-[700]">No local Aitquiz password required</div>
                         </div>
                       </div>
-                      <p className="text-muted text-[0.72rem] leading-[1.5] m-0">
+                      <p className="text-muted text-[0.72rem] leading-[1.5]">
                         You are authenticated via <strong className="text-white">42 Intra OAuth</strong>. Your login credentials are protected by 42 School. No password is stored on this platform.
                       </p>
                       <div className="pt-[2px]">

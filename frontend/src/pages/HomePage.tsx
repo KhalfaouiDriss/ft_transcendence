@@ -213,7 +213,7 @@ export const HomePage: React.FC = () => {
 
         {/* ACTION CARDS GRID */}
         <div className="grid grid-cols-2 gap-[20px] mb-[30px] max-[650px]:grid-cols-1">
-          <Card variant="primary" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsCreateModalOpen(true)}>
+          <Card variant="primary" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsCreateModalOpen(true)}>
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={createGameBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -229,7 +229,7 @@ export const HomePage: React.FC = () => {
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsJoinModalOpen(true)}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsJoinModalOpen(true)}>
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={joinRoomBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -245,7 +245,7 @@ export const HomePage: React.FC = () => {
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={handleQuickPlay}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={handleQuickPlay}>
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={quickPlayBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -261,7 +261,7 @@ export const HomePage: React.FC = () => {
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 overflow-hidden relative min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsDiscoverModalOpen(true)}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsDiscoverModalOpen(true)}>
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={discoverRoomsBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>

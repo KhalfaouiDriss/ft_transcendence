@@ -151,10 +151,10 @@ export const LoginPage: React.FC = () => {
   return (
     <AuthContainerLayout mode="login">
       <div className="grid grid-cols-2 p-[4px] bg-black/35 rounded-[12px] mb-[22px] border border-white/5">
-        <Link to="/login" className="border-none text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
+        <Link to="/login" className="border-none py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all text-center no-underline bg-yellow !text-[#111] shadow-[0_4px_15px_rgba(250,204,21,0.25)]">
           Login
         </Link>
-        <Link to="/signup" className="border-none bg-transparent text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all duration-250 ease-in-out text-center no-underline">
+        <Link to="/signup" className="border-none bg-transparent text-muted py-[10px] px-[14px] rounded-[9px] text-[0.92rem] font-bold cursor-pointer transition-all text-center no-underline">
           Sign Up
         </Link>
       </div>

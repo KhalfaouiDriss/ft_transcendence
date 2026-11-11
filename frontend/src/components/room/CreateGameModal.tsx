@@ -183,7 +183,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selectedCategory === cat.name}
-                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow ${
+                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer ${
                     selectedCategory === cat.name
                       ? 'bg-yellow/15 text-yellow border-yellow shadow-[0_0_12px_rgba(250,204,21,0.2)]'
                       : 'bg-white/5 border-border text-muted hover:bg-white/10 hover:text-white'
@@ -223,7 +223,7 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                   type="button"
                   role="radio"
                   aria-checked={selectedSubcategory === sub.name}
-                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple ${
+                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer focus-visible:ring-purple ${
                     selectedSubcategory === sub.name
                       ? 'bg-purple/15 text-purple border-purple shadow-[0_0_12px_rgba(139,92,246,0.2)]'
                       : 'bg-white/5 border-border text-muted hover:bg-white/10 hover:text-white'

@@ -153,7 +153,7 @@ export const Modal: React.FC<ModalProps> = ({
             </div>
             {dismissible && (
               <Button variant="icon" size="custom"
-                className="w-[36px] h-[36px] min-w-[36px] min-h-[36px] rounded-[10px] border border-border bg-white/5 text-muted cursor-pointer flex items-center justify-center text-[1rem] transition-all duration-200 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
+                className="w-[36px] h-[36px] min-w-[36px] min-h-[36px] rounded-[10px] border border-border bg-white/5 text-muted cursor-pointer flex text-[1rem] transition-all duration-200 hover:bg-white/10 hover:text-white"
                 onClick={onClose}
                 aria-label="Close modal"
               >

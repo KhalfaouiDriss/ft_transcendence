@@ -70,7 +70,7 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
       maxWidth="440px"
     >
       <div className="flex flex-col gap-[20px]">
-        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
+        <p className="text-muted text-[0.95rem] leading-[1.5]">
           1. Scan the QR code below with your authenticator app (Google Authenticator, Authy, etc.):
         </p>
         
@@ -99,7 +99,7 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
           </span>
         </div>
 
-        <p className="text-muted m-0 text-[0.95rem] leading-[1.5]">
+        <p className="text-muted text-[0.95rem] leading-[1.5]">
           2. Enter the 6-digit verification code from your app to confirm setup:
         </p>
 

@@ -30,14 +30,14 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
             ⚠️
           </div>
           <div>
-            <h3 className="text-[0.95rem] font-[850] text-red-500 m-0">Permanent Action</h3>
-            <p className="text-muted text-[0.75rem] m-0 mt-[2px]">
+            <h3 className="text-[0.95rem] font-[850] text-red-500">Permanent Action</h3>
+            <p className="text-muted text-[0.75rem] mt-[2px]">
               This action cannot be reversed once confirmed.
             </p>
           </div>
         </div>
 
-        <p className="text-muted m-0 text-[0.9rem] leading-[1.6]">
+        <p className="text-muted text-[0.9rem] leading-[1.6]">
           Are you sure you want to permanently delete your Aitquiz account? All your statistics, ranking history, achievements, and account details will be permanently erased.
         </p>
 

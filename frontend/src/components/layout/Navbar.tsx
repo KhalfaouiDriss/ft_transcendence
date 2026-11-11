@@ -75,13 +75,13 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="flex items-center justify-between gap-[20px] mt-[12px] mb-[35px] px-[24px] py-[10px] min-h-[64px] rounded-[20px] bg-[#121216]/75 border border-white/10 backdrop-blur-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.25)] relative z-40 max-[820px]:px-[14px] max-[820px]:py-[10px]">
+    <header className="flex items-center justify-between gap-[20px] mt-[12px] mb-[35px] px-[24px] py-[10px] min-h-[64px] rounded-[20px] bg-[#121216]/75 border border-white/10 backdrop-blur-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.25)] relative z-40 max-[820px]:px-[14px]">
       
       <div className="flex items-center gap-[10px]">
         {/* MOBILE HAMBURGER MENU */}
         <div className="hidden max-[600px]:block" ref={mobileMenuRef}>
           <Button variant="icon" size="custom"
-            className="p-[6px] text-white bg-transparent border-none cursor-pointer rounded-[8px] hover:bg-white/10 transition-colors flex items-center justify-center"
+            className="p-[6px] text-white bg-transparent border-none cursor-pointer rounded-[8px] hover:bg-white/10 transition-colors flex"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle Navigation Menu"
             aria-expanded={isMobileMenuOpen}
@@ -101,7 +101,7 @@ export const Navbar: React.FC = () => {
 
         {/* BRAND / GAME NAME */}
         <Link to="/home" className="flex items-center m-0 gap-[12px] text-[1.35rem] font-black tracking-[-0.04em] text-white shrink-0 group no-underline">
-          <img src={logoImg} alt="Aitquiz Logo" className="h-[42px] w-auto object-contain drop-shadow-[0_0_12px_rgba(250,204,21,0.35)] shrink-0 transition-transform duration-250 ease-in-out group-hover:scale-[1.06]" />
+          <img src={logoImg} alt="Aitquiz Logo" className="h-[42px] w-auto object-contain drop-shadow-[0_0_12px_rgba(250,204,21,0.35)] shrink-0 transition-transform group-hover:scale-[1.06]" />
           <AnimatedBrandText />
         </Link>
       </div>
@@ -110,19 +110,19 @@ export const Navbar: React.FC = () => {
       <nav className="absolute left-1/2 -translate-x-1/2 flex items-center gap-[6px] p-[4px] rounded-[14px] bg-white/5 border border-white/10 max-[600px]:hidden max-[820px]:gap-[2px] max-[820px]:p-[2px]">
         <NavLink
           to="/home"
-          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all duration-250 inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
+          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
         >
           Home
         </NavLink>
         <NavLink
           to="/leaderboard"
-          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all duration-250 inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
+          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
         >
           Leaderboard
         </NavLink>
         <NavLink
           to={user ? `/profile/${user.nickname}` : '/login'}
-          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all duration-250 inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
+          className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
         >
           Profile
         </NavLink>
@@ -135,7 +135,7 @@ export const Navbar: React.FC = () => {
             <div className="relative max-[600px]:static mr-[6px] max-[600px]:mr-0" ref={notifRef}>
               <Button variant="icon" size="custom"
                 onClick={() => setIsNotifOpen((prev) => !prev)}
-                className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex items-center justify-center p-[4px] rounded-full hover:bg-white/10 transition-colors"
+                className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex p-[4px] rounded-full hover:bg-white/10 transition-colors"
                 aria-label={`Notifications${notifications.length ? ` (${notifications.length})` : ''}`}
                 aria-expanded={isNotifOpen}
               >
@@ -149,7 +149,7 @@ export const Navbar: React.FC = () => {
                 <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100] max-[600px]:fixed max-[600px]:top-[74px] max-[600px]:left-[14px] max-[600px]:right-[14px] max-[600px]:w-auto max-[600px]:max-w-none max-[600px]:shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-[600px]:bg-[#141414]/98 max-[600px]:backdrop-blur-[25px]">
                   <div className="flex justify-between items-center mb-[10px] border-b border-white/10 pb-[8px]">
                     <div>
-                      <h4 className="m-0 text-[0.9rem] font-[850] text-white">Notifications</h4>
+                      <h4 className="text-[0.9rem] font-[850] text-white">Notifications</h4>
                       <span className="text-[0.7rem] text-muted block mt-[1px]">Room activity, results & account updates</span>
                     </div>
                     {notifications && notifications.length > 0 && (
@@ -157,14 +157,14 @@ export const Navbar: React.FC = () => {
                     )}
                   </div>
                   {notifications && notifications.length > 0 ? (
-                    <ul className="list-none m-0 p-0 max-h-[260px] max-[600px]:max-h-[50vh] overflow-y-auto">
+                    <ul className="list-none max-h-[260px] max-[600px]:max-h-[50vh] overflow-y-auto">
                       {notifications.map((notif) => (
                         <li key={notif.id} className="flex gap-[10px] py-[10px] border-b border-white/5 last:border-b-0 items-start">
                           <span className={`mt-[2px] flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-[0.75rem] ${notif.kind === 'achievement' ? 'bg-yellow/15' : notif.kind === 'security' ? 'bg-purple/20' : notif.kind === 'success' ? 'bg-green/15 text-green' : 'bg-white/10 text-yellow'}`} aria-hidden="true">
                             {getNotificationIcon(notif)}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="m-0 text-[0.82rem] leading-[1.35] text-white break-words">{notif.message}</p>
+                            <p className="text-[0.82rem] leading-[1.35] text-white break-words">{notif.message}</p>
                             <time className="mt-[3px] block text-[0.68rem] text-muted" dateTime={notif.createdAt}>{formatNotificationTime(notif.createdAt)}</time>
                           </div>
                         </li>
@@ -174,7 +174,7 @@ export const Navbar: React.FC = () => {
                     <div className="py-[16px] text-center">
                       <div className="text-[1.25rem] text-yellow" aria-hidden="true">✓</div>
                       <div className="mt-[5px] text-[0.85rem] font-[800] text-white">You’re all caught up</div>
-                      <p className="m-0 mt-[4px] text-[0.72rem] leading-[1.4] text-muted">New room activity, match results, achievements, and security updates will appear here.</p>
+                      <p className="mt-[4px] text-[0.72rem] leading-[1.4] text-muted">New room activity, match results, achievements, and security updates will appear here.</p>
                     </div>
                   )}
                 </div>
@@ -183,7 +183,7 @@ export const Navbar: React.FC = () => {
 
             <div className="relative" ref={profileMenuRef}>
               <Button variant="unstyled" size="custom"
-                className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none"
+                className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5"
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                 aria-expanded={isProfileMenuOpen}
                 aria-haspopup="true"

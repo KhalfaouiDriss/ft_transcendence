@@ -55,7 +55,7 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
                 key={url}
                 type="button"
                 onClick={() => setSelectedAvatar(url)}
-                className={`relative w-[72px] h-[72px] rounded-full p-[3px] border-[2.5px] transition-all duration-250 cursor-pointer flex items-center justify-center outline-none ${
+                className={`relative w-[72px] h-[72px] rounded-full p-[3px] border-[2.5px] transition-all cursor-pointer flex items-center justify-center outline-none ${
                   isSelected
                     ? 'border-yellow bg-yellow/20 shadow-[0_0_20px_rgba(250,204,21,0.4)] scale-105'
                     : 'border-white/15 bg-white/5 hover:border-yellow/60 hover:scale-105 hover:bg-white/10'

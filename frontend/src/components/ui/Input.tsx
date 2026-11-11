@@ -42,7 +42,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const inputType = isPasswordToggleable ? (showPassword ? 'text' : 'password') : type;
     const fieldClasses = variant === 'compact'
       ? 'w-full p-[13px_14px] rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow disabled:border-white/10 disabled:bg-black/40 disabled:text-muted/80 disabled:cursor-not-allowed'
-      : 'w-full h-[48px] px-[15px] rounded-[11px] border border-border bg-black/25 text-white text-[0.9rem] font-sans transition-all duration-250 ease-in-out placeholder:text-zinc-500 focus:border-yellow focus:shadow-[0_0_0_3px_rgba(250,204,21,0.1)]';
+      : 'w-full h-[48px] px-[15px] rounded-[11px] border border-border bg-black/25 text-white text-[0.9rem] font-sans transition-all ease-in-out placeholder:text-zinc-500 focus:border-yellow focus:shadow-[0_0_0_3px_rgba(250,204,21,0.1)]';
 
     return (
       <div className={`w-full ${variant === 'default' ? 'mb-[18px]' : ''} ${className} ${wrapperClassName}`}>
@@ -72,7 +72,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             <Button variant="text" size="custom"
               type="button"
               disabled={props.disabled}
-              className="absolute right-[14px] top-1/2 -translate-y-1/2 border-none bg-transparent text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow focus-visible:ring-2 focus-visible:ring-yellow focus-visible:rounded-[4px] focus:outline-none"
+              className="absolute right-[14px] top-1/2 -translate-y-1/2 text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow focus-visible:rounded-[4px] focus:outline-none"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}

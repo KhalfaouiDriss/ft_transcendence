@@ -570,7 +570,7 @@ export const GamePage: React.FC = () => {
                 return (
                   <div
                     key={player.id || `game-player-${player.nickname}-${idx}`}
-                    className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border transition-all duration-250 overflow-visible ${
+                    className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border transition-all overflow-visible ${
                       isLeft
                         ? 'border-white/5 bg-zinc-900/60 opacity-50 grayscale'
                         : player.id === user?.id 
@@ -617,7 +617,7 @@ export const GamePage: React.FC = () => {
           </Card>
 
           {/* MAIN QUESTION CONTAINER */}
-          <Card variant="default" hoverable={false} className="flex-1 min-w-0 p-[45px_50px] rounded-[28px] flex flex-col justify-between min-h-[550px] max-[1024px]:p-[30px_25px] max-[1024px]:min-h-auto max-[800px]:p-[20px_15px]">
+          <Card variant="default" hoverable={false} className="flex-1 min-w-0 p-[45px_50px] rounded-[28px] flex flex-col justify-between min-h-[550px] max-[1024px]:p-[30px_25px] max-[800px]:p-[20px_15px]">
           <div className="flex items-center justify-between mb-[20px]">
             <Badge variant="yellow">{currentQuestion.category}</Badge>
 
