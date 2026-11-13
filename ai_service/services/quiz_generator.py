@@ -13,7 +13,9 @@ logger = logging.getLogger(__name__)
 
 async def generate_quiz(request: QuizRequest) -> QuizResponse:
     system_prompt = build_quiz_system_prompt()
-    prompt = build_quiz_prompt(request.category, request.subcategory, request.number_of_questions)
+    prompt = build_quiz_prompt(
+        request.category, request.subcategory, request.number_of_questions, request.history
+    )
     for provider in ("groq", "openrouter"):
         try:
             data = await generate_json(prompt, system_prompt, provider=provider)
