@@ -16,6 +16,7 @@ export interface GameSessionState {
   submission: 'idle' | 'submitting' | 'accepted' | 'uncertain';
   connected: boolean;
   syncing: boolean;
+  showSyncStatus: boolean;
   error: string | null;
   announcement: string;
 }
@@ -23,13 +24,13 @@ export interface GameSessionState {
 export const initialGameState: GameSessionState = {
   phase: 'loading', question: null, players: [], timing: null,
   selectedOptionId: null, submission: 'idle', connected: false,
-  syncing: true, error: null, announcement: '',
+  syncing: true, showSyncStatus: true, error: null, announcement: '',
 };
 
 export type GameAction =
   | { type: 'reset'; connected: boolean }
   | { type: 'connection'; connected: boolean }
-  | { type: 'syncing' }
+  | { type: 'syncing'; silent?: boolean }
   | { type: 'snapshot'; snapshot: GameSnapshot; now: number; preservePending?: boolean }
   | { type: 'question'; event: QuestionBroadcastEvent; now: number }
   | { type: 'scores'; event: ScoreboardBroadcastEvent }
@@ -88,17 +89,17 @@ export function mergePlayers(scores: ScoreboardBroadcastEvent['playerScores'], p
 
 export function gameReducer(state: GameSessionState, action: GameAction): GameSessionState {
   if (action.type === 'reset') return { ...initialGameState, connected: action.connected };
-  if (action.type === 'connection') return { ...state, connected: action.connected, syncing: true };
+  if (action.type === 'connection') return { ...state, connected: action.connected, syncing: true, showSyncStatus: true };
   if (state.phase === 'finished' || state.phase === 'terminated') return state;
   switch (action.type) {
-    case 'syncing': return { ...state, syncing: true };
+    case 'syncing': return { ...state, syncing: true, showSyncStatus: !action.silent };
     case 'snapshot': {
       const { game, live, requestedAt } = action.snapshot;
       if (game.status === 'FINISHED') return {
-        ...state, phase: 'finished', syncing: false, error: null,
+        ...state, phase: 'finished', syncing: false, showSyncStatus: false, error: null,
         players: mergePlayers(game.playerScores, state.players),
       };
-      if (state.question && game.currentQuestionIndex + 1 < state.question.number) return { ...state, syncing: false };
+      if (state.question && game.currentQuestionIndex + 1 < state.question.number) return { ...state, syncing: false, showSyncStatus: false };
       const event: QuestionBroadcastEvent = live ?? {
         questionIndex: game.currentQuestionIndex, totalQuestions: game.totalQuestions,
         question: game.currentQuestion!, timeRemainingSeconds: game.timeRemainingSeconds ?? 0,
@@ -113,7 +114,7 @@ export function gameReducer(state: GameSessionState, action: GameAction): GameSe
         }, players: mergePlayers(game.playerScores, state.players),
         timing: questionTiming(event, action.now, requestedAt),
         selectedOptionId: accepted ? (game.userSelectedAnswerId ?? (sameQuestion ? state.selectedOptionId : null)) : action.preservePending && sameQuestion ? state.selectedOptionId : null,
-        submission: accepted ? 'accepted' : action.preservePending && sameQuestion ? state.submission : 'idle', syncing: false,
+        submission: accepted ? 'accepted' : action.preservePending && sameQuestion ? state.submission : 'idle', syncing: false, showSyncStatus: false,
         error: sameQuestion && !accepted && state.submission === 'uncertain' ? state.error : null,
         announcement: sameQuestion ? state.announcement : `Question ${question.number} of ${question.totalQuestions}: ${question.text}.`,
       };
@@ -138,10 +139,10 @@ export function gameReducer(state: GameSessionState, action: GameAction): GameSe
     }
     case 'select': return { ...state, selectedOptionId: action.optionId, submission: 'submitting', error: null, announcement: 'Submitting your answer.' };
     case 'uncertain': return { ...state, submission: 'uncertain', error: action.message, announcement: action.message };
-    case 'error': return { ...state, phase: state.question ? state.phase : 'error', syncing: false, error: action.message };
+    case 'error': return { ...state, phase: state.question ? state.phase : 'error', syncing: false, showSyncStatus: false, error: action.message };
     case 'left': return { ...state, players: state.players.map((player) => player.id.toLowerCase() === action.playerId.toLowerCase() ? { ...player, hasLeft: true } : player) };
-    case 'finished': return { ...state, phase: 'finished', syncing: false };
-    case 'terminated': return { ...state, phase: 'terminated', syncing: false };
+    case 'finished': return { ...state, phase: 'finished', syncing: false, showSyncStatus: false };
+    case 'terminated': return { ...state, phase: 'terminated', syncing: false, showSyncStatus: false };
     case 'announce': return { ...state, announcement: action.message };
   }
 }

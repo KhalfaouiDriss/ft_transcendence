@@ -5,6 +5,7 @@ import { stompService } from '@/services/stomp.service';
 import { gameReducer, initialGameState, remainingSeconds, type GameAction } from './gameState';
 
 const ANSWER_ACK_TIMEOUT_MS = 8000;
+const FOCUS_REFRESH_DEDUP_MS = 250;
 
 export function useGameSession(roomCode: string) {
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
@@ -15,6 +16,8 @@ export function useGameSession(roomCode: string) {
     let disposed = false;
     let revision = 0;
     let requestId = 0;
+    let requestInFlight = false;
+    let lastFocusRefreshAt = -Infinity;
     let requestController: AbortController | undefined;
     let recoveryTimer: ReturnType<typeof setTimeout> | undefined;
     let answerTimer: ReturnType<typeof setTimeout> | undefined;
@@ -32,7 +35,7 @@ export function useGameSession(roomCode: string) {
     };
     const scheduleSync = (delay: number) => {
       clearTimeout(recoveryTimer);
-      if (!disposed && !terminal()) recoveryTimer = setTimeout(() => { void synchronize(); }, delay);
+      if (!disposed && !terminal()) recoveryTimer = setTimeout(() => { void synchronize(true); }, delay);
     };
     const scheduleRecovery = () => {
       const { timing, phase } = current.current;
@@ -41,13 +44,20 @@ export function useGameSession(roomCode: string) {
       // polling during the normal answering phase.
       scheduleSync(phase === 'revealed' ? 2500 : timing ? Math.max(1500, timing.deadlineMs - Date.now() + 1500) : 5000);
     };
-    const synchronize = async () => {
+    const synchronize = async (background = false) => {
       if (disposed || terminal()) return;
+      // Focus/visibility checks can share an existing request. Foreground work
+      // (manual retry, reconnect, or answer reconciliation) may supersede it.
+      if (background && requestInFlight) return;
+      const session = current.current;
+      const silent = background && Boolean(session.question) && session.connected && !session.error &&
+        (!session.syncing || !session.showSyncStatus);
       const id = ++requestId;
       const startingRevision = revision;
       requestController?.abort();
       requestController = new AbortController();
-      commit({ type: 'syncing' });
+      requestInFlight = true;
+      commit({ type: 'syncing', silent });
       try {
         const snapshot = await GameService.getSnapshot(roomCode, requestController.signal);
         if (disposed || id !== requestId || terminal()) return;
@@ -71,6 +81,8 @@ export function useGameSession(roomCode: string) {
         if (startingRevision !== revision) { scheduleSync(0); return; }
         commit({ type: 'error', message: getApiErrorMessage(error, 'Could not restore the game. Please retry.') });
         scheduleSync(5000);
+      } finally {
+        if (id === requestId) requestInFlight = false;
       }
     };
 
@@ -149,8 +161,14 @@ export function useGameSession(roomCode: string) {
       }
       if (connected) void synchronize();
     });
-    const onFocus = () => { void synchronize(); };
-    const onVisibility = () => { if (document.visibilityState === 'visible') void synchronize(); };
+    const onFocus = () => {
+      if (document.visibilityState !== 'visible' || disposed || terminal() || requestInFlight) return;
+      const now = Date.now();
+      if (now - lastFocusRefreshAt < FOCUS_REFRESH_DEDUP_MS) return;
+      lastFocusRefreshAt = now;
+      void synchronize(true);
+    };
+    const onVisibility = () => { if (document.visibilityState === 'visible') onFocus(); };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
 

@@ -104,6 +104,19 @@ export interface PersonalStats {
   currentTotalScore?: number;
 }
 
+export interface MatchResultPlayer {
+  id: string;
+  nickname: string;
+  avatarUrl: string;
+  score: number;
+  rank: number;
+}
+
+export interface MatchResults {
+  gameId: string;
+  players: MatchResultPlayer[];
+}
+
 export interface LeaderboardPlayer {
   rank: number;
   nickname: string;

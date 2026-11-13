@@ -14,6 +14,8 @@ import { useGameNavigationGuard } from '@/hooks/game/useGameNavigationGuard';
 import { useQuestionTimer } from '@/hooks/game/useQuestionTimer';
 import { normalizeRoomCode } from '@/services/room.service';
 
+const ANSWER_SUBMITTED_MESSAGE = 'Answer submitted. Waiting for the round to finish.';
+
 export const GamePage: React.FC = () => {
   // Keep the public route unchanged; its gameId parameter is a room code.
   const { gameId } = useParams<{ gameId: string }>();
@@ -33,6 +35,27 @@ export const GamePage: React.FC = () => {
   const answersDisabled = state.phase !== 'playing' || !state.connected || state.syncing ||
     state.submission !== 'idle' || timerSeconds <= 0 || navigation.isOpen || navigation.isLeaving;
   const completedRoom = useRef<string | null>(null);
+  const roundNotifications = useRef({ roomCode, questionId: '', accepted: false, expired: false });
+
+  useEffect(() => {
+    if (roundNotifications.current.roomCode !== roomCode) {
+      roundNotifications.current = { roomCode, questionId: '', accepted: false, expired: false };
+      return; // The session may still contain the previous room until its reset renders.
+    }
+    if (!state.question || state.phase !== 'playing') return;
+    if (roundNotifications.current.questionId !== state.question.id) {
+      roundNotifications.current = { roomCode, questionId: state.question.id, accepted: false, expired: false };
+    }
+    const notified = roundNotifications.current;
+    if (state.submission === 'accepted' && !notified.accepted) {
+      notified.accepted = true;
+      showToast(ANSWER_SUBMITTED_MESSAGE, 'success');
+    } else if (timerSeconds <= 0 && state.submission === 'idle' && state.connected &&
+      !state.syncing && !state.error && !notified.expired) {
+      notified.expired = true;
+      showToast('Time is up. Waiting for the server…', 'info');
+    }
+  }, [roomCode, state.question?.id, state.phase, state.submission, state.connected, state.syncing, state.error, timerSeconds, showToast]);
 
   useEffect(() => {
     if (!terminal || completedRoom.current === roomCode) return;
@@ -64,8 +87,15 @@ export const GamePage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [answersDisabled, state.question, selectOption]);
 
+  // Submission feedback is already announced by its inline status, alert, or toast.
+  const submissionAnnouncement = state.announcement === 'Submitting your answer.' ||
+    state.announcement === ANSWER_SUBMITTED_MESSAGE || Boolean(state.error && state.announcement === state.error);
   const announcement = timerSeconds === 5 && !isRevealed
-    ? 'Warning: 5 seconds remaining in this round!' : state.announcement;
+    ? 'Warning: 5 seconds remaining in this round!' : submissionAnnouncement ? '' : state.announcement;
+  const inlineStatus = state.submission === 'submitting' ? 'Submitting your answer…'
+    : state.submission === 'uncertain' ? 'Your answer has not been confirmed. Synchronize before trying again.'
+      : state.syncing && state.showSyncStatus ? 'Synchronizing game state…' : '';
+  const statusLoading = state.submission === 'submitting' || (state.syncing && state.showSyncStatus);
 
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
@@ -99,12 +129,13 @@ export const GamePage: React.FC = () => {
             </>}
           </div>
         ) : <>
-          <div role="status" className="text-muted mb-[16px]" aria-live="polite">
-            {state.submission === 'submitting' ? 'Submitting your answer…'
-              : state.submission === 'uncertain' ? 'Your answer has not been confirmed. Synchronize before trying again.'
-                : state.submission === 'accepted' ? 'Answer submitted. Waiting for the round to finish.'
-                  : state.syncing ? 'Synchronizing game state…'
-                    : timerSeconds <= 0 && !isRevealed ? 'Time is up. Waiting for the server…' : ''}
+          <div role="status" className="text-muted" aria-live="polite" aria-atomic="true">
+            {inlineStatus && (
+              <span className={`inline-flex items-center gap-[10px] mb-[16px] ${state.submission === 'uncertain' ? 'text-yellow' : ''}`}>
+                {statusLoading && state.submission !== 'uncertain' && <LoadingSpinner size="xs" variant="inline" label="" decorative />}
+                {inlineStatus}
+              </span>
+            )}
           </div>
           <div className="flex gap-[32px] items-stretch w-full max-[1024px]:flex-col-reverse">
             <GameLeaderboard players={state.players} currentUserId={user?.id} />
