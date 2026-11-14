@@ -10,9 +10,9 @@ export const ProtectedRoute: React.FC = () => {
 
   if (isInitializing) {
     return (
-      <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center' }}>
+      <main id="main-content" tabIndex={-1} data-route-loading style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center' }}>
         <LoadingSpinner size="lg" label="Loading application..." />
-      </div>
+      </main>
     );
   }
 
@@ -32,9 +32,9 @@ export const GuestRoute: React.FC = () => {
 
   if (isInitializing) {
     return (
-      <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center' }}>
+      <main id="main-content" tabIndex={-1} data-route-loading style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center' }}>
         <LoadingSpinner size="lg" label="Loading application..." />
-      </div>
+      </main>
     );
   }
 

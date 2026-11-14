@@ -12,6 +12,7 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
   min-height: 100%;
@@ -19,6 +20,7 @@ html {
 }
 
 body {
+  overflow-wrap: anywhere;
   min-height: 100vh;
   font-family: var(--font-sans);
   background:
@@ -28,6 +30,23 @@ body {
   color: var(--text);
   overflow-x: hidden;
   overflow-y: auto;
+  padding-bottom: 64px;
+}
+
+/* Long names, 200% text resizing, and user text-spacing overrides must reflow. */
+p, h1, h2, h3, h4, label, button, a, td, th { overflow-wrap: anywhere; }
+input, select, textarea { max-width: 100%; }
+
+html[data-pause-motion] *, html[data-pause-motion] *::before, html[data-pause-motion] *::after {
+  /* Do not freeze newly mounted fade-ins at their invisible first frame. */
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (forced-colors: active) {
+  button, input, select, [role="switch"] { border: 1px solid ButtonText !important; }
+  :focus-visible { outline: 2px solid Highlight !important; }
 }
 
 /* Background Glow Effects */

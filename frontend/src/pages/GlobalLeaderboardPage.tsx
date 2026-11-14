@@ -31,12 +31,15 @@ export const GlobalLeaderboardPage: React.FC = () => {
   const [myPosition, setMyPosition] = useState<LeaderboardPlayer | null>(null);
   const [loading, setLoading] = useState(true);
   const [totalPages, setTotalPages] = useState(1);
+  const [loadError, setLoadError] = useState('');
+  const [categoryError, setCategoryError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
     CategoryService.getRootCategories().then((loadedCategories) => {
       if (!cancelled) setCategories(loadedCategories);
-    });
+    }).catch(() => { if (!cancelled) setCategoryError('Category filters are unavailable. You can still browse all players.'); });
     return () => {
       cancelled = true;
     };
@@ -53,36 +56,49 @@ export const GlobalLeaderboardPage: React.FC = () => {
 
   // Fetch initial data (top 3 and my position)
   useEffect(() => {
+    let cancelled = false;
     const fetchInitial = async () => {
-      const [topRes, myPos] = await Promise.all([
+      const [topRes, myPos] = await Promise.allSettled([
         LeaderboardAPI.getLeaderboard({ page: 1, limit: 3, sort: 'rank' }),
         LeaderboardAPI.getMyPosition()
       ]);
-      if (topRes && topRes.data) setTopThree(topRes.data);
-      if (myPos) setMyPosition(myPos);
+      if (cancelled) return;
+      if (topRes.status === 'fulfilled' && topRes.value?.data) setTopThree(topRes.value.data);
+      if (myPos.status === 'fulfilled' && myPos.value) setMyPosition(myPos.value);
     };
     fetchInitial();
+    return () => { cancelled = true; };
   }, []);
 
   // Fetch leaderboard data
   useEffect(() => {
+    let cancelled = false;
     const fetchLeaderboard = async () => {
       setLoading(true);
-      const res = await LeaderboardAPI.getLeaderboard({
-        page: currentPage,
-        limit: 10,
-        search: debouncedSearch,
-        sort: sortFilter,
-        category: categoryFilter !== 'all' ? categoryFilter : undefined
-      });
-      if (res && res.data) {
-        setPlayers(res.data);
-        setTotalPages(res.totalPages);
-      }
-      setLoading(false);
+      setLoadError('');
+      try {
+        const res = await LeaderboardAPI.getLeaderboard({
+          page: currentPage,
+          limit: 10,
+          search: debouncedSearch,
+          sort: sortFilter,
+          category: categoryFilter !== 'all' ? categoryFilter : undefined
+        });
+        if (res.error) throw new Error(res.error);
+        if (!cancelled && res && res.data) {
+          setPlayers(res.data);
+          setTotalPages(res.totalPages);
+        }
+      } catch {
+        if (!cancelled) {
+          setPlayers([]);
+          setLoadError('Unable to load player rankings. Please retry.');
+        }
+      } finally { if (!cancelled) setLoading(false); }
     };
     fetchLeaderboard();
-  }, [currentPage, debouncedSearch, sortFilter, categoryFilter]);
+    return () => { cancelled = true; };
+  }, [currentPage, debouncedSearch, sortFilter, categoryFilter, attempt]);
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setCategoryFilter(e.target.value);
@@ -98,9 +114,10 @@ export const GlobalLeaderboardPage: React.FC = () => {
     <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration />
 
-      <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px] outline-none">
+      <div className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px]">
         {/* TOPBAR NAVIGATION */}
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
 
         {/* HERO */}
         <section className="text-center mb-[30px]">
@@ -118,6 +135,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
         </section>
 
         {/* FILTERS */}
+        {categoryError && <p role="status" className="text-muted mb-[12px]">{categoryError}</p>}
         <section className="flex items-center gap-[12px] mb-[35px] p-[15px] rounded-[16px] border border-border bg-white/5 max-[650px]:flex-col max-[650px]:items-stretch">
           <div className="relative flex-1">
             <Input variant="compact"
@@ -160,7 +178,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
             {/* SECOND PLACE */}
             <Card variant="plain" hoverable={false}
               className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center min-h-[245px] bg-cover bg-center max-[650px]:order-2"
-              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.7) 60%, rgba(148, 163, 184, 0.3) 100%), url(${secondBgImg})` }}
+              style={{ backgroundImage: `linear-gradient(rgba(25,23,35,0.94), rgba(25,23,35,0.94)), url(${secondBgImg})` }}
             >
               <div className="mb-[14px] text-[#d4d4d8] text-[1.7rem] font-[950]">#2</div>
               <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-[#d4d4d8]"
@@ -176,7 +194,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
             {/* FIRST PLACE */}
             <Card variant="plain" hoverable={false}
               className="relative flex flex-col items-center rounded-[22px] text-center min-h-[285px] p-[30px_25px] -translate-y-[20px] border-yellow/60 bg-cover bg-center shadow-[0_0_50px_rgba(250,204,21,0.2)] max-[650px]:order-1 max-[650px]:-translate-y-0"
-              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.65) 50%, rgba(250, 204, 21, 0.3) 100%), url(${winnerBgImg})` }}
+              style={{ backgroundImage: `linear-gradient(rgba(25,23,35,0.94), rgba(25,23,35,0.94)), url(${winnerBgImg})` }}
             >
               <div className="mb-[14px] text-yellow text-[1.7rem] font-[950]">#1</div>
               <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-yellow"
@@ -192,7 +210,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
             {/* THIRD PLACE */}
             <Card variant="plain" hoverable={false}
               className="relative flex flex-col items-center p-[25px_20px] rounded-[22px] text-center min-h-[220px] bg-cover bg-center max-[650px]:order-3"
-              style={{ backgroundImage: `linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(25, 23, 35, 0.75) 60%, rgba(180, 83, 9, 0.3) 100%), url(${thirdBgImg})` }}
+              style={{ backgroundImage: `linear-gradient(rgba(25,23,35,0.94), rgba(25,23,35,0.94)), url(${thirdBgImg})` }}
             >
               <div className="mb-[14px] text-[#d97706] text-[1.7rem] font-[950]">#3</div>
               <Avatar size={75} className="mb-[12px]" borderClassName="border-[3px] border-[#d97706]"
@@ -208,27 +226,35 @@ export const GlobalLeaderboardPage: React.FC = () => {
         )}
 
         {/* LEADERBOARD TABLE */}
-        <Card as="section" variant="plain" hoverable={false} className="overflow-x-auto rounded-[22px] bg-white/5">
-          <div className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em] max-[900px]:grid-cols-[65px_3fr_1fr_1fr] max-[900px]:[&>*:nth-child(4)]:hidden max-[650px]:min-w-[700px]">
-            <div>Rank</div>
-            <div>Player</div>
-            <div>Score</div>
-            <div>Accuracy</div>
-            <div style={{ textAlign: 'right' }}>Games</div>
+        <p role="status" aria-live="polite" className="text-muted mb-[12px]">
+          {loading ? 'Loading rankings…' : loadError ? '' : `${players.length} players shown. Page ${currentPage} of ${totalPages}.`}
+        </p>
+        {loadError && <div role="alert" className="mb-[16px] text-red flex flex-wrap items-center gap-[12px]">
+          <p>{loadError}</p><Button variant="secondary" size="sm" onClick={() => setAttempt(value => value + 1)}>Retry rankings</Button>
+        </div>}
+        <Card as="section" variant="plain" hoverable={false} tabIndex={0} role="region" aria-label="Player rankings. Scroll horizontally to see all columns." className="overflow-x-auto rounded-[22px] bg-white/5">
+          <div role="table" aria-label="Global player rankings" aria-colcount={5} className="min-w-[700px]">
+          <div role="row" className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em]">
+            <div role="columnheader">Rank</div>
+            <div role="columnheader">Player</div>
+            <div role="columnheader">Score</div>
+            <div role="columnheader">Accuracy</div>
+            <div role="columnheader" style={{ textAlign: 'right' }}>Games</div>
           </div>
 
-          <div className="w-full">
+          <div role="rowgroup" className="w-full">
             {loading ? (
-              <LoadingSpinner label="Loading players..." />
+              <div role="row"><div role="cell" aria-colspan={5}><LoadingSpinner label="Loading players..." /></div></div>
             ) : players.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2rem', opacity: 0.7 }}>No players found.</div>
+              <div role="row"><div role="cell" aria-colspan={5} className="text-center p-[32px] text-muted">{loadError ? 'Rankings unavailable.' : 'No players found.'}</div></div>
             ) : (
               players.map((player) => (
                 <div
+                  role="row"
                   key={player.username ? `${player.username}-${player.rank}` : `player-rank-${player.rank}`}
-                  className={`grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] min-h-[82px] p-[15px_25px] border-b border-white/5 transition-colors duration-200 hover:bg-white/5 max-[900px]:grid-cols-[65px_3fr_1fr_1fr] max-[900px]:[&>*:nth-child(4)]:hidden max-[650px]:min-w-[700px] last:border-b-0 ${player.isCurrentUser ? 'border-l-[3px] border-l-yellow bg-yellow/10' : ''}`}
+                  className={`grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] min-h-[82px] p-[15px_25px] border-b border-white/5 transition-colors duration-200 hover:bg-white/5 last:border-b-0 ${player.isCurrentUser ? 'border-l-[3px] border-l-yellow bg-yellow/10' : ''}`}
                 >
-                  <div className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
+                  <div role="cell" className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
                     <span className="text-text">#{player.rank}</span>
                     {player.movementType === 'up' && (
                       <span className="text-[0.62rem] text-green">↑ {player.movementValue || 1}</span>
@@ -241,7 +267,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-[13px]">
+                  <div role="cell" className="flex items-center gap-[13px]">
                     <Avatar size={43}
                       borderClassName={`border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`}
                       src={player.avatarUrl} 
@@ -253,23 +279,24 @@ export const GlobalLeaderboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div>
+                  <div role="cell">
                     <div className="text-yellow text-[0.9rem] font-[950]">{player.score.toLocaleString()}</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">points</div>
                   </div>
 
-                  <div>
+                  <div role="cell">
                     <div className="text-text text-[0.82rem] font-[850]">{player.accuracy}%</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">accuracy</div>
                   </div>
 
-                  <div style={{ textAlign: 'right' }}>
+                  <div role="cell" style={{ textAlign: 'right' }}>
                     <div className="text-text text-[0.82rem] font-[850]">{player.gamesPlayed}</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">games</div>
                   </div>
                 </div>
               ))
             )}
+          </div>
           </div>
         </Card>
 
@@ -311,6 +338,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
           </div>
         )}
       </main>
+      </div>
 
       <Footer />
     </div>

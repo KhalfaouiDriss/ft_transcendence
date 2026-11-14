@@ -53,7 +53,9 @@ export const TermsOfServicePage: React.FC = () => {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ behavior: 'instant', block: 'start' });
       setActiveSection(id);
     }
   };
@@ -153,7 +155,7 @@ export const TermsOfServicePage: React.FC = () => {
           </aside>
 
           {/* Legal Content Document */}
-          <main id="main-content" className="flex flex-col gap-[25px]">
+          <main id="main-content" tabIndex={-1} className="flex flex-col gap-[25px] min-w-0">
             <Card variant="default" className="p-[40px] max-[768px]:p-[24px] bg-dark-card/90 leading-[1.75] text-[0.95rem] text-muted">
 
               {/* SECTION 1 */}

@@ -11,6 +11,7 @@ interface EnableTwoFactorModalProps {
   onClose: () => void;
   onVerify: (code: string) => void;
   isLoading?: boolean;
+  error?: string;
 }
 
 export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
@@ -18,6 +19,7 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
   onClose,
   onVerify,
   isLoading = false,
+  error,
 }) => {
   const { generate2FASecret } = useAuth();
   const { showToast } = useToast();
@@ -92,9 +94,9 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-[10px] text-[0.85rem]">
+        <div className="flex flex-wrap items-center justify-center gap-[10px] text-[0.85rem]">
           <span className="text-muted">Manual key:</span>
-          <span className="bg-indigo-500/10 text-indigo-400 px-[10px] py-[4px] rounded-[6px] font-mono font-medium tracking-[0.5px]">
+          <span className="min-w-0 break-all bg-indigo-500/10 text-indigo-300 px-[10px] py-[4px] rounded-[6px] font-mono font-medium tracking-[0.5px]">
             {isGenerating ? '...' : manualKey}
           </span>
         </div>
@@ -108,6 +110,9 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
             label="6-Digit Verification Code"
             type="text"
             id="twoFactorCode"
+            error={error}
+            autoComplete="one-time-code"
+            inputMode="numeric"
             placeholder="123456"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}

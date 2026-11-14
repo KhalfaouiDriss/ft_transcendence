@@ -145,8 +145,8 @@ export const ProfilePage: React.FC = () => {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255, 255, 255, 0.1)" />
-                        <XAxis dataKey="gameName" stroke="rgba(255,255,255,0.3)" tick={{fill: 'rgba(255,255,255,0.5)'}} />
-                        <YAxis stroke="rgba(255,255,255,0.3)" tick={{fill: 'rgba(255,255,255,0.5)'}} />
+                        <XAxis dataKey="date" stroke="rgba(255,255,255,0.3)" tick={{fill: 'var(--muted)'}} />
+                        <YAxis stroke="rgba(255,255,255,0.3)" tick={{fill: 'var(--muted)'}} />
                         <Tooltip
                           contentStyle={{ backgroundColor: 'var(--card-bg)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '8px' }}
                           itemStyle={{ color: 'var(--text-primary)' }}
@@ -157,6 +157,19 @@ export const ProfilePage: React.FC = () => {
                   );
                 })()}
               </div>
+
+              {!!stats?.scoreHistory?.length && (
+                <details className="mt-[12px] text-muted text-[0.85rem]">
+                  <summary className="cursor-pointer text-yellow">View score history as a table</summary>
+                  <table className="w-full mt-[10px] text-left">
+                    <caption className="sr-only">Scores from your five most recent games</caption>
+                    <thead><tr><th scope="col">Game</th><th scope="col">Score</th></tr></thead>
+                    <tbody>{stats.scoreHistory.slice(-5).map((entry, index) => (
+                      <tr key={index}><th scope="row" className="font-normal">{entry.date}</th><td>{entry.score}</td></tr>
+                    ))}</tbody>
+                  </table>
+                </details>
+              )}
 
               <div className="flex justify-between mt-[10px] text-muted text-[0.65rem]">
                 <span>Recent Games</span>
@@ -285,7 +298,8 @@ export const ProfilePage: React.FC = () => {
                 achievements.map((ach) => {
                   const bg = getAchievementBg(ach);
                   return (
-                    <Card variant="plain" hoverable={false} key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: bg ? `linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.8)), url(${bg})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent', opacity: ach.unlockedAt ? 1 : 0.5 }}>
+                    <Card variant="plain" hoverable={false} key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: bg ? `linear-gradient(rgba(0,0,0,0.92), rgba(0,0,0,0.92)), url(${bg})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent' }}>
+                      <span className="text-[0.75rem] text-muted">{ach.unlockedAt ? 'Unlocked' : 'Locked'}</span>
                       {ach.icon && <div className="achievement-icon" style={{ fontSize: '2rem', marginBottom: '10px' }}>{ach.icon}</div>}
                       <div className="achievement-info" style={{ marginTop: ach.icon ? '0' : '30px' }}>
                         <div className="achievement-name" style={{ fontWeight: 'bold', marginBottom: '5px' }}>{ach.name}</div>

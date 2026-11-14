@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
+import { RouteAccessibility } from '@/components/layout/RouteAccessibility';
 import { ProtectedRoute, GuestRoute } from '@/layouts/RouteGuards';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
@@ -24,16 +25,16 @@ const GlobalLeaderboardPage = lazy(() => import('@/pages/GlobalLeaderboardPage')
 const SuspenseWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Suspense
     fallback={
-      <div className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c]">
+      <main id="main-content" tabIndex={-1} data-route-loading className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c]">
         <LoadingSpinner size="lg" label="Loading page..." />
-      </div>
+      </main>
     }
   >
     {children}
   </Suspense>
 );
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter([{ element: <><RouteAccessibility /><Outlet /></>, children: [
   // Public Routes
   {
     path: '/',
@@ -160,4 +161,4 @@ export const router = createBrowserRouter([
     path: '*',
     element: <Navigate to="/" replace />,
   },
-]);
+]}]);

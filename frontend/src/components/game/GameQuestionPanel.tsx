@@ -31,7 +31,7 @@ export const GameQuestionPanel: React.FC<GameQuestionPanelProps> = ({
       color={timerSeconds <= 3 ? 'red' : 'yellow'} height={4} className="mb-[30px]"
     />
     <h2 className="text-[clamp(1.6rem,3.5vw,2.5rem)] leading-[1.35] tracking-[-0.04em] text-white mb-[35px]">{question.text}</h2>
-    <div role="group" aria-label={`Question ${question.number} answer options`} className="grid grid-cols-2 gap-[16px] max-[800px]:grid-cols-1">
+    <div data-game-answers role="group" aria-label={`Question ${question.number} answer options`} className="grid grid-cols-2 gap-[16px] max-[800px]:grid-cols-1">
       {question.options.map((option, index) => (
         <QuestionOptionCard key={option.id} option={option} index={index}
           isSelected={selectedOptionId === option.id} isRevealed={isRevealed}

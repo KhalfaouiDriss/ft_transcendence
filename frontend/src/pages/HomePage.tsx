@@ -191,7 +191,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <Card variant="rank" className="min-w-[280px] max-[950px]:w-full">
+          <Card variant="rank" className="min-w-0 w-[280px] max-w-full max-[950px]:w-full">
             <div className="flex justify-between items-center mb-[12px]">
               <span className="text-muted text-[0.8rem] font-bold">GLOBAL RANK</span>
               <span className="text-[2.3rem] font-black text-yellow">
@@ -213,7 +213,7 @@ export const HomePage: React.FC = () => {
 
         {/* ACTION CARDS GRID */}
         <div className="grid grid-cols-2 gap-[20px] mb-[30px] max-[650px]:grid-cols-1">
-          <Card variant="primary" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsCreateModalOpen(true)}>
+          <Card variant="primary" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] hover:-translate-y-1 transition-transform">
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={createGameBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -223,13 +223,13 @@ export const HomePage: React.FC = () => {
                 <h3 className="text-[1.3rem] mb-[8px] text-white">Create Game</h3>
                 <p className="text-white/85 leading-[1.6] text-[0.88rem]">Generate a public or private room<br/>with custom AI categories and timer rules.</p>
               </div>
-              <Button variant="primary" size="sm" style={{ marginTop: 15 }}>
+              <Button variant="primary" size="sm" style={{ marginTop: 15 }} onClick={() => setIsCreateModalOpen(true)}>
                 Create Room →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsJoinModalOpen(true)}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] hover:-translate-y-1 transition-transform">
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={joinRoomBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -239,13 +239,13 @@ export const HomePage: React.FC = () => {
                 <h3 className="text-[1.3rem] mb-[8px] text-white">Join Private Room</h3>
                 <p className="text-white/85 leading-[1.6] text-[0.88rem]">Enter a unique 4-character room code<br/>to join your friends' private lobby.</p>
               </div>
-              <Button variant="secondary" size="sm" style={{ marginTop: 15 }}>
+              <Button variant="secondary" size="sm" style={{ marginTop: 15 }} onClick={() => setIsJoinModalOpen(true)}>
                 Enter Code →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={handleQuickPlay}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] hover:-translate-y-1 transition-transform">
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={quickPlayBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -255,13 +255,13 @@ export const HomePage: React.FC = () => {
                 <h3 className="text-[1.3rem] mb-[8px] text-white">Quick Play</h3>
                 <p className="text-white/85 leading-[1.6] text-[0.88rem]">Jump instantly into the highest activity<br/>public trivia room available right now.</p>
               </div>
-              <Button variant="outline" size="sm" style={{ marginTop: 15 }}>
+              <Button variant="outline" size="sm" style={{ marginTop: 15 }} onClick={handleQuickPlay}>
                 Play Now →
               </Button>
             </div>
           </Card>
 
-          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] cursor-pointer hover:-translate-y-1 transition-transform" onClick={() => setIsDiscoverModalOpen(true)}>
+          <Card variant="action" className="!p-0 bg-transparent border-yellow/40 min-h-[250px] hover:-translate-y-1 transition-transform">
             <div className="absolute inset-0 w-full h-full z-[1]">
               <img src={discoverRoomsBgImg} alt="" className="w-full h-full object-cover object-right opacity-40" />
               <div className="absolute inset-0 w-full h-full bg-[linear-gradient(115deg,rgba(25,23,35,1)_25%,rgba(25,23,35,0.75)_55%,rgba(250,204,21,0.15)_100%)] z-[2]"></div>
@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
                 <h3 className="text-[1.3rem] mb-[8px] text-white">Discover Rooms</h3>
                 <p className="text-white/85 leading-[1.6] text-[0.88rem]">Explore all live open trivia lobbies,<br/>filter categories, or host a public match.</p>
               </div>
-              <Button variant="secondary" size="sm" style={{ marginTop: 15 }}>
+              <Button variant="secondary" size="sm" style={{ marginTop: 15 }} onClick={() => setIsDiscoverModalOpen(true)}>
                 Browse Rooms ({rooms.length}) →
               </Button>
             </div>

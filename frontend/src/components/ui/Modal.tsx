@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/ui/Button';
 import { createPortal } from 'react-dom';
+import { isolateModal, isTopModal } from './modalIsolation';
 
 interface ModalBaseProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ export const Modal: React.FC<ModalProps> = ({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
+  const subtitleId = useId();
 
   // Inline callbacks must not restart the focus/scroll lifecycle on re-renders.
   useEffect(() => {
@@ -45,21 +47,22 @@ export const Modal: React.FC<ModalProps> = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const layer = modalRef.current?.parentElement;
+    if (!layer) return;
 
     // 1. Save previously focused element to restore upon closure
     previousFocusRef.current = document.activeElement as HTMLElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseIsolation = isolateModal(layer);
 
     const getFocusableElements = () => Array.from(
       modalRef.current?.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]'
       ) ?? []
-    ).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.offsetParent !== null);
+    ).filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') && el.getClientRects().length > 0);
 
     // 2. Focus first interactive element inside modal (or modal itself)
     const timer = setTimeout(() => {
-      if (modalRef.current) {
+      if (modalRef.current && isTopModal(layer)) {
         const focusable = getFocusableElements();
         if (focusable.length > 0) {
           focusable[0].focus();
@@ -71,6 +74,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     // 3. Focus trap and Escape key listener
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!isTopModal(layer)) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         if (dismissible) onCloseRef.current?.();
@@ -103,14 +107,22 @@ export const Modal: React.FC<ModalProps> = ({
       }
     };
 
+    const containFocus = (event: FocusEvent) => {
+      if (isTopModal(layer) && !modalRef.current?.contains(event.target as Node)) {
+        (getFocusableElements()[0] ?? modalRef.current)?.focus();
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', containFocus);
 
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = previousOverflow;
+      releaseIsolation();
       window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', containFocus);
       // Restore focus to original trigger element
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+      if (previousFocusRef.current?.isConnected && !previousFocusRef.current.closest('[inert]')) {
         previousFocusRef.current.focus();
       }
     };
@@ -132,7 +144,7 @@ export const Modal: React.FC<ModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy ?? (title ? titleId : undefined)}
-        aria-describedby={describedBy}
+        aria-describedby={describedBy ?? (subtitle ? subtitleId : undefined)}
       >
         {(title || subtitle) && (
           <div className="flex items-start justify-between mb-[24px] max-[640px]:mb-[18px] gap-[12px]">
@@ -146,7 +158,7 @@ export const Modal: React.FC<ModalProps> = ({
                 </h2>
               )}
               {subtitle && (
-                <p className="text-muted text-[0.88rem] max-[440px]:text-[0.8rem] leading-[1.45]">
+                <p id={subtitleId} className="text-muted text-[0.88rem] max-[440px]:text-[0.8rem] leading-[1.45]">
                   {subtitle}
                 </p>
               )}

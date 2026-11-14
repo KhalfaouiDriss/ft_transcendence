@@ -21,10 +21,10 @@ export default {
         text: '#f5f5f5',
         muted: '#a1a1aa',
         border: 'rgba(255, 255, 255, 0.1)',
-        purple: '#8b5cf6',
+        purple: '#c4b5fd',
         green: '#22c55e',
-        red: '#ef4444',
-        danger: '#ef4444',
+        red: { DEFAULT: '#fca5a5', 500: '#fca5a5' },
+        danger: '#fca5a5',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],

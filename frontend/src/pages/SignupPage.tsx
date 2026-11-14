@@ -179,6 +179,7 @@ export const SignupPage: React.FC = () => {
               <Input
                 label="First Name"
                 id="firstName"
+                autoComplete="given-name"
                 placeholder="Aymane"
                 maxLength={50}
                 value={formData.firstName}
@@ -189,6 +190,7 @@ export const SignupPage: React.FC = () => {
               <Input
                 label="Last Name"
                 id="lastName"
+                autoComplete="family-name"
                 placeholder="Doe"
                 maxLength={50}
                 value={formData.lastName}
@@ -202,6 +204,7 @@ export const SignupPage: React.FC = () => {
               <Input
                 label="Nickname"
                 id="nickname"
+                autoComplete="nickname"
                 placeholder="quizmaster99"
                 maxLength={10}
                 value={formData.nickname}
@@ -213,6 +216,7 @@ export const SignupPage: React.FC = () => {
                 label="Email"
                 type="email"
                 id="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={formData.email}
                 onChange={handleChange}
@@ -226,6 +230,7 @@ export const SignupPage: React.FC = () => {
                 label="Password"
                 type="password"
                 id="password"
+                autoComplete="new-password"
                 placeholder="Create password"
                 value={formData.password}
                 onChange={handleChange}
@@ -237,6 +242,7 @@ export const SignupPage: React.FC = () => {
                 label="Confirm Password"
                 type="password"
                 id="confirmPassword"
+                autoComplete="new-password"
                 placeholder="Repeat password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
@@ -288,6 +294,8 @@ export const SignupPage: React.FC = () => {
               label="Verification Code"
               type="text"
               id="signupOtp"
+              autoComplete="one-time-code"
+              inputMode="numeric"
               placeholder="Enter code"
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value)}

@@ -86,12 +86,13 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
       </div>
 
       <div className="flex-1 flex flex-col gap-[8px]">
+        {isSelected && !isRevealed && <span aria-hidden="true" className="text-yellow text-[0.75rem] font-bold">Selected</span>}
         <div className="flex items-center justify-between gap-[12px]">
           <span className="text-[1.05rem] font-[600] leading-[1.4]">{option.text}</span>
           {!isRevealed && !disabled && (
             <kbd
               className="text-[0.72rem] font-bold px-[7px] py-[2px] rounded-[6px] bg-white/5 border border-white/10 text-muted shrink-0 hidden sm:inline-block"
-              title={`Press ${optionLetter} or ${index + 1} on your keyboard`}
+              title={`Press ${optionLetter} or ${index + 1} while an answer option has keyboard focus`}
             >
               Key [{optionLetter}]
             </kbd>

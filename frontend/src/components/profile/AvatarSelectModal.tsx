@@ -13,6 +13,7 @@ interface AvatarSelectModalProps {
   currentAvatarUrl?: string;
   onSelectAvatar: (avatarUrl: string) => Promise<void> | void;
   isLoading?: boolean;
+  error?: string;
 }
 
 export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
@@ -21,6 +22,7 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
   currentAvatarUrl = '',
   onSelectAvatar,
   isLoading = false,
+  error,
 }) => {
   const [selectedAvatar, setSelectedAvatar] = useState<string>(currentAvatarUrl);
 
@@ -47,6 +49,7 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
       maxWidth="500px"
     >
       <div className="flex flex-col gap-[20px]">
+        {error && <p role="alert" className="text-red">{error}</p>}
         <div className="grid grid-cols-5 max-[500px]:grid-cols-3 gap-[16px] py-[10px] justify-items-center">
           {STATIC_AVATARS.map((url, idx) => {
             const isSelected = selectedAvatar === url;

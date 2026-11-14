@@ -15,7 +15,7 @@ const variantClasses = {
   secondary: 'text-white border-border bg-white/5 hover:bg-white/10 hover:border-yellow/30 hover:-translate-y-[3px]',
   outline: 'text-yellow border-yellow/40 bg-transparent hover:bg-yellow/10 hover:-translate-y-[2px]',
   ghost: 'text-muted bg-transparent hover:text-white hover:bg-white/5',
-  danger: 'bg-red/15 text-red border-red/30 hover:bg-red hover:text-white hover:-translate-y-[2px]',
+  danger: 'bg-red/15 text-red border-red/30 hover:bg-red hover:text-[#111] hover:-translate-y-[2px]',
   oauth: 'bg-white/5 text-white border-border font-bold hover:bg-white/10 hover:border-yellow/40 hover:-translate-y-[2px]',
   icon: 'inline-flex items-center justify-center',
   text: 'bg-transparent border-none',
@@ -28,6 +28,15 @@ const sizeClasses = {
   lg: 'px-[30px] py-[16px] text-[1.05rem] rounded-[14px]',
   custom: '',
 };
+
+// Links share button styling without nesting interactive elements.
+export function buttonClassName({ variant = 'primary', size = 'md', fullWidth = false, className = '' }:
+  Pick<ButtonProps, 'variant' | 'size' | 'fullWidth' | 'className'> = {}) {
+  const isMinimal = variant === 'unstyled' || variant === 'icon' || variant === 'text';
+  const focus = 'focus-visible:ring-2 focus-visible:ring-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none disabled:cursor-not-allowed disabled:!transform-none disabled:!shadow-none';
+  const base = isMinimal ? focus : `font-sans no-underline font-bold transition-all duration-[250ms] ease-in-out inline-flex items-center justify-center gap-[10px] cursor-pointer border border-transparent select-none whitespace-normal text-center disabled:opacity-60 ${focus}`;
+  return [base, variantClasses[variant], sizeClasses[size], fullWidth ? 'w-full' : '', className].filter(Boolean).join(' ');
+}
 
 export const Button: React.FC<ButtonProps> = ({
   children,
@@ -43,18 +52,7 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const isMinimal = variant === 'unstyled' || variant === 'icon' || variant === 'text';
-  const focusClasses = 'focus-visible:ring-2 focus-visible:ring-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808] focus-visible:outline-none disabled:cursor-not-allowed disabled:!transform-none disabled:!shadow-none';
-  const baseClasses = isMinimal ? focusClasses : `font-sans no-underline font-bold transition-all duration-[250ms] ease-in-out inline-flex items-center justify-center gap-[10px] cursor-pointer border border-transparent select-none whitespace-nowrap disabled:opacity-60 ${focusClasses}`;
-  
-  const classNames = [
-    baseClasses,
-    variantClasses[variant],
-    sizeClasses[size],
-    fullWidth ? 'w-full' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const classNames = buttonClassName({ variant, size, fullWidth, className });
 
   return (
     <button
@@ -65,7 +63,7 @@ export const Button: React.FC<ButtonProps> = ({
       {...props}
     >
       {isLoading ? (
-        <LoadingSpinner size="xs" variant="inline" tone="current" />
+        <><LoadingSpinner size="xs" variant="inline" tone="current" label="" decorative /><span className="sr-only">{children}</span></>
       ) : (
         <>
           {leftIcon && <span aria-hidden="true">{leftIcon}</span>}

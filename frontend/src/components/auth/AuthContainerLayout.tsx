@@ -17,7 +17,7 @@ export const AuthContainerLayout: React.FC<AuthLayoutProps> = ({
   const isForgot = mode === 'forgot-password';
 
   return (
-    <main className="min-h-screen w-full flex flex-col justify-center items-center py-[40px] px-[20px] relative overflow-y-auto overflow-x-hidden">
+    <main id="main-content" tabIndex={-1} className="min-h-screen w-full flex flex-col justify-center items-center py-[40px] px-[20px] relative overflow-y-auto overflow-x-hidden">
       <BackgroundDecoration />
 
       <div className={`w-full max-w-[1050px] my-auto grid grid-cols-2 gap-[35px] items-center z-10 transition-all duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-[850px]:grid-cols-1 max-[850px]:max-w-[520px] max-[850px]:my-[16px] ${

@@ -34,6 +34,11 @@ export const Navbar: React.FC = () => {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        for (const ref of [profileMenuRef, notifRef, mobileMenuRef]) {
+          if (ref.current?.querySelector('[data-navbar-panel]') && ref.current.contains(document.activeElement)) {
+            ref.current.querySelector<HTMLButtonElement>('button')?.focus();
+          }
+        }
         setIsProfileMenuOpen(false);
         setIsNotifOpen(false);
         setIsMobileMenuOpen(false);
@@ -75,7 +80,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="flex items-center justify-between gap-[20px] mt-[12px] mb-[35px] px-[24px] py-[10px] min-h-[64px] rounded-[20px] bg-[#121216]/75 border border-white/10 backdrop-blur-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.25)] relative z-40 max-[820px]:px-[14px]">
+    <header className="flex flex-wrap items-center justify-between gap-[20px] max-[440px]:gap-[8px] mt-[12px] mb-[35px] px-[24px] py-[10px] min-h-[64px] rounded-[20px] bg-[#121216]/75 border border-white/10 backdrop-blur-[20px] shadow-[0_10px_30px_rgba(0,0,0,0.25)] relative z-40 max-[820px]:px-[14px]">
       
       <div className="flex items-center gap-[10px]">
         {/* MOBILE HAMBURGER MENU */}
@@ -91,23 +96,23 @@ export const Navbar: React.FC = () => {
           </Button>
           
           {isMobileMenuOpen && (
-            <div id="mobile-navigation-menu" className="absolute top-[68px] left-[14px] right-[14px] bg-[#141414]/95 backdrop-blur-[20px] border border-white/10 rounded-[14px] p-[10px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50 flex flex-col gap-[6px]">
+            <nav data-navbar-panel id="mobile-navigation-menu" aria-label="Main navigation" className="absolute top-[68px] left-[14px] right-[14px] bg-[#141414]/95 backdrop-blur-[20px] border border-white/10 rounded-[14px] p-[10px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50 flex flex-col gap-[6px]">
               <NavLink to="/home" className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Home</NavLink>
               <NavLink to="/leaderboard" className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Leaderboard</NavLink>
               <NavLink to={user ? `/profile/${user.nickname}` : '/login'} className={({ isActive }) => `flex items-center px-[14px] py-[10px] rounded-[10px] text-[0.88rem] font-[750] no-underline transition-all duration-200 ${isActive ? 'bg-yellow text-[#111]' : 'text-white hover:bg-white/10'}`} onClick={() => setIsMobileMenuOpen(false)}>Profile</NavLink>
-            </div>
+            </nav>
           )}
         </div>
 
         {/* BRAND / GAME NAME */}
-        <Link to="/home" className="flex items-center m-0 gap-[12px] text-[1.35rem] font-black tracking-[-0.04em] text-white shrink-0 group no-underline">
+        <Link to="/home" aria-label="Aitquiz home" className="flex items-center m-0 gap-[12px] text-[1.35rem] font-black tracking-[-0.04em] text-white shrink-0 group no-underline">
           <img src={logoImg} alt="Aitquiz Logo" className="h-[42px] w-auto object-contain drop-shadow-[0_0_12px_rgba(250,204,21,0.35)] shrink-0 transition-transform group-hover:scale-[1.06]" />
-          <AnimatedBrandText />
+          <AnimatedBrandText className="max-[440px]:hidden" />
         </Link>
       </div>
 
       {/* NAVIGATION LINKS: HOME | LEADERBOARD | PROFILE */}
-      <nav className="absolute left-1/2 -translate-x-1/2 flex items-center gap-[6px] p-[4px] rounded-[14px] bg-white/5 border border-white/10 max-[600px]:hidden max-[820px]:gap-[2px] max-[820px]:p-[2px]">
+      <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-[6px] p-[4px] rounded-[14px] bg-white/5 border border-white/10 max-[600px]:hidden max-[820px]:gap-[2px] max-[820px]:p-[2px]">
         <NavLink
           to="/home"
           className={({ isActive }) => `px-[18px] py-[8px] rounded-[10px] text-muted text-[0.84rem] font-[750] no-underline transition-all inline-flex items-center gap-[6px] whitespace-nowrap hover:text-white hover:bg-white/10 max-[820px]:px-[12px] max-[820px]:py-[7px] max-[820px]:text-[0.78rem] ${isActive ? '!text-[#111] !bg-yellow shadow-[0_4px_15px_rgba(250,204,21,0.3)]' : ''}`}
@@ -129,7 +134,7 @@ export const Navbar: React.FC = () => {
       </nav>
 
       {/* ACTIONS: USER PROFILE PIC & DROPDOWN */}
-      <div className="flex items-center gap-[14px] shrink-0">
+      <div className="flex items-center gap-[14px] max-[600px]:gap-[6px] shrink-0">
         {user && (
           <>
             <div className="relative max-[600px]:static mr-[6px] max-[600px]:mr-0" ref={notifRef}>
@@ -138,6 +143,7 @@ export const Navbar: React.FC = () => {
                 className="bg-transparent border-none text-white text-[1.2rem] cursor-pointer relative flex p-[4px] rounded-full hover:bg-white/10 transition-colors"
                 aria-label={`Notifications${notifications.length ? ` (${notifications.length})` : ''}`}
                 aria-expanded={isNotifOpen}
+                aria-controls="notification-panel"
               >
                 <img src={notificationImg} alt="Notifications" className="w-[22px] h-[22px] block" />
                 {notifications && notifications.length > 0 && (
@@ -146,7 +152,7 @@ export const Navbar: React.FC = () => {
               </Button>
               
               {isNotifOpen && (
-                <div className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100] max-[600px]:fixed max-[600px]:top-[74px] max-[600px]:left-[14px] max-[600px]:right-[14px] max-[600px]:w-auto max-[600px]:max-w-none max-[600px]:shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-[600px]:bg-[#141414]/98 max-[600px]:backdrop-blur-[25px]">
+                <div data-navbar-panel id="notification-panel" className="absolute top-[120%] right-0 bg-[#141414] border border-white/10 rounded-[14px] w-[320px] max-w-[calc(100vw-32px)] p-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.5)] z-[100] max-[600px]:fixed max-[600px]:top-[74px] max-[600px]:left-[14px] max-[600px]:right-[14px] max-[600px]:w-auto max-[600px]:max-w-none max-[600px]:shadow-[0_20px_50px_rgba(0,0,0,0.8)] max-[600px]:bg-[#141414]/98 max-[600px]:backdrop-blur-[25px]">
                   <div className="flex justify-between items-center mb-[10px] border-b border-white/10 pb-[8px]">
                     <div>
                       <h4 className="text-[0.9rem] font-[850] text-white">Notifications</h4>
@@ -186,7 +192,7 @@ export const Navbar: React.FC = () => {
                 className="flex items-center gap-[10px] border-none bg-transparent text-white cursor-pointer px-[8px] py-[4px] rounded-[12px] transition-colors duration-200 hover:bg-white/5"
                 onClick={() => setIsProfileMenuOpen((prev) => !prev)}
                 aria-expanded={isProfileMenuOpen}
-                aria-haspopup="true"
+                aria-controls="profile-menu-panel"
                 aria-label={`User profile menu for ${user.nickname}`}
               >
                 <Avatar src={user.avatarUrl} name={user.nickname} size="md" />
@@ -197,7 +203,7 @@ export const Navbar: React.FC = () => {
               </Button>
 
               {isProfileMenuOpen && (
-                <div className="absolute top-[52px] right-0 w-[160px] p-[6px] rounded-[14px] border border-white/10 bg-[#141414]/95 backdrop-blur-[20px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50">
+                <div data-navbar-panel id="profile-menu-panel" className="absolute top-[52px] right-0 w-[160px] p-[6px] rounded-[14px] border border-white/10 bg-[#141414]/95 backdrop-blur-[20px] shadow-[0_15px_40px_rgba(0,0,0,0.5)] z-50">
                   <Button variant="unstyled" size="custom" className="flex items-center gap-[10px] px-[14px] py-[10px] rounded-[10px] text-white text-[0.88rem] font-sans bg-transparent border-none w-full cursor-pointer text-left font-[750] transition-all duration-200 no-underline box-border hover:bg-[#ff3232]/10 hover:text-[#ff6b6b]" onClick={handleLogout}>
                     <img src={logoutImg} alt="Log Out" className="w-[16px] h-[16px]" /> Log Out
                   </Button>

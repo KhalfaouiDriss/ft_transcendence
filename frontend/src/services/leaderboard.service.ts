@@ -50,7 +50,7 @@ export const LeaderboardAPI = {
       
       // Handle error or empty response
       if (!res || !res.success || !res.data || !res.data.content) {
-        return { data: [], totalPages: 1, totalElements: 0 };
+        return { data: [], totalPages: 1, totalElements: 0, error: 'Player rankings are unavailable.' };
       }
 
       // Map backend data to frontend component model
@@ -69,12 +69,13 @@ export const LeaderboardAPI = {
       }));
 
       return { 
+        error: null,
         data: transformedPlayers, 
         totalPages: res.data.totalPages === 0 ? 1 : res.data.totalPages,
         totalElements: res.data.totalElements || 0,
       };
     } catch {
-      return { data: [], totalPages: 1, totalElements: 0 };
+      return { data: [], totalPages: 1, totalElements: 0, error: 'Unable to load player rankings. Please retry.' };
     }
   },
   

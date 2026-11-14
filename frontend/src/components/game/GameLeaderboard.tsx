@@ -16,7 +16,7 @@ export const GameLeaderboard: React.FC<{ players: Player[]; currentUserId?: stri
           const isLeft = Boolean(player.hasLeft);
           return (
             <div key={player.id} className={`w-full relative p-[14px_16px] flex items-center gap-[14px] rounded-[16px] border transition-all overflow-visible ${
-              isLeft ? 'border-white/5 bg-zinc-900/60 opacity-50 grayscale'
+              isLeft ? 'border-white/5 bg-zinc-900/60 grayscale'
                 : player.id === currentUserId ? 'border-yellow/55 bg-[linear-gradient(135deg,rgba(250,204,21,0.12),rgba(255,255,255,0.04))]'
                   : 'border-border bg-white/5'
             }`}>
@@ -34,7 +34,7 @@ export const GameLeaderboard: React.FC<{ players: Player[]; currentUserId?: stri
                   </div>
                   {isLeft && <Badge variant="muted" size="custom" className="text-[0.62rem] !font-bold px-1.5 py-0.5 !rounded">LEFT</Badge>}
                 </div>
-                <div className={`mt-[3px] text-[0.82rem] font-[700] ${isLeft ? 'text-zinc-500' : 'text-yellow'}`}>
+                <div className={`mt-[3px] text-[0.82rem] font-[700] ${isLeft ? 'text-muted' : 'text-yellow'}`}>
                   {player.score.toLocaleString()} PTS
                 </div>
               </div>

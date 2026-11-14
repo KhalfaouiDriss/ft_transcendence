@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BackgroundDecoration } from '@/components/layout/BackgroundDecoration';
 import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/Button';
+import { Button, buttonClassName } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { AnimatedBrandText } from '@/components/ui/AnimatedBrandText';
@@ -12,7 +12,9 @@ export const LandingPage: React.FC = () => {
   const scrollToAbout = () => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: 'smooth' });
+      aboutSection.tabIndex = -1;
+      aboutSection.focus({ preventScroll: true });
+      aboutSection.scrollIntoView({ behavior: 'instant' });
     }
   };
 
@@ -21,7 +23,8 @@ export const LandingPage: React.FC = () => {
       <BackgroundDecoration showWordTrains />
 
       {/* HERO */}
-      <main id="main-content" tabIndex={-1} className="min-h-screen flex flex-col items-center justify-center text-center pt-[60px] px-[20px] pb-[40px] relative outline-none">
+      <main id="main-content" tabIndex={-1}>
+      <section className="min-h-screen flex flex-col items-center justify-center text-center pt-[60px] px-[20px] pb-[40px] relative">
         <div className="max-w-[900px] relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-[10px] text-[1.4rem] font-extrabold tracking-[-0.04em] mb-[35px]">
             <img src={logoImg} alt="Aitquiz Logo" className="h-[48px] w-auto object-contain drop-shadow-[0_0_20px_rgba(250,204,21,0.4)]" />
@@ -41,16 +44,12 @@ export const LandingPage: React.FC = () => {
           </p>
 
           <div className="mt-[40px] flex justify-center gap-[15px] flex-wrap">
-            <Link to="/login" style={{ textDecoration: 'none' }}>
-              <Button variant="primary" size="lg">
-                Start Playing →
-              </Button>
+            <Link to="/login" className={buttonClassName({ size: 'lg' })}>
+              Start Playing →
             </Link>
 
-            <a href="#about" onClick={scrollToAbout} style={{ textDecoration: 'none' }}>
-              <Button variant="secondary" size="lg" className="relative overflow-hidden !bg-gradient-to-br !from-white/[0.085] !to-white/[0.025] backdrop-blur-[20px] !border !border-border shadow-[0_4px_20px_rgba(0,0,0,0.2)] hover:!bg-gradient-to-br hover:!from-white/[0.14] hover:!to-white/5 hover:!border-yellow/40 hover:shadow-[0_8px_30px_rgba(250,204,21,0.15)]">
+            <a href="#about" className={buttonClassName({ variant: 'secondary', size: 'lg' })}>
                 Discover Aitquiz <span className="inline-block text-yellow font-black animate-arrow-bounce">↓</span>
-              </Button>
             </a>
           </div>
 
@@ -61,7 +60,7 @@ export const LandingPage: React.FC = () => {
             Scroll to explore <span className="inline-block text-yellow font-extrabold animate-arrow-pulse">↓</span>
           </Button>
         </div>
-      </main>
+      </section>
 
       {/* ABOUT SECTION */}
       <section id="about" className="py-[120px] max-[800px]:py-[90px] px-[20px] max-w-[1200px] mx-auto">
@@ -120,13 +119,12 @@ export const LandingPage: React.FC = () => {
           leaderboard.
         </p>
 
-        <Link to="/login" style={{ textDecoration: 'none' }}>
-          <Button variant="primary" size="lg">
-            Enter Aitquiz →
-          </Button>
+        <Link to="/login" className={buttonClassName({ size: 'lg' })}>
+          Enter Aitquiz →
         </Link>
       </Card>
 
+      </main>
       <Footer />
     </div>
   );

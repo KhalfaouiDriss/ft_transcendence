@@ -64,7 +64,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             type={inputType}
             aria-invalid={error ? true : ariaInvalid}
             aria-describedby={mergedDescription}
-            className={`${fieldClasses} outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none ${
+            className={`${fieldClasses} ${error ? '' : '!border-zinc-500'} outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none ${
               leftIcon ? '!pl-[42px]' : ''
             } ${isPasswordToggleable ? '!pr-[65px]' : ''} ${error ? '!border-red shadow-[0_0_0_3px_rgba(239,68,68,0.1)]' : ''} ${inputClassName}`}
           />

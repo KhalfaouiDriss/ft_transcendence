@@ -48,7 +48,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
       <div className="flex flex-col gap-[20px] max-h-[72vh] overflow-y-auto pr-[5px] custom-scrollbar">
         {/* ACTION / SEARCH BAR */}
         <div className="flex items-center justify-between gap-[15px] flex-wrap max-[650px]:flex-col max-[650px]:items-stretch">
-          <div className="flex-1 min-w-[260px]">
+          <div className="flex-1 min-w-0 w-full">
             <Input
               aria-label="Search rooms"
               placeholder="Search rooms by title, category, or tags..."
@@ -90,7 +90,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         </div>
 
         {/* ROOM COUNTER */}
-        <div className="flex items-center">
+        <div role="status" aria-live="polite" className="flex items-center">
           <Badge variant="eyebrow">
             {filteredRooms.length} {filteredRooms.length === 1 ? 'Room' : 'Rooms'} Live
           </Badge>
@@ -98,7 +98,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
 
         {/* ROOMS GRID */}
         {filteredRooms.length > 0 ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-[18px]">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-[18px]">
             {filteredRooms.map((room) => (
               <RoomCard
                 key={room.id}

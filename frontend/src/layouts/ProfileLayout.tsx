@@ -38,6 +38,7 @@ export const ProfileLayout: React.FC = () => {
   const [statsError, setStatsError] = useState(false);
   const [isAvatarModalOpen, setIsAvatarModalOpen] = useState(false);
   const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
 
   useEffect(() => {
     const userId = user?.id;
@@ -79,6 +80,7 @@ export const ProfileLayout: React.FC = () => {
   };
 
   const handleSelectAvatar = async (avatarUrl: string) => {
+    setAvatarError('');
     if (is42User) {
       showToast('Profile picture is managed by 42 Intra and cannot be changed.', 'warning');
       setIsAvatarModalOpen(false);
@@ -91,7 +93,7 @@ export const ProfileLayout: React.FC = () => {
       showToast('Profile picture updated successfully!', 'success');
       setIsAvatarModalOpen(false);
     } catch (e: unknown) {
-      showToast(getApiErrorMessage(e, 'Failed to update profile picture'), 'error');
+      setAvatarError(getApiErrorMessage(e, 'Failed to update profile picture'));
     } finally {
       setIsUpdatingAvatar(false);
     }
@@ -100,8 +102,10 @@ export const ProfileLayout: React.FC = () => {
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration />
-      <main id="main-content" tabIndex={-1} className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px] outline-none">
+      <div className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px]">
         <Navbar />
+        <main id="main-content" tabIndex={-1}>
+        <h1 className="sr-only">Player profile</h1>
         {/* PROFILE HEADER BANNER */}
         <Card as="section" variant="plain" hoverable={false} className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
           <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
@@ -117,11 +121,12 @@ export const ProfileLayout: React.FC = () => {
                     showToast('Profile picture is managed by 42 Intra and cannot be changed.', 'info');
                     return;
                   }
+                  setAvatarError('');
                   setIsAvatarModalOpen(true);
                 }}
                 title={is42User ? 'Profile picture is managed by 42 Intra' : 'Click to change profile picture'}
                 aria-label={is42User ? 'Profile picture (managed by 42 Intra)' : 'Change profile picture'}
-                tabIndex={is42User ? -1 : 0}
+                disabled={is42User}
               >
                 <Avatar size="full" borderClassName=""
                   src={displayUser.avatarUrl}
@@ -189,6 +194,7 @@ export const ProfileLayout: React.FC = () => {
 
         <Outlet context={{ stats, isLoadingStats, statsError, displayName: displayUser.name } satisfies ProfileLayoutContext} />
       </main>
+      </div>
       <Footer />
 
       {!is42User && (
@@ -198,6 +204,7 @@ export const ProfileLayout: React.FC = () => {
           currentAvatarUrl={displayUser.avatarUrl}
           onSelectAvatar={handleSelectAvatar}
           isLoading={isUpdatingAvatar}
+          error={avatarError}
         />
       )}
     </div>

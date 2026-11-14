@@ -171,6 +171,7 @@ export const LoginPage: React.FC = () => {
               label="Email"
               type="email"
               id="loginEmail"
+              autoComplete="username"
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -183,6 +184,7 @@ export const LoginPage: React.FC = () => {
                 label="Password"
                 type="password"
                 id="loginPassword"
+                autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -244,6 +246,8 @@ export const LoginPage: React.FC = () => {
                 label="6-Digit Verification Code"
                 type="text"
                 id="verifyCode"
+                autoComplete="one-time-code"
+                inputMode="numeric"
                 placeholder="123456"
                 value={twoFactorCode}
                 onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
@@ -282,6 +286,8 @@ export const LoginPage: React.FC = () => {
                 label="6-Digit Verification Code"
                 type="text"
                 id="emailVerificationCode"
+                autoComplete="one-time-code"
+                inputMode="numeric"
                 placeholder="123456"
                 value={emailVerificationCode}
                 onChange={(e) => setEmailVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}

@@ -3,6 +3,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Slider } from '@/components/ui/Slider';
 import { Button } from '@/components/ui/Button';
+import { RadioGroup } from '@/components/ui/RadioGroup';
 import { useToast } from '@/components/ui/Toast';
 import { QuizRoom } from '@/types';
 import { CategoryService, Category } from '@/services/category.service';
@@ -97,10 +98,6 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
     }
   };
 
-  const toggleSubcategory = (subName: string) => {
-    setSelectedSubcategory(subName);
-  };
-
   const activeCategoryObj = categories.find((c) => c.name === selectedCategory);
   const currentSubcategories = activeCategoryObj?.subcategories || [];
 
@@ -144,102 +141,17 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
             setName(e.target.value);
             setError('');
           }}
-          error={error}
+          error={!name.trim() ? error : undefined}
           required
         />
 
-        {/* CATEGORY SELECTOR (RETRIEVED DYNAMICALLY FROM BACKEND) */}
-        <div className="flex flex-col gap-[10px]">
-          <div className="flex items-center justify-between">
-            <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">
-              Main Category (Select 1)
-            </label>
-            {isLoadingCategories && (
-              <span role="status" className="text-[0.75rem] text-yellow animate-pulse motion-reduce:animate-none font-medium">
-                Loading categories...
-              </span>
-            )}
-          </div>
-
-          <div
-            className="flex flex-wrap gap-[8px]"
-            role="radiogroup"
-            aria-label="Main Category Selection"
-            aria-busy={isLoadingCategories}
-          >
-            {isLoadingCategories && categories.length === 0 ? (
-              // Loading skeleton chips
-              Array.from({ length: 6 }).map((_, idx) => (
-                <div
-                  key={`cat-skel-${idx}`}
-                  aria-hidden="true"
-                  className="h-[36px] w-[90px] rounded-[10px] bg-white/5 animate-pulse motion-reduce:animate-none border border-border/40"
-                />
-              ))
-            ) : (
-              categories.map((cat) => (
-                <Button variant="unstyled" size="custom"
-                  key={cat.id || cat.slug || cat.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedCategory === cat.name}
-                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer ${
-                    selectedCategory === cat.name
-                      ? 'bg-yellow/15 text-yellow border-yellow shadow-[0_0_12px_rgba(250,204,21,0.2)]'
-                      : 'bg-white/5 border-border text-muted hover:bg-white/10 hover:text-white'
-                  }`}
-                  onClick={() => handleCategorySelect(cat.name)}
-                >
-                  {cat.name}
-                </Button>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* SUBCATEGORY SELECTOR */}
-        <div className="flex flex-col gap-[10px]">
-          <label className="text-[0.82rem] font-[600] text-[#d4d4d8]">
-            Subcategory (Select 1)
-          </label>
-          <div
-            className="flex flex-wrap gap-[8px]"
-            role="radiogroup"
-            aria-label="Subcategory Selection"
-            aria-busy={isLoadingCategories}
-          >
-            {isLoadingCategories && categories.length === 0 ? (
-              Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={`subcat-skel-${idx}`}
-                  aria-hidden="true"
-                  className="h-[36px] w-[100px] rounded-[10px] bg-white/5 animate-pulse motion-reduce:animate-none border border-border/40"
-                />
-              ))
-            ) : currentSubcategories.length > 0 ? (
-              currentSubcategories.map((sub) => (
-                <Button variant="unstyled" size="custom"
-                  key={sub.id || sub.slug || sub.name}
-                  type="button"
-                  role="radio"
-                  aria-checked={selectedSubcategory === sub.name}
-                  className={`p-[8px_14px] rounded-[10px] border text-[0.82rem] font-[700] transition-all duration-200 cursor-pointer focus-visible:ring-purple ${
-                    selectedSubcategory === sub.name
-                      ? 'bg-purple/15 text-purple border-purple shadow-[0_0_12px_rgba(139,92,246,0.2)]'
-                      : 'bg-white/5 border-border text-muted hover:bg-white/10 hover:text-white'
-                  }`}
-                  onClick={() => toggleSubcategory(sub.name)}
-                >
-                  {sub.name}
-                </Button>
-              ))
-            ) : (
-              <span className="text-[0.82rem] text-muted italic">
-                No subcategories available for this category
-              </span>
-            )}
-          </div>
-        </div>
+        <RadioGroup label="Main Category (Select 1)" value={selectedCategory}
+          options={categories.map(cat => ({ value: cat.name, label: cat.name }))}
+          busy={isLoadingCategories} onChange={handleCategorySelect} />
+        <RadioGroup label="Subcategory (Select 1)" value={selectedSubcategory} tone="purple"
+          options={currentSubcategories.map(sub => ({ value: sub.name, label: sub.name }))}
+          error={name.trim() ? error : undefined} busy={isLoadingCategories}
+          onChange={value => { setSelectedSubcategory(value); setError(''); }} />
 
         {/* ROOM ACCESSIBILITY */}
         <div className="flex flex-col gap-[10px]">

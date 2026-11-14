@@ -15,7 +15,7 @@ export const SkipLink: React.FC<SkipLinkProps> = ({
     if (target) {
       target.setAttribute('tabindex', '-1');
       target.focus();
-      target.scrollIntoView({ behavior: 'smooth' });
+      target.scrollIntoView({ behavior: 'instant' });
     }
   };
 

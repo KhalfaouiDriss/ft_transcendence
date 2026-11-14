@@ -28,6 +28,9 @@ export const SettingsPage: React.FC = () => {
   const [isDisable2FAModalOpen, setIsDisable2FAModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [accountError, setAccountError] = useState('');
+  const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
+  const [twoFactorError, setTwoFactorError] = useState('');
 
   useEffect(() => {
     setNickname(user?.nickname || '');
@@ -36,6 +39,7 @@ export const SettingsPage: React.FC = () => {
 
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAccountError('');
     if (is42User) {
       showToast('42 Intra accounts cannot change nickname or email.', 'warning');
       return;
@@ -46,39 +50,41 @@ export const SettingsPage: React.FC = () => {
       showToast('Account information updated successfully!', 'success');
       addNotification('Your account information was updated.', 'security');
     } catch (e: unknown) {
-      showToast(getApiErrorMessage(e, 'Failed to update profile'), 'error');
+      const message = getApiErrorMessage(e, 'Failed to update profile');
+      setAccountError(message);
     }
   };
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
+    setPasswordErrors({});
     if (is42User) {
       showToast('42 Intra accounts cannot change password on Aitquiz.', 'warning');
       return;
     }
 
     if (!currentPassword.trim()) {
-      showToast('Please enter your current password', 'warning');
+      setPasswordErrors({ currentPassword: 'Please enter your current password' });
       return;
     }
 
     if (!newPassword.trim()) {
-      showToast('Please enter a new password', 'warning');
+      setPasswordErrors({ newPassword: 'Please enter a new password' });
       return;
     }
 
     if (newPassword.length < 8 || newPassword.length > 128) {
-      showToast('New password must be between 8 and 128 characters', 'error');
+      setPasswordErrors({ newPassword: 'New password must be between 8 and 128 characters' });
       return;
     }
 
     if (newPassword === currentPassword) {
-      showToast('New password cannot be the same as current password.', 'error');
+      setPasswordErrors({ newPassword: 'New password cannot be the same as current password.' });
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      showToast('New password and confirmation do not match', 'error');
+      setPasswordErrors({ confirmPassword: 'New password and confirmation do not match' });
       return;
     }
 
@@ -90,11 +96,13 @@ export const SettingsPage: React.FC = () => {
       setNewPassword('');
       setConfirmPassword('');
     } catch (e: unknown) {
-      showToast(getApiErrorMessage(e, 'Failed to update password'), 'error');
+      const message = getApiErrorMessage(e, 'Failed to update password');
+      setPasswordErrors({ form: message });
     }
   };
 
   const handleToggle2FA = () => {
+    setTwoFactorError('');
     if (!isTwoFactorActive) {
       setIs2FAModalOpen(true);
     } else {
@@ -103,24 +111,26 @@ export const SettingsPage: React.FC = () => {
   };
 
   const handleConfirmDisable2FA = async (code: string) => {
+    setTwoFactorError('');
     try {
       await disable2FA(code);
       setIsDisable2FAModalOpen(false);
       showToast('Two-Factor Authentication disabled.', 'success');
       addNotification('Two-factor authentication was disabled.', 'security');
     } catch (e: unknown) {
-      showToast(getApiErrorMessage(e, 'Failed to disable 2FA. Incorrect code.'), 'error');
+      setTwoFactorError(getApiErrorMessage(e, 'Failed to disable 2FA. Incorrect code.'));
     }
   };
 
   const handleVerify2FA = async (code: string) => {
+    setTwoFactorError('');
     try {
       await enable2FA(code);
       setIs2FAModalOpen(false);
       showToast('Two-Factor Authentication enabled successfully!', 'success');
       addNotification('Two-factor authentication is now enabled on your account.', 'security');
     } catch (e: unknown) {
-      showToast(getApiErrorMessage(e, 'Failed to verify code'), 'error');
+      setTwoFactorError(getApiErrorMessage(e, 'Failed to verify code'));
     }
   };
 
@@ -176,6 +186,7 @@ export const SettingsPage: React.FC = () => {
             )}
 
             <form onSubmit={handleSaveAccount}>
+              {accountError && <p role="alert" className="text-red mb-[16px]">{accountError}</p>}
               <div className="mb-[17px]">
                 <div className="flex items-center justify-between mb-[7px]">
                   <label htmlFor="profile-nickname" className="text-muted text-[0.72rem] font-[750]">Nickname</label>
@@ -306,9 +317,11 @@ export const SettingsPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleUpdatePassword}>
+                {passwordErrors.form && <p role="alert" className="text-red mb-[16px]">{passwordErrors.form}</p>}
                 <div className="mb-[17px]">
                   <label htmlFor="profile-current-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
                   <Input variant="compact" id="profile-current-password" autoComplete="current-password"
+                    error={passwordErrors.currentPassword}
                     type="password"
                     placeholder="Current password"
                     value={currentPassword}
@@ -319,6 +332,7 @@ export const SettingsPage: React.FC = () => {
                 <div className="mb-[17px]">
                   <label htmlFor="profile-new-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">New Password</label>
                   <Input variant="compact" id="profile-new-password" autoComplete="new-password"
+                    error={passwordErrors.newPassword}
                     type="password"
                     placeholder="New password"
                     value={newPassword}
@@ -329,6 +343,7 @@ export const SettingsPage: React.FC = () => {
                 <div className="mb-[17px]">
                   <label htmlFor="profile-confirm-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Confirm New Password</label>
                   <Input variant="compact" id="profile-confirm-password" autoComplete="new-password"
+                    error={passwordErrors.confirmPassword}
                     type="password"
                     placeholder="Confirm password"
                     value={confirmPassword}
@@ -359,7 +374,7 @@ export const SettingsPage: React.FC = () => {
               </div>
               <Button variant="unstyled" size="custom"
                 type="button"
-                className={`relative w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isTwoFactorActive ? 'bg-yellow' : 'bg-white/15'}`}
+                className={`relative shrink-0 w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isTwoFactorActive ? 'bg-yellow' : 'bg-white/15'}`}
                 onClick={handleToggle2FA}
                 role="switch"
                 aria-label="Two-factor authentication"
@@ -385,7 +400,7 @@ export const SettingsPage: React.FC = () => {
               </p>
               <Button variant="unstyled" size="custom"
                 type="button"
-                className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-white"
+                className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-[#111]"
                 onClick={handleOpenDeleteModal}
               >
                 Delete My Account
@@ -399,12 +414,14 @@ export const SettingsPage: React.FC = () => {
         isOpen={is2FAModalOpen}
         onClose={() => setIs2FAModalOpen(false)}
         onVerify={handleVerify2FA}
+        error={twoFactorError}
       />
 
       <DisableTwoFactorModal
         isOpen={isDisable2FAModalOpen}
         onClose={() => setIsDisable2FAModalOpen(false)}
         onConfirm={handleConfirmDisable2FA}
+        error={twoFactorError}
       />
 
       <DeleteAccountModal

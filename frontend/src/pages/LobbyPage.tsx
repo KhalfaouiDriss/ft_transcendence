@@ -142,9 +142,9 @@ export const LobbyPage: React.FC = () => {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <div className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center h-screen">
+        <main id="main-content" tabIndex={-1} data-route-loading className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center min-h-screen">
           <LoadingSpinner size="lg" label={isJoining ? 'Joining lobby...' : 'Loading lobby...'} />
-        </div>
+        </main>
       </div>
     );
   }
@@ -153,13 +153,13 @@ export const LobbyPage: React.FC = () => {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <div className="w-full max-w-[700px] mx-auto px-[35px] flex flex-col justify-center items-center text-center gap-[20px] h-screen">
+        <main id="main-content" tabIndex={-1} className="w-full max-w-[700px] mx-auto px-[35px] flex flex-col justify-center items-center text-center gap-[20px] min-h-screen">
           <h2 className="text-white text-[1.5rem]">Unable to open this room</h2>
           <p className="text-muted">{loadError || 'This room could not be found.'}</p>
           <Button variant="primary" size="lg" onClick={() => navigate('/home', { replace: true })}>
             Return Home
           </Button>
-        </div>
+        </main>
       </div>
     );
   }
@@ -172,6 +172,8 @@ export const LobbyPage: React.FC = () => {
 
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[700px]:px-[18px]">
         <Navbar />
+
+        <main id="main-content" tabIndex={-1}>
 
         {/* LOBBY HEADER CARD */}
         <Card variant="plain" hoverable={false} className="flex items-center justify-between p-[30px] rounded-[24px] bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">
@@ -246,6 +248,12 @@ export const LobbyPage: React.FC = () => {
           </div>
         </section>
 
+        <details className="mb-[24px] p-[16px] border border-border rounded-[12px] text-muted">
+          <summary className="cursor-pointer text-yellow font-bold">Read the rules before starting</summary>
+          <p className="mt-[10px]">Rounds are synchronized with the other players and use a server-controlled countdown. Answers are final once submitted. Answer speed affects scoring, so the timer cannot be paused during a match.</p>
+          <p className="mt-[8px]">Use Tab to focus an answer, then Enter or Space to submit it. A–D and 1–4 shortcuts work only while an answer option has focus.</p>
+        </details>
+
         {/* CONTROLS FOOTER */}
         <div className="flex items-center justify-between pt-[25px] border-t border-border flex-wrap gap-[20px] max-[700px]:flex-col-reverse max-[700px]:items-stretch">
           <Button variant="danger" size="lg" onClick={handleLeaveRoom} disabled={isStarting || showRulesOverlay}>
@@ -277,6 +285,7 @@ export const LobbyPage: React.FC = () => {
             )}
           </div>
         </div>
+        </main>
       </div>
     </div>
   );

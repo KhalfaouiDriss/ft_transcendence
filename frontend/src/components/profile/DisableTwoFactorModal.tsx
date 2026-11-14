@@ -8,6 +8,7 @@ interface DisableTwoFactorModalProps {
   onClose: () => void;
   onConfirm: (code: string) => void;
   isLoading?: boolean;
+  error?: string;
 }
 
 export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
@@ -15,6 +16,7 @@ export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
   onClose,
   onConfirm,
   isLoading = false,
+  error,
 }) => {
   const [code, setCode] = useState('');
 
@@ -53,6 +55,9 @@ export const DisableTwoFactorModal: React.FC<DisableTwoFactorModalProps> = ({
             label="6-Digit Verification Code"
             type="text"
             id="disableTwoFactorCode"
+            error={error}
+            autoComplete="one-time-code"
+            inputMode="numeric"
             placeholder="123456"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}

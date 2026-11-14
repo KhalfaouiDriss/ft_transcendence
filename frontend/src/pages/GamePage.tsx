@@ -77,7 +77,8 @@ export const GamePage: React.FC = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      // Character-only shortcuts are active only inside the answer component.
+      if (!(target instanceof HTMLElement) || !target.closest('[data-game-answers]')) return;
       const key = event.key.toUpperCase();
       const index = /^[1-4]$/.test(key) ? Number(key) - 1 : ['A', 'B', 'C', 'D'].indexOf(key);
       const option = question.options[index];
@@ -101,6 +102,7 @@ export const GamePage: React.FC = () => {
     <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
       <BackgroundDecoration />
       <main id="main-content" tabIndex={-1} className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px] outline-none">
+        <h1 className="sr-only">Live quiz game</h1>
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
         <div className="flex items-center justify-between gap-[16px] mb-[28px]">
           <Button variant="secondary" size="sm" onClick={navigation.requestLeave} disabled={terminal}>Leave Game</Button>

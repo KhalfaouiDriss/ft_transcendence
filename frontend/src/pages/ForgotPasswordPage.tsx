@@ -224,6 +224,7 @@ export const ForgotPasswordPage: React.FC = () => {
               type="email"
               id="forgotEmail"
               placeholder="you@example.com"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               error={errors.email}
@@ -255,6 +256,8 @@ export const ForgotPasswordPage: React.FC = () => {
               type="text"
               id="forgotCode"
               placeholder="Enter 6-digit code"
+              autoComplete="one-time-code"
+              inputMode="numeric"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
               error={errors.code}
@@ -314,6 +317,7 @@ export const ForgotPasswordPage: React.FC = () => {
               type="password"
               id="newPasswordInput"
               placeholder="Enter new password (min. 8 characters)"
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               isPasswordToggleable
@@ -327,6 +331,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 type="password"
                 id="confirmPasswordInput"
                 placeholder="Confirm new password"
+                autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 isPasswordToggleable
