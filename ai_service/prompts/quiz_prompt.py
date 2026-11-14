@@ -41,12 +41,7 @@ def build_quiz_system_prompt() -> str:
     ).strip()
 
 
-def build_quiz_prompt(
-    category: str,
-    subcategory: str,
-    number_of_questions: int,
-    history: list[str] | None = None,
-) -> str:
+def build_quiz_prompt(category: str,subcategory: str,number_of_questions: int,history: list[str] | None = None,) -> str:
     """Build the specific quiz request sent as the user message."""
     prompt = dedent(
         f"""
@@ -59,8 +54,8 @@ def build_quiz_prompt(
     ).strip()
     if history:
         prompt += (
-            "\n\nPrevious questions for this category and subcategory (JSON reference data):\n"
-            + json.dumps(history, ensure_ascii=False)
+            "\n\nPrevious questions for this category and subcategory:\n"
+            + "\n".join(history)
             + "\n\nGenerate different questions. Do not repeat or paraphrase any question above, "
             "even by changing the choices or asking about the same fact in different words. "
             "Keep all new questions within the requested topic and return the requested count."
