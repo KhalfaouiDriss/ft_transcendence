@@ -12,10 +12,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
-/**
- * Central configuration binding for all custom "app.*" properties.
- * Replaces scattered @Value annotations with type-safe access.
- */
 @Component
 @ConfigurationProperties(prefix = "app")
 @Validated
@@ -29,6 +25,7 @@ public class AppProperties {
     private Auth auth = new Auth();
 
     private Ai ai = new Ai();
+    @Valid
     private Game game = new Game();
     private OAuth oauth = new OAuth();
 
@@ -94,6 +91,10 @@ public class AppProperties {
         private int questionsPerGame;
         private int pointsPerCorrectAnswer;
         private int answerTimeLimitSeconds;
+        @Min(0)
+        private int scoreboardDisplaySeconds;
+        @Min(0)
+        private int finalScoreboardDisplaySeconds;
     }
 
     @Getter

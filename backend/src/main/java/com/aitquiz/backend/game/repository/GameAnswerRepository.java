@@ -13,7 +13,6 @@ import java.util.UUID;
 @Repository
 public interface GameAnswerRepository extends JpaRepository<GameAnswer, UUID> {
     Optional<GameAnswer> findByGameQuestionIdAndUserId(UUID gameQuestionId, UUID userId);
-    List<GameAnswer> findByGameQuestionId(UUID gameQuestionId);
     
     @Query("SELECT ga FROM GameAnswer ga JOIN FETCH ga.user JOIN ga.gameQuestion gq WHERE gq.game.id = :gameId")
     List<GameAnswer> findByGameId(@Param("gameId") UUID gameId);

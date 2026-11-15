@@ -42,6 +42,9 @@ public class Game {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
+    @Column(name = "stats_recorded_at")
+    private LocalDateTime statsRecordedAt;
+
     @OneToMany(mappedBy = "game", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderIndex ASC")
     @Builder.Default

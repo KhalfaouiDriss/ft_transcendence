@@ -12,5 +12,5 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AnswerSubmissionRequest {
-    private UUID answerId; // Nullable if time expired without selection
+    private UUID answerId;
 }
