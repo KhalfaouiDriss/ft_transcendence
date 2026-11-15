@@ -8,7 +8,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
-/** Minimal, serializable identity stored in an authenticated HTTP session. */
 public record SessionPrincipal(UUID userId) implements UserDetails {
 
 	private static final List<GrantedAuthority> AUTHORITIES =

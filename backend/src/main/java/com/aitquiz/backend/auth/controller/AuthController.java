@@ -19,6 +19,7 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
@@ -63,7 +64,7 @@ public class AuthController {
 			HttpServletResponse response) {
 		authRateLimiter.checkCodeVerification(IdentityNormalizer.normalizeEmail(request.getEmail()),
 				httpRequest.getRemoteAddr());
-		java.util.UUID userId = authService.verifyEmail(request.getEmail(), request.getCode());
+		UUID userId = authService.verifyEmail(request.getEmail(), request.getCode());
 		sessionAuthenticationService.authenticate(userId, httpRequest, response);
 		return ResponseEntity.ok(ApiResponse.success("Email verified successfully."));
 	}
@@ -99,7 +100,7 @@ public class AuthController {
 			@Valid @RequestBody LoginVerifyRequest request,
 			HttpServletRequest httpRequest,
 			HttpServletResponse response) {
-		java.util.UUID userId = sessionAuthenticationService.requirePendingTwoFactorUser(httpRequest);
+		UUID userId = sessionAuthenticationService.requirePendingTwoFactorUser(httpRequest);
 		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
 		try {
 			authService.verify2faLogin(userId, request);

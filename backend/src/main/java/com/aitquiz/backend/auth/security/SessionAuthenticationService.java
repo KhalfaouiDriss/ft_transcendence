@@ -4,6 +4,7 @@ import com.aitquiz.backend.common.config.AppProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
@@ -16,6 +17,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Service;
 
+import java.io.Serializable;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -87,13 +89,13 @@ public class SessionAuthenticationService {
 	public UUID requirePendingTwoFactorUser(HttpServletRequest request) {
 		HttpSession session = request.getSession(false);
 		if (session == null)
-			throw new org.springframework.security.authentication.BadCredentialsException(
+			throw new BadCredentialsException(
 					"Invalid or expired 2FA session");
 
 		Object value = session.getAttribute(PENDING_2FA);
 		if (!(value instanceof PendingTwoFactor pending) || !Instant.now().isBefore(pending.expiresAt())) {
 			clearPendingTwoFactor(request);
-			throw new org.springframework.security.authentication.BadCredentialsException(
+			throw new BadCredentialsException(
 					"Invalid or expired 2FA session");
 		}
 		return pending.userId();
@@ -146,7 +148,7 @@ public class SessionAuthenticationService {
 		csrfTokenRepository.saveToken(token, request, response);
 	}
 
-	record PendingTwoFactor(UUID userId, Instant expiresAt, int failedAttempts) implements java.io.Serializable {
+	record PendingTwoFactor(UUID userId, Instant expiresAt, int failedAttempts) implements Serializable {
 		PendingTwoFactor(UUID userId, Instant expiresAt) {
 			this(userId, expiresAt, 0);
 		}

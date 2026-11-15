@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 @Slf4j
@@ -84,7 +85,7 @@ public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
 		User user;
 		try {
-			user = java.util.Optional.ofNullable(existingOAuthUser).orElseGet(() -> {
+			user = Optional.ofNullable(existingOAuthUser).orElseGet(() -> {
 					User newUser = User.builder()
 							.firstName(normalizedFirstName)
 							.lastName(normalizedLastName)

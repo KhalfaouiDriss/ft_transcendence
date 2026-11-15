@@ -3,13 +3,13 @@ package com.aitquiz.backend.auth.controller;
 import com.aitquiz.backend.auth.dto.TwoFactorSetupResponse;
 import com.aitquiz.backend.auth.dto.TwoFactorVerifyRequest;
 import com.aitquiz.backend.auth.security.AuthRateLimiter;
+import com.aitquiz.backend.auth.security.SessionPrincipal;
 import com.aitquiz.backend.auth.service.TwoFactorService;
 import com.aitquiz.backend.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -28,9 +28,9 @@ public class TwoFactorController {
 
 	@PostMapping("/setup")
 	public ResponseEntity<ApiResponse<TwoFactorSetupResponse>> setup(
-			@AuthenticationPrincipal UserDetails userDetails) {
+			@AuthenticationPrincipal SessionPrincipal principal) {
 
-		UUID userId = UUID.fromString(userDetails.getUsername());
+		UUID userId = principal.userId();
 		TwoFactorService.TwoFactorSetupResponse result = twoFactorService.setup(userId);
 
 		TwoFactorSetupResponse dto = new TwoFactorSetupResponse(result.secret(), result.qrCodeUri());
@@ -39,11 +39,11 @@ public class TwoFactorController {
 
 	@PostMapping("/verify")
 	public ResponseEntity<ApiResponse<String>> verify(
-			@AuthenticationPrincipal UserDetails userDetails,
+			@AuthenticationPrincipal SessionPrincipal principal,
 			HttpServletRequest httpRequest,
 			@Valid @RequestBody TwoFactorVerifyRequest request) {
 
-		UUID userId = UUID.fromString(userDetails.getUsername());
+		UUID userId = principal.userId();
 		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
 		twoFactorService.verify(userId, request.getCode());
 		return ResponseEntity.ok(ApiResponse.success("2FA has been enabled successfully."));
@@ -51,11 +51,11 @@ public class TwoFactorController {
 
 	@PostMapping("/disable")
 	public ResponseEntity<ApiResponse<String>> disable(
-			@AuthenticationPrincipal UserDetails userDetails,
+			@AuthenticationPrincipal SessionPrincipal principal,
 			HttpServletRequest httpRequest,
 			@Valid @RequestBody TwoFactorVerifyRequest request) {
 
-		UUID userId = UUID.fromString(userDetails.getUsername());
+		UUID userId = principal.userId();
 		authRateLimiter.checkCodeVerification(userId.toString(), httpRequest.getRemoteAddr());
 		twoFactorService.disable(userId, request.getCode());
 		return ResponseEntity.ok(ApiResponse.success("2FA has been disabled."));

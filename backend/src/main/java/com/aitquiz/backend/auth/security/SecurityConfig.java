@@ -9,13 +9,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.client.web.HttpSessionOAuth2AuthorizationRequestRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
@@ -95,7 +95,7 @@ public class SecurityConfig {
 				.csrf(csrf -> csrf
 						.csrfTokenRepository(csrfTokenRepository)
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-						.ignoringRequestMatchers("/ws/**", "/ws-quiz/**"))
+						.ignoringRequestMatchers("/ws/**"))
 				.securityContext(context -> context.securityContextRepository(securityContextRepository))
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
@@ -104,7 +104,6 @@ public class SecurityConfig {
 						.sessionRegistry(sessionRegistry))
 				.exceptionHandling(exceptions -> exceptions
 						.defaultAuthenticationEntryPointFor((request, response, authException) -> {
-							// Ensure API clients can recover from an unauthorized response with a valid CSRF cookie.
 							csrfTokenRepository.loadDeferredToken(request, response).get();
 							response.setStatus(HttpStatus.UNAUTHORIZED.value());
 							response.setContentType(MediaType.APPLICATION_JSON_VALUE);
@@ -133,9 +132,7 @@ public class SecurityConfig {
 						.anyRequest().authenticated())
 				.oauth2Login(oauth2 -> oauth2
 						.authorizationEndpoint(auth -> auth
-								.baseUri("/api/v1/auth/oauth")
-								.authorizationRequestRepository(
-										new HttpSessionOAuth2AuthorizationRequestRepository()))
+								.baseUri("/api/v1/auth/oauth"))
 						.redirectionEndpoint(redirect -> redirect
 								.baseUri("/api/v1/auth/oauth/*/callback"))
 						.successHandler(fortyTwoOAuthHandler))
@@ -150,8 +147,8 @@ public class SecurityConfig {
 							objectMapper.writeValue(response.getWriter(), ApiResponse.success("Logout successful."));
 						})
 						.permitAll())
-				.formLogin(form -> form.disable())
-				.httpBasic(basic -> basic.disable());
+				.formLogin(AbstractHttpConfigurer::disable)
+				.httpBasic(AbstractHttpConfigurer::disable);
 
 		return http.build();
 	}
@@ -166,7 +163,7 @@ public class SecurityConfig {
 		CorsConfiguration config = new CorsConfiguration();
 		config.setAllowedOrigins(appProperties.getSecurity().getAllowedOrigins());
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
-		config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Requested-With"));
+		config.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN"));
 		config.setAllowCredentials(true);
 		config.setMaxAge(3600L);
 
