@@ -48,7 +48,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {announcement}
       </div>
       <section aria-label="Notifications"
-        className="fixed bottom-[64px] right-[16px] max-[480px]:left-[16px] flex flex-col gap-[10px] z-[2000] pointer-events-none max-w-[calc(100vw-32px)]">
+        className="fixed bottom-[16px] right-[16px] max-[480px]:left-[16px] flex flex-col gap-[10px] z-[2000] pointer-events-none max-w-[calc(100vw-32px)]">
         {toasts.length > 0 && <Button variant="secondary" size="sm" aria-expanded={expanded} aria-controls="toast-notifications"
           className="pointer-events-auto self-end !bg-dark-card" onClick={() => setExpanded(value => !value)}>
           {expanded ? 'Hide notifications' : 'Show notifications'} ({toasts.length})

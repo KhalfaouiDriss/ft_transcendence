@@ -4,7 +4,6 @@ import { router } from './router';
 import { AuthProvider } from './providers/AuthProvider';
 import { ToastProvider } from '@/components/ui/Toast';
 import { SkipLink } from '@/components/layout/SkipLink';
-import { MotionControl } from '@/components/layout/MotionControl';
 import { ChatbotWidget } from '@/chatbot';
 
 export const App: React.FC = () => {
@@ -12,7 +11,6 @@ export const App: React.FC = () => {
     <AuthProvider>
       <ToastProvider>
         <SkipLink />
-        <MotionControl />
         <RouterProvider router={router} />
         <ChatbotWidget />
       </ToastProvider>

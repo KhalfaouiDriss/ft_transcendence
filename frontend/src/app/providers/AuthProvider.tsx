@@ -154,7 +154,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const res = await ApiClient.get<any>("/users/me");
         ApiClient.setAuthenticationActive(true);
 
-        // Map the backend data and inject temporary mock values for missing fields
+        // Map the backend user data, defaulting optional account fields.
         const userData = res.data;
         setUser({
           ...userData,
@@ -301,7 +301,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ApiClient.setAuthenticationActive(true);
       const me = await ApiClient.get<any>("/users/me");
 
-      // Map the backend data and inject temporary mock values for missing fields
+      // Map the backend user data, defaulting optional account fields.
       const userData = me.data;
       setUser({
         ...userData,
