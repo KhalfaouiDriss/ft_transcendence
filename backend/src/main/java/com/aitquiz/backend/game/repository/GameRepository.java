@@ -3,10 +3,9 @@ package com.aitquiz.backend.game.repository;
 import com.aitquiz.backend.game.entity.Game;
 import com.aitquiz.backend.game.entity.GameStatus;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,25 +17,50 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface GameRepository extends JpaRepository<Game, UUID> {
 
-    @Query("SELECT g FROM Game g JOIN FETCH g.room r WHERE r.code = :code")
-    Optional<Game> findByRoomCode(@Param("code") String code);
+	@EntityGraph(attributePaths = "room")
+	Optional<Game> findByRoom_Code(String code);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT g FROM Game g JOIN g.room r WHERE r.code = :code")
-    Optional<Game> findByRoomCodeForCompletion(@Param("code") String code);
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Game> findForCompletionByRoom_Code(String code);
 
-    @Query("SELECT DISTINCT g FROM Game g " +
-           "LEFT JOIN g.gameQuestions gq " +
-           "LEFT JOIN gq.answers ga " +
-           "LEFT JOIN g.room r " +
-           "LEFT JOIN r.participants p " +
-           "WHERE (ga.user.id = :userId OR p.user.id = :userId) " +
-           "ORDER BY g.startedAt DESC")
-    List<Game> findRecentFinishedGamesByUserId(@Param("userId") UUID userId, Pageable pageable);
+	List<Game> findAllByOrderByStartedAtDesc();
 
-    @Query("SELECT COUNT(DISTINCT g.id) FROM Game g " +
-           "JOIN g.room r " +
-           "JOIN r.participants p " +
-           "WHERE p.user.id = :userId AND g.status = :status")
-    long countGamesByUserIdAndStatus(@Param("userId") UUID userId, @Param("status") GameStatus status);
+	long countDistinctByRoom_Participants_User_IdAndStatus(UUID userId, GameStatus status);
+
+	default Optional<Game> findByRoomCode(String code) {
+		return findByRoom_Code(code);
+	}
+
+	default Optional<Game> findByRoomCodeForCompletion(String code) {
+		return findForCompletionByRoom_Code(code);
+	}
+
+	default List<Game> findRecentFinishedGamesByUserId(UUID userId, Pageable pageable) {
+		return findAllByOrderByStartedAtDesc().stream()
+				.filter(game -> includesUser(game, userId))
+				.skip(pageable.getOffset())
+				.limit(pageable.getPageSize())
+				.toList();
+	}
+
+	default long countGamesByUserIdAndStatus(UUID userId, GameStatus status) {
+		return countDistinctByRoom_Participants_User_IdAndStatus(userId, status);
+	}
+
+	private static boolean includesUser(Game game, UUID userId) {
+		boolean roomParticipant = game.getRoom() != null && game.getRoom().getParticipants() != null
+				&& game.getRoom().getParticipants().stream()
+						.anyMatch(participant -> participant.getUser() != null
+								&& userId.equals(participant.getUser().getId()));
+		if (roomParticipant)
+			return true;
+		return game.getGameQuestions() != null && game.getGameQuestions().stream()
+				.filter(question -> question.getAnswers() != null)
+				.flatMap(question -> question.getAnswers().stream())
+				.anyMatch(answer -> answer.getUser() != null && userId.equals(answer.getUser().getId()));
+	}
+
+	Optional<Game> findFirstByRoom_CategoryEntity_IdAndRoom_SubcategoryEntity_IdOrderByStartedAtDesc(
+			Long categoryId,
+			Long subcategoryId);
 }

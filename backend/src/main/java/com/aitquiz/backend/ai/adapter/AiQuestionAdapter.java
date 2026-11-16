@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -26,22 +27,31 @@ public class AiQuestionAdapter implements AiQuestionPort {
     public List<GeneratedQuestionDto> generateQuestions(
             String category,
             List<String> subcategories,
-            int count) {
+            int count,
+            List<String> history) {
 
         String subcategory = (subcategories != null && !subcategories.isEmpty())
                 ? String.join(", ", subcategories)
                 : (category != null ? category : "General");
 
         String effectiveCategory = (category != null && !category.isBlank()) ? category : "General";
+        List<String> effectiveHistory = history == null
+                ? List.of()
+                : history.stream()
+                        .filter(Objects::nonNull)
+                        .map(String::trim)
+                        .filter(question -> !question.isEmpty())
+                        .toList();
 
         AiGenerateRequest request = AiGenerateRequest.builder()
                 .category(effectiveCategory)
                 .subcategory(subcategory)
                 .numberOfQuestions(count > 0 ? count : 4)
+                .history(effectiveHistory)
                 .build();
 
-        log.info("Sending request to AI service: category='{}', subcategory='{}', count={}",
-                effectiveCategory, subcategory, request.getNumberOfQuestions());
+        log.info("Sending request to AI service: category='{}', subcategory='{}', count={}, historySize={}",
+                effectiveCategory, subcategory, request.getNumberOfQuestions(), effectiveHistory.size());
 
         try {
             AiGenerateResponse response = aiRestClient.post()

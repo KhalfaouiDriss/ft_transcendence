@@ -5,8 +5,6 @@ import com.aitquiz.backend.room.entity.RoomStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -22,9 +20,13 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
 	Page<Room> findByIsPublicTrueAndStatus(RoomStatus status, Pageable pageable);
 
-	@Query("SELECT r FROM Room r JOIN r.participants rp WHERE rp.user.id = :userId AND r.status IN (:statuses)")
-	Optional<Room> findActiveRoomByUserId(@Param("userId") UUID userId, @Param("statuses") Collection<RoomStatus> statuses);
+	List<Room> findAllByParticipants_User_IdAndStatusIn(UUID userId, Collection<RoomStatus> statuses);
 
-	@Query("SELECT r FROM Room r JOIN r.participants rp WHERE rp.user.id = :userId AND r.status IN (:statuses)")
-	List<Room> findAllActiveRoomsByUserId(@Param("userId") UUID userId, @Param("statuses") Collection<RoomStatus> statuses);
+	default Optional<Room> findActiveRoomByUserId(UUID userId, Collection<RoomStatus> statuses) {
+		return findAllByParticipants_User_IdAndStatusIn(userId, statuses).stream().findFirst();
+	}
+
+	default List<Room> findAllActiveRoomsByUserId(UUID userId, Collection<RoomStatus> statuses) {
+		return findAllByParticipants_User_IdAndStatusIn(userId, statuses);
+	}
 }

@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,4 +25,7 @@ public class AiGenerateRequest {
     @JsonProperty("number_of_questions")
     @Min(value = 1, message = "Number of questions must be at least 1")
     private int numberOfQuestions;
+
+    @Builder.Default
+    private List<String> history = List.of();
 }

@@ -48,7 +48,7 @@ CREATE TABLE rooms (
     status        VARCHAR(20) NOT NULL DEFAULT 'WAITING',
     is_public     BOOLEAN     NOT NULL DEFAULT TRUE,
     is_private    BOOLEAN     NOT NULL DEFAULT FALSE,
-    min_players   INT         NOT NULL DEFAULT 2,
+    min_players   INT         NOT NULL DEFAULT 1,
     max_players   INT                  DEFAULT 10,
     question_count INT                 DEFAULT 5,
     category_id   BIGINT      NOT NULL REFERENCES categories(id),
@@ -58,7 +58,7 @@ CREATE TABLE rooms (
     CONSTRAINT fk_rooms_subcategory_parent
         FOREIGN KEY (subcategory_id, category_id) REFERENCES categories(id, parent_id),
     CONSTRAINT chk_room_status CHECK (status IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'DISBANDED')),
-    CONSTRAINT chk_min_players CHECK (min_players >= 2)
+    CONSTRAINT chk_min_players CHECK (min_players >= 1)
 );
 
 CREATE TABLE room_participants (
@@ -77,11 +77,12 @@ CREATE TABLE room_participants (
 );
 
 CREATE TABLE games (
-    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-    room_id    UUID        NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
-    status     VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
-    started_at TIMESTAMP   NOT NULL DEFAULT now(),
-    ended_at   TIMESTAMP,
+    id                UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    room_id           UUID        NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+    status            VARCHAR(20) NOT NULL DEFAULT 'IN_PROGRESS',
+    started_at        TIMESTAMP   NOT NULL DEFAULT now(),
+    ended_at          TIMESTAMP,
+    stats_recorded_at TIMESTAMP,
     CONSTRAINT uq_game_room   UNIQUE (room_id),
     CONSTRAINT chk_game_status CHECK (status IN ('IN_PROGRESS', 'FINISHED'))
 );
@@ -108,19 +109,34 @@ CREATE TABLE game_answers (
 );
 
 CREATE TABLE player_stats (
-    user_id     UUID   PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    total_score BIGINT NOT NULL DEFAULT 0,
-    total_wins  INT    NOT NULL DEFAULT 0,
-    total_rooms INT    NOT NULL DEFAULT 0,
-    updated_at  TIMESTAMP NOT NULL DEFAULT now()
+    user_id         UUID      PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    total_score     BIGINT    NOT NULL DEFAULT 0,
+    total_wins      INT       NOT NULL DEFAULT 0,
+    total_rooms     INT       NOT NULL DEFAULT 0,
+    total_answers   BIGINT    NOT NULL DEFAULT 0,
+    correct_answers BIGINT    NOT NULL DEFAULT 0,
+    updated_at      TIMESTAMP NOT NULL DEFAULT now(),
+    CONSTRAINT chk_player_stats_non_negative
+        CHECK (total_score >= 0 AND total_wins >= 0 AND total_rooms >= 0
+            AND total_answers >= 0 AND correct_answers >= 0),
+    CONSTRAINT chk_player_stats_wins CHECK (total_wins <= total_rooms),
+    CONSTRAINT chk_player_stats_answers CHECK (correct_answers <= total_answers)
 );
 
 CREATE TABLE player_category_stats (
-    user_id     UUID   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    category_id BIGINT NOT NULL REFERENCES categories(id),
-    total_score BIGINT NOT NULL DEFAULT 0,
-    total_games INT    NOT NULL DEFAULT 0,
-    PRIMARY KEY (user_id, category_id)
+    user_id         UUID   NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    category_id     BIGINT NOT NULL REFERENCES categories(id),
+    total_score     BIGINT NOT NULL DEFAULT 0,
+    total_games     INT    NOT NULL DEFAULT 0,
+    total_wins      INT    NOT NULL DEFAULT 0,
+    total_answers   BIGINT NOT NULL DEFAULT 0,
+    correct_answers BIGINT NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, category_id),
+    CONSTRAINT chk_player_category_stats_non_negative
+        CHECK (total_score >= 0 AND total_games >= 0 AND total_wins >= 0
+            AND total_answers >= 0 AND correct_answers >= 0),
+    CONSTRAINT chk_player_category_stats_wins CHECK (total_wins <= total_games),
+    CONSTRAINT chk_player_category_stats_answers CHECK (correct_answers <= total_answers)
 );
 
 CREATE TABLE email_verification_tokens (
@@ -169,6 +185,8 @@ CREATE INDEX idx_rooms_public_waiting     ON rooms(is_public, status) WHERE stat
 CREATE INDEX idx_questions_category       ON questions(category_id);
 CREATE INDEX idx_room_participants_room   ON room_participants(room_id);
 CREATE INDEX idx_game_answers_question    ON game_answers(game_question_id);
+CREATE INDEX idx_game_answers_user        ON game_answers(user_id);
+CREATE INDEX idx_game_questions_question  ON game_questions(question_id);
 CREATE INDEX idx_verification_tokens_user ON email_verification_tokens(user_id);
 CREATE INDEX idx_password_reset_tokens_user ON password_reset_tokens(user_id);
 CREATE INDEX idx_pending_users_cleanup
@@ -176,6 +194,10 @@ CREATE INDEX idx_pending_users_cleanup
     WHERE email_verified = FALSE;
 CREATE INDEX idx_user_achievements_user ON user_achievements(user_id);
 CREATE INDEX idx_player_stats_score ON player_stats(total_score DESC);
+CREATE INDEX idx_player_stats_leaderboard
+    ON player_stats(total_score DESC, total_rooms ASC, user_id);
+CREATE INDEX idx_player_category_stats_category_score
+    ON player_category_stats(category_id, total_score DESC, total_games ASC);
 
 INSERT INTO categories (name, slug, parent_id) VALUES
     ('Science', 'science', NULL),
@@ -218,7 +240,7 @@ VALUES
      (SELECT id FROM categories WHERE slug = 'technology')),
     ('Internet & Web', 'internet-web',
      (SELECT id FROM categories WHERE slug = 'technology')),
-    ('Gadgets', 'gadgets',
+    ('c language', 'c',
      (SELECT id FROM categories WHERE slug = 'technology')),
     ('Football', 'football',
      (SELECT id FROM categories WHERE slug = 'sports')),

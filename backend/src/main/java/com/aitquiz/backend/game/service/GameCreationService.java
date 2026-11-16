@@ -25,15 +25,18 @@ public class GameCreationService {
     private final QuestionPersistenceService questionPersistenceService;
     private final GameRepository gameRepository;
     private final QuestionService questionService;
+    private final GameQuestionHistoryService gameQuestionHistoryService;
     private final AppProperties appProperties;
 
     public GameCreationService(QuestionPersistenceService questionPersistenceService,
                                GameRepository gameRepository,
                                QuestionService questionService,
+                               GameQuestionHistoryService gameQuestionHistoryService,
                                AppProperties appProperties) {
         this.questionPersistenceService = questionPersistenceService;
         this.gameRepository = gameRepository;
         this.questionService = questionService;
+        this.gameQuestionHistoryService = gameQuestionHistoryService;
         this.appProperties = appProperties;
     }
 
@@ -47,9 +50,11 @@ public class GameCreationService {
 
         String subcategory = room.getSubcategoryEntity().getName();
         String categoryName = room.getCategoryEntity().getName();
+        List<String> history = gameQuestionHistoryService.findLatestQuestions(
+                room.getCategoryEntity().getId(), room.getSubcategoryEntity().getId());
 
         List<GeneratedQuestionDto> generatedQuestions = questionService.generateQuestions(
-                categoryName, subcategory, questionsCount);
+                categoryName, subcategory, questionsCount, history);
         Game game = createGame(room, generatedQuestions, timeLimit);
         log.info("Created game {} for room {} with {} questions", game.getId(), room.getCode(),
                 generatedQuestions.size());
