@@ -2,6 +2,7 @@ package com.aitquiz.backend.user.service;
 
 import com.aitquiz.backend.leaderboard.entity.PlayerStats;
 import com.aitquiz.backend.leaderboard.repository.PlayerStatsRepository;
+import com.aitquiz.backend.leaderboard.service.GlobalRankingService;
 import com.aitquiz.backend.user.dto.AchievementDto;
 import com.aitquiz.backend.user.entity.UserAchievement;
 import com.aitquiz.backend.user.repository.UserAchievementRepository;
@@ -21,11 +22,14 @@ public class AchievementService {
 
 	private final UserAchievementRepository userAchievementRepository;
 	private final PlayerStatsRepository playerStatsRepository;
+	private final GlobalRankingService globalRankingService;
 
 	public AchievementService(UserAchievementRepository userAchievementRepository,
-			PlayerStatsRepository playerStatsRepository) {
+			PlayerStatsRepository playerStatsRepository,
+			GlobalRankingService globalRankingService) {
 		this.userAchievementRepository = userAchievementRepository;
 		this.playerStatsRepository = playerStatsRepository;
+		this.globalRankingService = globalRankingService;
 	}
 
 	@Transactional
@@ -37,12 +41,11 @@ public class AchievementService {
 
 		PlayerStats stats = playerStatsRepository.findById(userId).orElse(null);
 		int totalWins = stats != null ? stats.getTotalWins() : 0;
-		long totalScore = stats != null ? stats.getTotalScore() : 0L;
 		int totalRooms = stats != null ? stats.getTotalRooms() : 0;
 
 		long globalRank = 9999;
 		if (stats != null)
-			globalRank = playerStatsRepository.countOrdinalRank(totalScore, totalRooms, stats.getUser().getCreatedAt(), userId) + 1;
+			globalRank = globalRankingService.getCurrentRank(userId);
 
 		checkAndUnlock(userId, "1", totalWins >= 1, unlockedMap);
 		checkAndUnlock(userId, "3", totalWins >= 3, unlockedMap);

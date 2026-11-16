@@ -62,7 +62,6 @@ public class User {
 	@Builder.Default
 	private Boolean emailVerified = false;
 
-
 	@CreationTimestamp
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private LocalDateTime createdAt;
@@ -70,7 +69,4 @@ public class User {
 	@UpdateTimestamp
 	@Column(name = "updated_at", nullable = false)
 	private LocalDateTime updatedAt;
-
-	@OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
-	private com.aitquiz.backend.leaderboard.entity.PlayerStats playerStats;
 }

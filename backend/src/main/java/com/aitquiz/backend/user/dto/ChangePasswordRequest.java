@@ -7,9 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Request DTO for PUT /api/v1/users/me/password
- */
 @Getter
 @Setter
 @NoArgsConstructor

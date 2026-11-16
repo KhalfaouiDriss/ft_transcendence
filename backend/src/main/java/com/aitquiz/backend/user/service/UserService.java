@@ -12,6 +12,7 @@ import com.aitquiz.backend.user.dto.UpdateProfileRequest;
 import com.aitquiz.backend.user.dto.UserProfileDto;
 import com.aitquiz.backend.leaderboard.entity.PlayerStats;
 import com.aitquiz.backend.leaderboard.repository.PlayerStatsRepository;
+import com.aitquiz.backend.leaderboard.service.GlobalRankingService;
 import com.aitquiz.backend.user.entity.User;
 import com.aitquiz.backend.user.repository.UserRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -32,19 +33,22 @@ public class UserService {
 	private final AuthService authService;
 	private final ApplicationEventPublisher eventPublisher;
 	private final SessionInvalidationService sessionInvalidationService;
+	private final GlobalRankingService globalRankingService;
 
 	public UserService(UserRepository userRepository,
-					   PlayerStatsRepository playerStatsRepository,
-					   PasswordHashingService passwordHashingService,
-					   AuthService authService,
-					   ApplicationEventPublisher eventPublisher,
-					   SessionInvalidationService sessionInvalidationService) {
+			PlayerStatsRepository playerStatsRepository,
+			PasswordHashingService passwordHashingService,
+			AuthService authService,
+			ApplicationEventPublisher eventPublisher,
+			SessionInvalidationService sessionInvalidationService,
+			GlobalRankingService globalRankingService) {
 		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
 		this.passwordHashingService = passwordHashingService;
 		this.authService = authService;
 		this.eventPublisher = eventPublisher;
 		this.sessionInvalidationService = sessionInvalidationService;
+		this.globalRankingService = globalRankingService;
 	}
 
 	@Transactional(readOnly = true)
@@ -125,7 +129,7 @@ public class UserService {
 		PlayerStats stats = playerStatsRepository.findById(user.getId()).orElse(null);
 		long score = stats != null ? stats.getTotalScore() : 0L;
 		int rooms = stats != null ? stats.getTotalRooms() : 0;
-		long globalRank = playerStatsRepository.countOrdinalRank(score, rooms, user.getCreatedAt(), user.getId()) + 1;
+		long globalRank = globalRankingService.calculateRank(user.getId(), score, rooms, user.getCreatedAt());
 
 		return UserProfileDto.builder()
 				.id(user.getId())
