@@ -48,23 +48,13 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return normalizeRoomCode(rawCode);
     }
   })();
-  const navigatedRoom = (location.state as { roomData?: QuizRoom } | null)?.roomData;
-
-  // 1. Fetch active room on mount (or when auth state changes)
+  // 1. Fetch the authoritative room on mount (or when auth state changes).
+  // React Router preserves location.state across a browser refresh, so the
+  // roomData used during navigation can be older than the current lobby.
   useEffect(() => {
     if (!isAuthenticated) {
       setRoom(null);
       setPlayers([]);
-      setIsLoading(false);
-      return;
-    }
-
-    const navigatedRoomCode = navigatedRoom?.code ? normalizeRoomCode(navigatedRoom.code) : null;
-    if (requestedLobbyCode && navigatedRoom && navigatedRoomCode === requestedLobbyCode) {
-      setRoom(navigatedRoom);
-      setPlayers((navigatedRoom.players || []).map((p: any) =>
-        mapRoomParticipantToPlayer(p, navigatedRoom.hostId)
-      ));
       setIsLoading(false);
       return;
     }
@@ -108,7 +98,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, requestedLobbyCode, navigatedRoom]);
+  }, [isAuthenticated, requestedLobbyCode]);
 
   // 2. Subscribe to STOMP if there's an active room
   useEffect(() => {
