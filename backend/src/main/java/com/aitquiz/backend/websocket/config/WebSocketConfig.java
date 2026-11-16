@@ -17,7 +17,6 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @Slf4j
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-
 	private final AppProperties appProperties;
 	private final WebSocketAuthInterceptor authInterceptor;
 
@@ -28,12 +27,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	@Override
 	public void registerStompEndpoints(StompEndpointRegistry registry) {
-		registry.addEndpoint("/ws-quiz")
-				.setAllowedOrigins(appProperties.getSecurity().getAllowedOrigins().toArray(String[]::new))
-				.withSockJS();
 		registry.addEndpoint("/ws")
 				.setAllowedOrigins(appProperties.getSecurity().getAllowedOrigins().toArray(String[]::new));
-		log.info("Registered session-authenticated STOMP endpoints: /ws-quiz and /ws");
+		log.info("Registered session-authenticated STOMP endpoint: /ws");
 	}
 
 	@Override

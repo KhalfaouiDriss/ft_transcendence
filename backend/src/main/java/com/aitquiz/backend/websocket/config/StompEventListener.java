@@ -68,7 +68,6 @@ public class StompEventListener {
 					log.info("Cancelled pending disconnect cleanup for user {} (page refresh detected)", userId);
 				}
 			} catch (IllegalArgumentException ignored) {
-				// Not a UUID principal — skip
 			}
 		}
 	}
@@ -91,11 +90,8 @@ public class StompEventListener {
 				}
 				log.info("STOMP session disconnected for user: {}", userId);
 
-				// A user can have multiple tabs open. Only schedule cleanup after the
-				// last authenticated STOMP session has disconnected.
-				if (activeSessionsByUser.containsKey(userId)) {
+				if (activeSessionsByUser.containsKey(userId))
 					return;
-				}
 
 				Optional<Room> activeRoom = roomRepository.findActiveRoomByUserId(
 						userId, List.of(RoomStatus.WAITING, RoomStatus.IN_PROGRESS));

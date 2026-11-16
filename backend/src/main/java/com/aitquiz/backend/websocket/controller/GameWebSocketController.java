@@ -18,12 +18,6 @@ import org.springframework.stereotype.Controller;
 import java.security.Principal;
 import java.util.UUID;
 
-/**
- * Controller handling STOMP incoming message routes:
- * /app/room/{code}/ready
- * /app/room/{code}/start
- * /app/room/{code}/answer
- */
 @Controller
 @Slf4j
 public class GameWebSocketController {

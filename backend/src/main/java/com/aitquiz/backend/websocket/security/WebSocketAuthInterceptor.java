@@ -10,7 +10,6 @@ import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;
 
-/** Ensures STOMP CONNECT inherits an authenticated principal from the HTTP handshake. */
 @Component
 @Slf4j
 public class WebSocketAuthInterceptor implements ChannelInterceptor {
