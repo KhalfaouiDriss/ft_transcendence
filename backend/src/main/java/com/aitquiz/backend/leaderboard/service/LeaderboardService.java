@@ -1,13 +1,14 @@
 package com.aitquiz.backend.leaderboard.service;
 
+import com.aitquiz.backend.category.entity.Category;
 import com.aitquiz.backend.category.repository.CategoryRepository;
-import com.aitquiz.backend.game.entity.GameAnswer;
-import com.aitquiz.backend.game.repository.GameAnswerRepository;
 import com.aitquiz.backend.leaderboard.dto.LeaderboardEntryDto;
 import com.aitquiz.backend.leaderboard.entity.PlayerCategoryStats;
 import com.aitquiz.backend.leaderboard.entity.PlayerStats;
 import com.aitquiz.backend.leaderboard.repository.PlayerCategoryStatsRepository;
 import com.aitquiz.backend.leaderboard.repository.PlayerStatsRepository;
+import com.aitquiz.backend.user.entity.User;
+import com.aitquiz.backend.user.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -15,226 +16,218 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class LeaderboardService {
 
+	public static final int MAX_PAGE_SIZE = 100;
+
+	private final UserRepository userRepository;
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PlayerCategoryStatsRepository playerCategoryStatsRepository;
 	private final CategoryRepository categoryRepository;
-	private final GameAnswerRepository gameAnswerRepository;
 
-	public LeaderboardService(PlayerStatsRepository playerStatsRepository,
-							  PlayerCategoryStatsRepository playerCategoryStatsRepository,
-							  CategoryRepository categoryRepository,
-							  GameAnswerRepository gameAnswerRepository) {
+	public LeaderboardService(UserRepository userRepository,
+			PlayerStatsRepository playerStatsRepository,
+			PlayerCategoryStatsRepository playerCategoryStatsRepository,
+			CategoryRepository categoryRepository) {
+		this.userRepository = userRepository;
 		this.playerStatsRepository = playerStatsRepository;
 		this.playerCategoryStatsRepository = playerCategoryStatsRepository;
 		this.categoryRepository = categoryRepository;
-		this.gameAnswerRepository = gameAnswerRepository;
 	}
 
 	@Transactional(readOnly = true)
 	public Page<LeaderboardEntryDto> getLeaderboard(Pageable pageable) {
-		return getLeaderboard(null, null, null, pageable.getPageNumber(), pageable.getPageSize());
+		validatePageRequest(pageable.getPageNumber(), pageable.getPageSize());
+		return buildLeaderboard(null, null, SortOption.SCORE, pageable);
 	}
 
 	@Transactional(readOnly = true)
-	public Page<LeaderboardEntryDto> getLeaderboard(String search, String category, String sortBy, int page, int size) {
+	public Page<LeaderboardEntryDto> getLeaderboard(String search, String category, String sortBy,
+			int page, int size) {
+		validatePageRequest(page, size);
 		Pageable pageable = PageRequest.of(page, size);
-		boolean isCategoryFiltered = category != null && !category.isBlank()
-				&& !"all".equalsIgnoreCase(category.trim());
-
-		if (isCategoryFiltered && playerCategoryStatsRepository != null) {
-			return getCategoryLeaderboard(search, category.trim(), sortBy, pageable);
-		} else {
-			return getGlobalLeaderboard(search, sortBy, pageable);
-		}
+		return buildLeaderboard(search, category, resolveSort(sortBy), pageable);
 	}
 
-	private Page<LeaderboardEntryDto> getGlobalLeaderboard(String search, String sortBy, Pageable pageable) {
-		Page<com.aitquiz.backend.user.entity.User> usersPage;
-		String sort = sortBy != null ? sortBy.toLowerCase().trim() : "score";
-
-		if ("games".equals(sort)) {
-			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByGames(search, pageable);
-		} else if ("accuracy".equals(sort)) {
-			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByAccuracy(search, pageable);
+	private Page<LeaderboardEntryDto> buildLeaderboard(String search, String category,
+			SortOption sort, Pageable pageable) {
+		List<RankedPlayer> players;
+		if (hasCategoryFilter(category)) {
+			Optional<Long> categoryId = resolveCategoryId(category.trim());
+			if (categoryId.isEmpty())
+				return Page.empty(pageable);
+			players = loadCategoryPlayers(categoryId.get());
 		} else {
-			usersPage = playerStatsRepository.findGlobalLeaderboardUsersByScore(search, pageable);
+			players = loadGlobalPlayers();
 		}
 
-		List<LeaderboardEntryDto> entries = new ArrayList<>();
-		List<com.aitquiz.backend.user.entity.User> content = usersPage.getContent();
+		assignCanonicalRanks(players);
+		List<RankedPlayer> visiblePlayers = players.stream()
+				.filter(player -> matchesSearch(player, search))
+				.sorted(displayComparator(sort))
+				.toList();
 
-		for (int i = 0; i < content.size(); i++) {
-			com.aitquiz.backend.user.entity.User user = content.get(i);
-			PlayerStats stats = playerStatsRepository.findById(user.getId())
-					.orElse(user.getPlayerStats());
-
-			List<GameAnswer> userAnswers = (gameAnswerRepository != null)
-					? gameAnswerRepository.findByUserIdOrderByAnsweredAtAsc(user.getId())
-					: List.of();
-
-			long score = (stats != null && stats.getTotalScore() != null && stats.getTotalScore() > 0)
-					? stats.getTotalScore()
-					: userAnswers.stream().mapToLong(ga -> ga.getPointsEarned() != null ? ga.getPointsEarned() : 0).sum();
-
-			int totalWins = (stats != null && stats.getTotalWins() != null) ? stats.getTotalWins() : 0;
-			int gamesPlayed = (stats != null && stats.getTotalRooms() != null && stats.getTotalRooms() > 0)
-					? stats.getTotalRooms()
-					: (int) userAnswers.stream()
-					.filter(ga -> ga.getGameQuestion() != null && ga.getGameQuestion().getGame() != null)
-					.map(ga -> ga.getGameQuestion().getGame().getId())
-					.distinct()
-					.count();
-
-			double accuracy = 0.0;
-			if (!userAnswers.isEmpty()) {
-				long correctCount = userAnswers.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
-				accuracy = Math.round(((double) correctCount / userAnswers.size() * 100.0) * 10.0) / 10.0;
-			} else if (gamesPlayed > 0 && totalWins > 0) {
-				accuracy = Math.round(((double) totalWins / gamesPlayed * 100.0) * 10.0) / 10.0;
-			}
-
-			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(calculateCanonicalGlobalRank(score, gamesPlayed, user))
-					.id(user.getId())
-					.nickname(user.getNickname())
-					.avatarUrl(user.getAvatarUrl())
-					.score(score)
-					.totalWins(totalWins)
-					.gamesPlayed(gamesPlayed)
-					.accuracy(accuracy)
-					.movementType("same")
-					.movementValue(0)
-					.createdAt(user.getCreatedAt())
-					.build();
-			entries.add(entry);
-		}
-
-		java.util.Comparator<LeaderboardEntryDto> comp;
-		if ("games".equals(sort)) {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
-		} else if ("accuracy".equals(sort)) {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
-		} else {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed()
-					.thenComparing(LeaderboardEntryDto::getGamesPlayed)
-					.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : LocalDateTime.MAX);
-		}
-
-		if (!"score".equals(sort))
-			comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : LocalDateTime.MAX);
-		entries.sort(comp);
-
-		return new PageImpl<>(entries, pageable, usersPage.getTotalElements());
+		long offset = pageable.getOffset();
+		int fromIndex = offset >= visiblePlayers.size() ? visiblePlayers.size() : (int) offset;
+		int toIndex = Math.min(fromIndex + pageable.getPageSize(), visiblePlayers.size());
+		List<LeaderboardEntryDto> pageContent = visiblePlayers.subList(fromIndex, toIndex).stream()
+				.map(this::toDto)
+				.toList();
+		return new PageImpl<>(pageContent, pageable, visiblePlayers.size());
 	}
 
-	private long calculateCanonicalGlobalRank(long score, int gamesPlayed, com.aitquiz.backend.user.entity.User user) {
-		LocalDateTime createdAt = user.getCreatedAt() != null ? user.getCreatedAt() : LocalDateTime.MAX;
-		return playerStatsRepository.countOrdinalRank(score, gamesPlayed, createdAt, user.getId()) + 1;
+	private List<RankedPlayer> loadGlobalPlayers() {
+		Map<UUID, PlayerStats> statsByUser = playerStatsRepository.findAll().stream()
+				.collect(Collectors.toMap(PlayerStats::getUserId, Function.identity()));
+		List<RankedPlayer> players = new ArrayList<>();
+		for (User user : userRepository.findAll()) {
+			PlayerStats stats = statsByUser.get(user.getId());
+			long score = stats != null && stats.getTotalScore() != null ? stats.getTotalScore() : 0L;
+			int wins = stats != null && stats.getTotalWins() != null ? stats.getTotalWins() : 0;
+			int games = stats != null && stats.getTotalRooms() != null ? stats.getTotalRooms() : 0;
+			long totalAnswers = stats != null && stats.getTotalAnswers() != null ? stats.getTotalAnswers() : 0L;
+			long correctAnswers = stats != null && stats.getCorrectAnswers() != null ? stats.getCorrectAnswers() : 0L;
+			players.add(new RankedPlayer(user.getId(), user.getNickname(), user.getAvatarUrl(), score, wins, games,
+					percentage(correctAnswers, totalAnswers), user.getCreatedAt(), 0));
+		}
+		return players;
 	}
 
-	private Page<LeaderboardEntryDto> getCategoryLeaderboard(String search, String category, String sortBy,
-															 Pageable pageable) {
-		Long categoryId = null;
+	private List<RankedPlayer> loadCategoryPlayers(long categoryId) {
+		List<RankedPlayer> players = new ArrayList<>();
+		for (PlayerCategoryStats stats : playerCategoryStatsRepository.findByIdCategoryId(categoryId)) {
+			User user = stats.getUser();
+			if (user == null)
+				continue;
+			long score = stats.getTotalScore() != null ? stats.getTotalScore() : 0L;
+			int wins = stats.getTotalWins() != null ? stats.getTotalWins() : 0;
+			int games = stats.getTotalGames() != null ? stats.getTotalGames() : 0;
+			long totalAnswers = stats.getTotalAnswers() != null ? stats.getTotalAnswers() : 0L;
+			long correctAnswers = stats.getCorrectAnswers() != null ? stats.getCorrectAnswers() : 0L;
+			players.add(new RankedPlayer(user.getId(), user.getNickname(), user.getAvatarUrl(), score, wins, games,
+					percentage(correctAnswers, totalAnswers), user.getCreatedAt(), 0));
+		}
+		return players;
+	}
+
+	private static void assignCanonicalRanks(List<RankedPlayer> players) {
+		players.sort(canonicalComparator());
+		for (int index = 0; index < players.size(); index++)
+			players.set(index, players.get(index).withRank(index + 1L));
+	}
+
+	private static Comparator<RankedPlayer> canonicalComparator() {
+		return Comparator.comparingLong(RankedPlayer::score).reversed()
+				.thenComparingInt(RankedPlayer::gamesPlayed)
+				.thenComparing(RankedPlayer::safeCreatedAt)
+				.thenComparing(player -> player.id().toString());
+	}
+
+	private static Comparator<RankedPlayer> displayComparator(SortOption sort) {
+		Comparator<RankedPlayer> stableEnding = Comparator.comparing(RankedPlayer::safeCreatedAt)
+				.thenComparing(player -> player.id().toString());
+		return switch (sort) {
+			case SCORE -> Comparator.comparingLong(RankedPlayer::rank);
+			case GAMES -> Comparator.comparingInt(RankedPlayer::gamesPlayed).reversed()
+					.thenComparing(Comparator.comparingLong(RankedPlayer::score).reversed())
+					.thenComparing(Comparator.comparingDouble(RankedPlayer::accuracy).reversed())
+					.thenComparing(stableEnding);
+			case ACCURACY -> Comparator.comparingDouble(RankedPlayer::accuracy).reversed()
+					.thenComparing(Comparator.comparingLong(RankedPlayer::score).reversed())
+					.thenComparing(Comparator.comparingInt(RankedPlayer::gamesPlayed).reversed())
+					.thenComparing(stableEnding);
+		};
+	}
+
+	private static boolean matchesSearch(RankedPlayer player, String search) {
+		if (search == null || search.isBlank())
+			return true;
+		String nickname = player.nickname() != null ? player.nickname() : "";
+		return nickname.toLowerCase(Locale.ROOT).contains(search.trim().toLowerCase(Locale.ROOT));
+	}
+
+	private static SortOption resolveSort(String value) {
+		if (value == null || value.isBlank())
+			return SortOption.SCORE;
+		return switch (value.trim().toLowerCase(Locale.ROOT)) {
+			case "score", "rank" -> SortOption.SCORE;
+			case "games" -> SortOption.GAMES;
+			case "accuracy" -> SortOption.ACCURACY;
+			default -> throw new IllegalArgumentException(
+					"Unsupported leaderboard sort: " + value
+							+ ". Supported values: score (or rank), games, accuracy");
+		};
+	}
+
+	private static boolean hasCategoryFilter(String category) {
+		return category != null && !category.isBlank() && !"all".equalsIgnoreCase(category.trim());
+	}
+
+	private Optional<Long> resolveCategoryId(String category) {
 		try {
-			categoryId = Long.parseLong(category);
+			return Optional.of(Long.parseLong(category));
 		} catch (NumberFormatException ignored) {
+			return categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(category, category)
+					.map(Category::getId);
+		}
+	}
+
+	private LeaderboardEntryDto toDto(RankedPlayer player) {
+		return LeaderboardEntryDto.builder()
+				.rank(player.rank())
+				.id(player.id())
+				.nickname(player.nickname())
+				.avatarUrl(player.avatarUrl())
+				.score(player.score())
+				.totalWins(player.totalWins())
+				.gamesPlayed(player.gamesPlayed())
+				.accuracy(roundToOneDecimal(player.accuracy()))
+				.createdAt(player.createdAt())
+				.build();
+	}
+
+	private static double percentage(long part, long total) {
+		return total > 0 ? (double) part * 100.0 / total : 0.0;
+	}
+
+	private static double roundToOneDecimal(double value) {
+		return Math.round(value * 10.0) / 10.0;
+	}
+
+	private static void validatePageRequest(int page, int size) {
+		if (page < 0)
+			throw new IllegalArgumentException("Page index must not be negative");
+		if (size < 1 || size > MAX_PAGE_SIZE)
+			throw new IllegalArgumentException("Page size must be between 1 and " + MAX_PAGE_SIZE);
+	}
+
+	private enum SortOption {
+		SCORE,
+		GAMES,
+		ACCURACY
+	}
+
+	private record RankedPlayer(UUID id, String nickname, String avatarUrl, long score, int totalWins,
+			int gamesPlayed, double accuracy, LocalDateTime createdAt, long rank) {
+
+		private RankedPlayer withRank(long newRank) {
+			return new RankedPlayer(id, nickname, avatarUrl, score, totalWins, gamesPlayed, accuracy, createdAt, newRank);
 		}
 
-		if (categoryId == null && categoryRepository != null) {
-			categoryId = categoryRepository.findBySlugIgnoreCaseOrNameIgnoreCase(category, category)
-					.map(c -> c.getId())
-					.orElse(null);
+		private LocalDateTime safeCreatedAt() {
+			return createdAt != null ? createdAt : LocalDateTime.MAX;
 		}
-
-		if (categoryId == null)
-			return new PageImpl<>(new ArrayList<>(), pageable, 0);
-		Page<PlayerCategoryStats> statsPage;
-		String sort = sortBy != null ? sortBy.toLowerCase().trim() : "score";
-
-		if ("games".equals(sort))
-			statsPage = playerCategoryStatsRepository.findByCategoryLeaderboardByGames(categoryId, search, pageable);
-		else
-			statsPage = playerCategoryStatsRepository.findByCategoryLeaderboardByScore(categoryId, search, pageable);
-		List<LeaderboardEntryDto> entries = new ArrayList<>();
-		long startRank = (long) pageable.getPageNumber() * pageable.getPageSize() + 1;
-		List<PlayerCategoryStats> content = statsPage.getContent();
-
-		for (int i = 0; i < content.size(); i++) {
-			PlayerCategoryStats stats = content.get(i);
-			long rank = startRank + i;
-			java.util.UUID uId = stats.getUser() != null ? stats.getUser().getId() : null;
-
-			double catAccuracy = 0.0;
-			if (uId != null && categoryId != null && gameAnswerRepository != null) {
-				List<GameAnswer> catAns = gameAnswerRepository.findByUserIdAndCategoryId(uId, categoryId);
-				if (!catAns.isEmpty()) {
-					long cCorrect = catAns.stream().filter(ga -> Boolean.TRUE.equals(ga.getIsCorrect())).count();
-					catAccuracy = Math.round(((double) cCorrect / catAns.size() * 100.0) * 10.0) / 10.0;
-				}
-			}
-
-			LeaderboardEntryDto entry = LeaderboardEntryDto.builder()
-					.rank(0L) // Will be set after sorting
-					.id(uId)
-					.nickname(stats.getUser() != null ? stats.getUser().getNickname() : null)
-					.avatarUrl(stats.getUser() != null ? stats.getUser().getAvatarUrl() : null)
-					.score(stats.getTotalScore() != null ? stats.getTotalScore() : 0L)
-					.totalWins(0)
-					.gamesPlayed(stats.getTotalGames() != null ? stats.getTotalGames() : 0)
-					.accuracy(catAccuracy)
-					.movementType("same")
-					.movementValue(0)
-					.createdAt(stats.getUser() != null ? stats.getUser().getCreatedAt() : null)
-					.build();
-			entries.add(entry);
-		}
-
-		java.util.Comparator<LeaderboardEntryDto> comp;
-		if ("games".equals(sort)) {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed());
-		} else if ("accuracy".equals(sort)) {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
-		} else {
-			comp = java.util.Comparator.comparing(LeaderboardEntryDto::getScore).reversed()
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getAccuracy).reversed())
-					.thenComparing(java.util.Comparator.comparing(LeaderboardEntryDto::getGamesPlayed).reversed());
-		}
-
-		comp = comp.thenComparing(e -> e.getCreatedAt() != null ? e.getCreatedAt() : java.time.LocalDateTime.MAX);
-		entries.sort(comp);
-
-		long currentRank = startRank;
-		for (int i = 0; i < entries.size(); i++) {
-			if (i > 0) {
-				LeaderboardEntryDto prev = entries.get(i - 1);
-				LeaderboardEntryDto curr = entries.get(i);
-				boolean tied = prev.getScore().equals(curr.getScore()) &&
-						prev.getAccuracy().equals(curr.getAccuracy()) &&
-						prev.getGamesPlayed().equals(curr.getGamesPlayed());
-				if (tied && (prev.getCreatedAt() == null || prev.getCreatedAt().equals(curr.getCreatedAt()))) {
-					curr.setRank(prev.getRank());
-				} else {
-					curr.setRank(startRank + i);
-				}
-			} else {
-				entries.get(i).setRank(startRank + i);
-			}
-		}
-		return new PageImpl<>(entries, pageable, statsPage.getTotalElements());
 	}
 }

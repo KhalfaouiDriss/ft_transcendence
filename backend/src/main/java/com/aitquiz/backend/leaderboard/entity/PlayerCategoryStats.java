@@ -39,6 +39,18 @@ public class PlayerCategoryStats implements Persistable<PlayerCategoryStatsId> {
     @Builder.Default
     private Integer totalGames = 0;
 
+    @Column(name = "total_wins", nullable = false)
+    @Builder.Default
+    private Integer totalWins = 0;
+
+    @Column(name = "total_answers", nullable = false)
+    @Builder.Default
+    private Long totalAnswers = 0L;
+
+    @Column(name = "correct_answers", nullable = false)
+    @Builder.Default
+    private Long correctAnswers = 0L;
+
     @Transient
     @Builder.Default
     private boolean isNewRecord = true;

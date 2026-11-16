@@ -25,6 +25,7 @@ public class LeaderboardController {
 			@RequestParam(required = false) String sortBy,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size) {
+
 		String effectiveSearch = (search != null && !search.isBlank()) ? search : searchQuery;
 		Page<LeaderboardEntryDto> leaderboard = leaderboardService.getLeaderboard(effectiveSearch, category, sortBy,
 				page, size);

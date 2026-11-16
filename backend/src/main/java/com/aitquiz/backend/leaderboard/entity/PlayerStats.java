@@ -41,6 +41,14 @@ public class PlayerStats implements Persistable<UUID> {
     @Builder.Default
     private Integer totalRooms = 0;
 
+    @Column(name = "total_answers", nullable = false)
+    @Builder.Default
+    private Long totalAnswers = 0L;
+
+    @Column(name = "correct_answers", nullable = false)
+    @Builder.Default
+    private Long correctAnswers = 0L;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
