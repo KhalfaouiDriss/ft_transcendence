@@ -6,12 +6,11 @@ from services.quiz_generator import generate_quiz
 
 app = FastAPI(title="Quiz service")
 
-
 @app.get("/health", include_in_schema=False)
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
-@app.post("/quiz/generate")
+@app.post("/quiz/generated")
 async def create_quiz(request: QuizRequest) -> QuizResponse:
     try:
         return await generate_quiz(request)

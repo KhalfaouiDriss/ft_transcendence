@@ -5,7 +5,6 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-
 class Settings(BaseModel):
     groq_api_key: str
     groq_model: str
@@ -17,7 +16,7 @@ class Settings(BaseModel):
 
 def get_settings() -> Settings:
     return Settings(
-        groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
+        groq_api_key=os.getenv("GROQ_API_KEY_FOR_QUIZ", "").strip(),
         groq_model=os.getenv("GROQ_MODEL", "").strip(),
         openrouter_api_key=os.getenv("OPENROUTER_API_KEY", "").strip(),
         openrouter_model=os.getenv("OPENROUTER_MODEL", "").strip(),
