@@ -158,19 +158,6 @@ export const ProfilePage: React.FC = () => {
                 })()}
               </div>
 
-              {!!stats?.scoreHistory?.length && (
-                <details className="mt-[12px] text-muted text-[0.85rem]">
-                  <summary className="cursor-pointer text-yellow">View score history as a table</summary>
-                  <table className="w-full mt-[10px] text-left">
-                    <caption className="sr-only">Scores from your five most recent games</caption>
-                    <thead><tr><th scope="col">Game</th><th scope="col">Score</th></tr></thead>
-                    <tbody>{stats.scoreHistory.slice(-5).map((entry, index) => (
-                      <tr key={index}><th scope="row" className="font-normal">{entry.date}</th><td>{entry.score}</td></tr>
-                    ))}</tbody>
-                  </table>
-                </details>
-              )}
-
               <div className="flex justify-between mt-[10px] text-muted text-[0.65rem]">
                 <span>Recent Games</span>
                 <span>Current Rank: #{displayUser.globalRank}</span>
@@ -297,8 +284,13 @@ export const ProfilePage: React.FC = () => {
               {achievements && achievements.length > 0 ? (
                 achievements.map((ach) => {
                   const bg = getAchievementBg(ach);
+                  const background = bg
+                    ? ach.unlockedAt
+                      ? `url(${bg})`
+                      : `linear-gradient(rgba(0,0,0,0.92), rgba(0,0,0,0.92)), url(${bg})`
+                    : 'var(--card-bg)';
                   return (
-                    <Card variant="plain" hoverable={false} key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background: bg ? `linear-gradient(rgba(0,0,0,0.92), rgba(0,0,0,0.92)), url(${bg})` : 'var(--card-bg)', backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent' }}>
+                    <Card variant="plain" hoverable={false} key={ach.id} className={`achievement-card ${ach.unlockedAt ? 'unlocked' : 'locked'}`} style={{ background, backgroundSize: 'cover', backgroundPosition: 'center', padding: '15px', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', border: ach.unlockedAt ? '1px solid var(--yellow)' : '1px solid transparent' }}>
                       <span className="text-[0.75rem] text-muted">{ach.unlockedAt ? 'Unlocked' : 'Locked'}</span>
                       {ach.icon && <div className="achievement-icon" style={{ fontSize: '2rem', marginBottom: '10px' }}>{ach.icon}</div>}
                       <div className="achievement-info" style={{ marginTop: ach.icon ? '0' : '30px' }}>

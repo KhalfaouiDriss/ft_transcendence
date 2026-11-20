@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useCallback } from 'react';
+﻿import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 export interface ToastMessage {
   id: string;
@@ -13,18 +13,24 @@ interface ToastContextType {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [expanded, setExpanded] = useState(true);
-  // Dismissing history must not announce an older message again.
+  const [toasts, setToasts] = useState<Array<ToastMessage & { expiresAt: number }>>([]);
+  // Only new messages are announced, not dismissals or expirations.
   const [announcement, setAnnouncement] = useState('');
 
   const showToast = useCallback((message: string, type: ToastMessage['type'] = 'info') => {
     const id = `toast-${Date.now()}-${Math.random()}`;
+    const expiresAt = Date.now() + 5000;
     setAnnouncement(`${type}: ${message}`);
-    setToasts((prev) => {
-      return [...prev, { id, type, message }];
-    });
+    setToasts((prev) => [...prev, { id, type, message, expiresAt }].slice(-3));
   }, []);
+
+  useEffect(() => {
+    const timers = toasts.map((toast) => window.setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== toast.id));
+    }, Math.max(0, toast.expiresAt - Date.now())));
+
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [toasts]);
 
   const removeToast = useCallback((id: string, trigger: HTMLButtonElement) => {
     const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-toast-dismiss]'));
@@ -49,12 +55,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       </div>
       <section aria-label="Notifications"
         className="fixed bottom-[16px] right-[16px] max-[480px]:left-[16px] flex flex-col gap-[10px] z-[2000] pointer-events-none max-w-[calc(100vw-32px)]">
-        {toasts.length > 0 && <Button variant="secondary" size="sm" aria-expanded={expanded} aria-controls="toast-notifications"
-          className="pointer-events-auto self-end !bg-dark-card" onClick={() => setExpanded(value => !value)}>
-          {expanded ? 'Hide notifications' : 'Show notifications'} ({toasts.length})
-        </Button>}
-        <div id="toast-notifications" role="log" aria-label="Notification history" aria-live="off" hidden={!expanded}
-          className={`${expanded ? 'flex' : 'hidden'} flex-col gap-[10px] max-h-[40dvh] overflow-y-auto`}>
+        <div className="flex flex-col gap-[10px] max-h-[40dvh] overflow-y-auto">
         {toasts.map((toast) => {
           const style = typeStyles[toast.type];
           return (

@@ -248,12 +248,6 @@ export const LobbyPage: React.FC = () => {
           </div>
         </section>
 
-        <details className="mb-[24px] p-[16px] border border-border rounded-[12px] text-muted">
-          <summary className="cursor-pointer text-yellow font-bold">Read the rules before starting</summary>
-          <p className="mt-[10px]">Rounds are synchronized with the other players and use a server-controlled countdown. Answers are final once submitted. Answer speed affects scoring, so the timer cannot be paused during a match.</p>
-          <p className="mt-[8px]">Use Tab to focus an answer, then Enter or Space to submit it. A–D and 1–4 shortcuts work only while an answer option has focus.</p>
-        </details>
-
         {/* CONTROLS FOOTER */}
         <div className="flex items-center justify-between pt-[25px] border-t border-border flex-wrap gap-[20px] max-[700px]:flex-col-reverse max-[700px]:items-stretch">
           <Button variant="danger" size="lg" onClick={handleLeaveRoom} disabled={isStarting || showRulesOverlay}>

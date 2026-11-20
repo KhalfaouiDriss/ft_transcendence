@@ -11,8 +11,14 @@
   --border: rgba(255, 255, 255, 0.1);
   --purple: #c4b5fd;
   --green: #22c55e;
-  --red: #fca5a5;
-  --danger: #fca5a5;
+  /* Vivid error text, with deeper fills for readable white danger labels. */
+  --red-rgb: 255 77 77;
+  --red: rgb(var(--red-rgb));
+  --danger: var(--red);
+  --danger-solid-rgb: 220 38 38;
+  --danger-solid: rgb(var(--danger-solid-rgb));
+  --danger-hover-rgb: 185 28 28;
+  --danger-hover: rgb(var(--danger-hover-rgb));
   --card-bg: #151515;
   --text-primary: #f5f5f5;
   --text-secondary: #a1a1aa;

@@ -22,8 +22,7 @@ export const LeaveGameModal: React.FC<LeaveGameModalProps> = ({ isOpen, isLeavin
       {error && <p role="alert" className="text-red text-[0.9rem]">{error} You are still in the game. Retry or choose Stay in Game.</p>}
       <div className="flex items-center justify-end gap-[12px] mt-[10px] max-[500px]:flex-col-reverse">
         <Button variant="secondary" size="md" fullWidth onClick={onCancel} disabled={isLeaving}>Stay in Game</Button>
-        <Button variant="primary" size="md" fullWidth onClick={onConfirm} isLoading={isLeaving}
-          className="!bg-red hover:!bg-red/90 !text-[#111] !shadow-[0_0_20px_rgba(239,68,68,0.35)]">Leave Game</Button>
+        <Button variant="danger" size="md" fullWidth onClick={onConfirm} isLoading={isLeaving}>Leave Game</Button>
       </div>
     </div>
   </Modal>

@@ -13,7 +13,7 @@ const variantClasses = {
   yellow: 'bg-yellow/15 text-yellow border-yellow/30',
   purple: 'bg-purple/15 text-purple border-purple/30',
   green: 'bg-green/15 text-green border-green/30',
-  red: 'bg-red/15 text-red border-red/30',
+  red: 'bg-danger-solid/15 text-red border-red/40',
   outline: 'bg-white/5 text-muted border-border',
   muted: 'bg-zinc-800 text-zinc-400 border-zinc-700',
   eyebrow: 'bg-transparent text-yellow text-[0.75rem] tracking-[0.2em] p-0 border-none'
@@ -23,7 +23,7 @@ const subtleClasses = {
   yellow: 'bg-yellow/10 text-yellow border-yellow/25',
   purple: 'bg-purple/10 text-purple border-purple/25',
   green: 'bg-green/10 text-green border-green/20',
-  red: 'bg-red/10 text-red border-red/20',
+  red: 'bg-danger-solid/10 text-red border-red/30',
 };
 
 const sizeClasses = {
@@ -51,7 +51,7 @@ export const Badge: React.FC<BadgeProps> = ({
   }
   if (appearance === 'status') {
     if (variant === 'green') colorClasses = 'bg-green/20 text-green border-green/30';
-    if (variant === 'red') colorClasses = 'bg-red-500/20 text-red-500 border-red-500/30';
+    if (variant === 'red') colorClasses = 'bg-danger-hover text-white border-red/50';
   }
   const classes = [
     'inline-flex items-center gap-1.5 font-extrabold',

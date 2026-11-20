@@ -392,15 +392,15 @@ export const SettingsPage: React.FC = () => {
               Manage your account data and account deletion.
             </p>
 
-            <div className="mt-[20px] p-[22px] rounded-[18px] border border-red-500/30 bg-red-500/5">
+            <div className="mt-[20px] p-[22px] rounded-[18px] border border-red/50 bg-danger-solid/10">
               <h2 className="text-red-500 text-[0.95rem] mb-0">Delete Account</h2>
               <p className="mt-[7px] text-muted text-[0.72rem] leading-[1.5] mb-0">
                 Deleting your account is permanent. Your profile, statistics, ranking
                 history, and personal data will be permanently removed.
               </p>
-              <Button variant="unstyled" size="custom"
+              <Button variant="danger" size="custom"
                 type="button"
-                className="mt-[15px] p-[11px_16px] rounded-[9px] border border-red-500 bg-transparent text-red-500 text-[0.75rem] font-[900] cursor-pointer transition-colors duration-200 hover:bg-red-500 hover:text-[#111]"
+                className="mt-[15px] p-[11px_16px] rounded-[9px] text-[0.75rem] font-[900]"
                 onClick={handleOpenDeleteModal}
               >
                 Delete My Account

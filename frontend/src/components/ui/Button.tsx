@@ -12,10 +12,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses = {
   primary: 'bg-yellow text-[#111] shadow-[0_0_30px_rgba(250,204,21,0.18)] hover:bg-yellow-light hover:-translate-y-[3px] hover:shadow-[0_12px_30px_rgba(250,204,21,0.3)]',
-  secondary: 'text-white border-border bg-white/5 hover:bg-white/10 hover:border-yellow/30 hover:-translate-y-[3px]',
+  secondary: 'text-white border-border bg-white/5 backdrop-blur hover:bg-white/10 hover:border-yellow/30 hover:-translate-y-[3px]',
   outline: 'text-yellow border-yellow/40 bg-transparent hover:bg-yellow/10 hover:-translate-y-[2px]',
   ghost: 'text-muted bg-transparent hover:text-white hover:bg-white/5',
-  danger: 'bg-red/15 text-red border-red/30 hover:bg-red hover:text-[#111] hover:-translate-y-[2px]',
+  danger: 'bg-danger-solid text-white border-danger-solid hover:bg-danger-hover hover:border-danger-hover hover:-translate-y-[2px] active:bg-red-800',
   oauth: 'bg-white/5 text-white border-border font-bold hover:bg-white/10 hover:border-yellow/40 hover:-translate-y-[2px]',
   icon: 'inline-flex items-center justify-center',
   text: 'bg-transparent border-none',

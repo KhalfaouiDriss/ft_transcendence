@@ -22,8 +22,13 @@ export default defineConfig({
         target: 'http://127.0.0.1:8000',
       },
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://127.0.0.1:8080',
         // Keep the browser's host so Spring can build a LAN-safe OAuth callback.
+        changeOrigin: false,
+      },
+      '/ws': {
+        target: 'ws://127.0.0.1:8080',
+        ws: true,
         changeOrigin: false,
       },
     },

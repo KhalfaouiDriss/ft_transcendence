@@ -23,8 +23,17 @@ export default {
         border: 'rgba(255, 255, 255, 0.1)',
         purple: '#c4b5fd',
         green: '#22c55e',
-        red: { DEFAULT: '#fca5a5', 500: '#fca5a5' },
-        danger: '#fca5a5',
+        red: {
+          DEFAULT: 'rgb(var(--red-rgb) / <alpha-value>)',
+          500: 'rgb(var(--red-rgb) / <alpha-value>)',
+          600: 'rgb(var(--danger-solid-rgb) / <alpha-value>)',
+          700: 'rgb(var(--danger-hover-rgb) / <alpha-value>)',
+        },
+        danger: {
+          DEFAULT: 'rgb(var(--red-rgb) / <alpha-value>)',
+          solid: 'rgb(var(--danger-solid-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--danger-hover-rgb) / <alpha-value>)',
+        },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
