@@ -13,7 +13,7 @@ from services.errors import (
 def random_temperature() -> float:
     return round(random.uniform(0.1, 1.0), 2)
 
-async def generate_json(prompt: str, system_prompt: str, provider: str = "groq") -> dict:
+async def generate_json(prompt: str, system_prompt: str, provider: str) -> dict:
     settings = get_settings()
 
     if provider == "groq":
@@ -24,8 +24,6 @@ async def generate_json(prompt: str, system_prompt: str, provider: str = "groq")
         api_key = settings.openrouter_api_key
         model = settings.openrouter_model
         base_url = settings.openrouter_base_url
-    else:
-        raise ValueError(f"Unknown AI provider: {provider}")
 
     if not api_key:
         raise InvalidApiKeyError(f"{provider.upper()}_API_KEY is missing")
@@ -73,8 +71,6 @@ async def generate_json(prompt: str, system_prompt: str, provider: str = "groq")
     if response.status_code in (401, 403):
         raise InvalidApiKeyError(f"Invalid {provider.upper()}_API_KEY")
 
-    response.raise_for_status()
-
     data = response.json()
 
     choices = data.get("choices")
@@ -97,4 +93,5 @@ async def generate_json(prompt: str, system_prompt: str, provider: str = "groq")
         raise RuntimeError(
             f"{provider} response missing content"
         )
+    
     return json.loads(content)
