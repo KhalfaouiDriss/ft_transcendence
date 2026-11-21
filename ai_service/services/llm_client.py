@@ -94,4 +94,5 @@ async def generate_json(prompt: str, system_prompt: str, provider: str) -> dict:
             f"{provider} response missing content"
         )
     
+    
     return json.loads(content)
