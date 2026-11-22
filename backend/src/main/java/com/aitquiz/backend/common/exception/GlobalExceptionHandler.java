@@ -15,10 +15,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
-/**
- * Centralised exception handler — converts exceptions into structured
- * ApiResponse errors.
- */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
@@ -29,7 +25,7 @@ public class GlobalExceptionHandler {
 				.map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
 				.collect(Collectors.joining("; "));
 
-		return ResponseEntity.badRequest()
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.error("VALIDATION_ERROR", message));
 	}
 
@@ -55,15 +51,15 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiResponse<Void>> handleBadCredentials(BadCredentialsException ex,
 			HttpServletRequest request) {
 		String message = request.getRequestURI().endsWith("/auth/login/verify")
-				? ("Invalid or expired 2FA session".equals(ex.getMessage()) ? ex.getMessage() : "Invalid 2FA code")
-				: "Invalid email or password";
+				? "Invalid email or password"
+				: ("Invalid or expired 2FA session".equals(ex.getMessage()) ? ex.getMessage() : "Invalid 2FA code");
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 				.body(ApiResponse.error("BAD_CREDENTIALS", message));
 	}
 
 	@ExceptionHandler(InvalidOneTimeCodeException.class)
 	public ResponseEntity<ApiResponse<Void>> handleInvalidOneTimeCode(InvalidOneTimeCodeException ex) {
-		return ResponseEntity.badRequest()
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.error("INVALID_OR_EXPIRED_CODE", ex.getMessage()));
 	}
 
@@ -88,7 +84,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ResponseEntity<ApiResponse<Void>> handleIllegalArgument(IllegalArgumentException ex) {
-		return ResponseEntity.badRequest()
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.error("BAD_REQUEST", ex.getMessage()));
 	}
 
@@ -103,7 +99,7 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	public ResponseEntity<ApiResponse<Void>> handleUnreadableBody(HttpMessageNotReadableException ex) {
-		return ResponseEntity.badRequest()
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
 				.body(ApiResponse.error("BAD_REQUEST", "Request body is missing or malformed"));
 	}
 

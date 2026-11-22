@@ -15,10 +15,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.UUID;
 
-/**
- * Filter that establishes diagnostic context (MDC) for structured logging.
- * Captures request IDs, client IP, authenticated user ID, and request path.
- */
 @Component
 public class MdcLoggingFilter extends OncePerRequestFilter {
 
@@ -37,9 +33,8 @@ public class MdcLoggingFilter extends OncePerRequestFilter {
 
         try {
             String requestId = request.getHeader(REQUEST_ID_HEADER);
-            if (requestId == null || requestId.isBlank()) {
+            if (requestId == null || requestId.isBlank())
                 requestId = UUID.randomUUID().toString();
-            }
 
             MDC.put(MDC_REQUEST_ID_KEY, requestId);
             MDC.put(MDC_PATH_KEY, request.getRequestURI());
@@ -66,9 +61,8 @@ public class MdcLoggingFilter extends OncePerRequestFilter {
 
     private String extractClientIp(HttpServletRequest request) {
         String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank()) {
+        if (xForwardedFor != null && !xForwardedFor.isBlank())
             return xForwardedFor.split(",")[0].trim();
-        }
         return request.getRemoteAddr();
     }
 }
