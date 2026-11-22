@@ -100,9 +100,9 @@ To run this project, you must have the following software installed on your mach
 | Team Member | Assigned Role | Responsibilities |
 | :--- | :--- | :--- |
 | **aagharbi** | Product Owner (PO) | Defines project vision, manages the product backlog, ensures final deliverables meet curriculum criteria, and handles UI/UX compliance. |
-| **sel-bech** | Project Manager (PM) | Facilitates agile processes, removes blockers, tracks progress, coordinates team communication, and manages sprint deadlines. |
-| **dkhalfao** | Tech Lead | Establishes the technical architecture, enforces coding standards, oversees code reviews, and coordinates integration between microservices. |
-| **lalfidi** | DevOps Engineer | Establishes the production infrastructure, configures the Nginx reverse proxy, and manages Docker containerization and deployment. |
+| **sel-bech** | Project Manager (PM) | Facilitates agile processes, removes blockers, tracks progress, coordinates team communication, manages sprint deadlines, and develops the FastAPI quiz-generation service. |
+| **dkhalfao** | Tech Lead | Defines the API contract, enforces coding standards, oversees code reviews, and coordinates integration between the backend and frontend using Axios. |
+| **lalfidi** | DevOps Engineer | Establishes the production infrastructure, configures the Nginx reverse proxy, manages Docker containerization and deployment, and implements system monitoring with Prometheus and Grafana. |
 | **maddame** | Backend Developer | Architected and developed the entire Spring Boot backend infrastructure, security implementations, and business logic. |
 
 ---
@@ -121,7 +121,7 @@ To run this project, you must have the following software installed on your mach
 - **Framework:** React 19, TypeScript 5, Vite 5
 - **Routing & State:** React Router DOM, Custom Context Providers
 - **Styling:** Tailwind CSS + custom CSS modules
-- **Real-time:** `@stomp/stompjs` + `sockjs-client`
+- **Real-time:** `@stomp/stompjs` over native WebSockets (`/ws`)
 - **Justification:** React was chosen for its declarative component model and massive ecosystem. Vite provides rapid HMR, and TypeScript ensures compile-time correctness across our complex real-time game state objects.
 
 ### Backend
@@ -381,11 +381,11 @@ We carefully selected the following modules to meet and exceed the point require
 ## Individual Contributions & Features
 
 ### **sel-bech** (AI Quiz Generator) 
-- **Implemented:** Engineered the AI microservice architecture for dynamic quiz generation, ensuring questions are properly categorized, factual, and strictly formatted as JSON before reaching the game engine.
+- **Implemented:** Developed the FastAPI quiz-generation service, including the `/quiz/generate` endpoint, typed request and response models, prompt construction for factual four-choice quizzes, and asynchronous Groq integration with JSON validation and API error handling.
 - **Challenges:** Handling LLM hallucination and inconsistent output formats. Overcame this by implementing strict prompt engineering.
 
 ### **lalfidi** (DevOps & Production Infrastructure)
-- **Implemented:** Established the complete production infrastructure using Docker Compose. Built the multi-container architecture and configured the Nginx reverse proxy for secure asset serving and WebSocket upgrading.
+- **Implemented:** Established the complete production infrastructure using Docker Compose. Built the multi-container architecture, configured the Nginx reverse proxy for secure asset serving and WebSocket upgrading, and implemented system monitoring with Prometheus and Grafana, including exporters, integrations, custom dashboards, alerting rules, and secured Grafana access.
 - **Challenges:** Ensuring seamless WebSocket connections (`/ws`) through the Nginx proxy to the backend container without connection drops. Solved by properly configuring proxy headers and timeout directives.
 
 ### **maddame** (Backend Infrastructure, Security, & Multiplayer Engine)

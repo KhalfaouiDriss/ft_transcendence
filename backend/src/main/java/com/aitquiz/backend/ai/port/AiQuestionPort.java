@@ -11,17 +11,17 @@ import java.util.List;
 public interface AiQuestionPort {
 
     /**
-     * Generates questions for a given category and subcategories.
+     * Generates questions for a given category and subcategory.
      *
      * @param category      the main category name
-     * @param subcategories the subcategories list
+     * @param subcategory   the subcategory name
      * @param count         the number of questions to generate
      * @param history       questions from the latest game with the same category and subcategory
      * @return list of generated questions with answers
      */
     List<GeneratedQuestionDto> generateQuestions(
             String category,
-            List<String> subcategories,
+            String subcategory,
             int count,
             List<String> history
     );

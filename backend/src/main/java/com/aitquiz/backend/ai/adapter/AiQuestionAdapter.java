@@ -11,7 +11,6 @@ import org.springframework.web.client.RestClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Component
 @Slf4j
@@ -26,15 +25,15 @@ public class AiQuestionAdapter implements AiQuestionPort {
     @Override
     public List<GeneratedQuestionDto> generateQuestions(
             String category,
-            List<String> subcategories,
+            String subcategory,
             int count,
             List<String> history) {
 
-        String subcategory = (subcategories != null && !subcategories.isEmpty())
-                ? String.join(", ", subcategories)
-                : (category != null ? category : "General");
+        if (subcategory == null || subcategory.isBlank())
+            throw new IllegalArgumentException("Subcategory is required");
 
         String effectiveCategory = (category != null && !category.isBlank()) ? category : "General";
+        String effectiveSubcategory = subcategory.trim();
         List<String> effectiveHistory = history == null
                 ? List.of()
                 : history.stream()
@@ -45,13 +44,13 @@ public class AiQuestionAdapter implements AiQuestionPort {
 
         AiGenerateRequest request = AiGenerateRequest.builder()
                 .category(effectiveCategory)
-                .subcategory(subcategory)
+                .subcategory(effectiveSubcategory)
                 .numberOfQuestions(count > 0 ? count : 4)
                 .history(effectiveHistory)
                 .build();
 
         log.info("Sending request to AI service: category='{}', subcategory='{}', count={}, historySize={}",
-                effectiveCategory, subcategory, request.getNumberOfQuestions(), effectiveHistory.size());
+                effectiveCategory, effectiveSubcategory, request.getNumberOfQuestions(), effectiveHistory.size());
 
         try {
             AiGenerateResponse response = aiRestClient.post()
@@ -68,7 +67,7 @@ public class AiQuestionAdapter implements AiQuestionPort {
 
             List<GeneratedQuestionDto> generatedList = response.getQuestions().stream()
                     .map(this::toGeneratedQuestionDto)
-                    .collect(Collectors.toList());
+                    .toList();
 
             log.info("Successfully generated {} questions from AI service", generatedList.size());
             return generatedList;
