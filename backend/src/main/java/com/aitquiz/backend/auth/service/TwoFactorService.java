@@ -47,11 +47,12 @@ public class TwoFactorService {
 	}
 
 	@Transactional
-	public void verify(UUID userId, int code) {
+	public void verify(UUID userId, String code) {
 		User user = findUser(userId);
 		if (user.getTwoFactorSecret() == null)
 			throw new IllegalStateException("2FA setup has not been initiated. Call /2fa/setup first.");
-		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code))
+		Integer numericCode = parseCode(code);
+		if (numericCode == null || !googleAuthenticator.authorize(user.getTwoFactorSecret(), numericCode))
 			throw new BadCredentialsException("Invalid 2FA code");
 		user.setIs2faEnabled(true);
 		userRepository.save(user);
@@ -59,11 +60,12 @@ public class TwoFactorService {
 	}
 
 	@Transactional
-	public void disable(UUID userId, int code) {
+	public void disable(UUID userId, String code) {
 		User user = findUser(userId);
 		if (!user.getIs2faEnabled())
 			throw new IllegalStateException("2FA is not enabled.");
-		if (!googleAuthenticator.authorize(user.getTwoFactorSecret(), code))
+		Integer numericCode = parseCode(code);
+		if (numericCode == null || !googleAuthenticator.authorize(user.getTwoFactorSecret(), numericCode))
 			throw new BadCredentialsException("Invalid 2FA code. Cannot disable.");
 		user.setIs2faEnabled(false);
 		user.setTwoFactorSecret(null);
@@ -71,11 +73,18 @@ public class TwoFactorService {
 		log.info("2FA disabled for user {}", user.getId());
 	}
 
-	public boolean validateCode(UUID userId, int code) {
+	public boolean validateCode(UUID userId, String code) {
 		User user = findUser(userId);
 		if (!user.getIs2faEnabled() || user.getTwoFactorSecret() == null)
 			return true;
-		return googleAuthenticator.authorize(user.getTwoFactorSecret(), code);
+		Integer numericCode = parseCode(code);
+		return numericCode != null && googleAuthenticator.authorize(user.getTwoFactorSecret(), numericCode);
+	}
+
+	private Integer parseCode(String code) {
+		if (code == null || !code.matches("\\d{6}"))
+			return null;
+		return Integer.valueOf(code);
 	}
 
 	private User findUser(UUID userId) {
