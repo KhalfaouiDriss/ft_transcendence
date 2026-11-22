@@ -19,6 +19,11 @@ The goal of this project is to create a complete, responsive, and secure web app
 ## Instructions
 
 ### Prerequisites
+
+For development without containers, see [Local development](LOCAL_DEVELOPMENT.md).
+It runs the real services locally, with frontend hot updates and Python reload;
+the Docker setup below remains available for deployment-style testing.
+
 To run this project, you must have the following software installed on your machine:
 - **Docker** and **Docker Compose**
 - **Git**
