@@ -55,23 +55,8 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
     cardHoverClass = '';
   }
 
-  const ariaLabel = `Option ${optionLetter}: ${option.text}${
-    isSelected ? ', selected' : ''
-  }${
-    isRevealed
-      ? isCorrect
-        ? ', correct answer'
-        : isSelected
-        ? ', incorrect answer'
-        : ''
-      : ''
-  }`;
-
   return (
     <Card as="button" type="button" variant="plain" hoverable={false}
-      aria-pressed={isSelected}
-      aria-label={ariaLabel}
-      aria-keyshortcuts={`${optionLetter} ${index + 1}`}
       className={`w-full p-[18px_22px] rounded-[16px] backdrop-blur-[14px] text-white flex items-center gap-[16px] text-left transition-all relative cursor-pointer focus-visible:ring-offset-[#0e0e11] ${cardBgClass} ${cardHoverClass} ${cardShadowClass} ${
         disabled || isRevealed ? 'cursor-default' : ''
       }`}
@@ -80,23 +65,14 @@ export const QuestionOptionCard: React.FC<QuestionOptionCardProps> = ({
     >
       <div
         className={`w-[38px] h-[38px] rounded-[11px] font-[900] text-[1.1rem] flex items-center justify-center shrink-0 ${badgeBgClass}`}
-        aria-hidden="true"
       >
         {optionLetter}
       </div>
 
       <div className="flex-1 flex flex-col gap-[8px]">
-        {isSelected && !isRevealed && <span aria-hidden="true" className="text-yellow text-[0.75rem] font-bold">Selected</span>}
+        {isSelected && !isRevealed && <span className="text-yellow text-[0.75rem] font-bold">Selected</span>}
         <div className="flex items-center justify-between gap-[12px]">
           <span className="text-[1.05rem] font-[600] leading-[1.4]">{option.text}</span>
-          {!isRevealed && !disabled && (
-            <kbd
-              className="text-[0.72rem] font-bold px-[7px] py-[2px] rounded-[6px] bg-white/5 border border-white/10 text-muted shrink-0 hidden sm:inline-block"
-              title={`Press ${optionLetter} or ${index + 1} while an answer option has keyboard focus`}
-            >
-              Key [{optionLetter}]
-            </kbd>
-          )}
         </div>
 
         {/* REVEAL PHASE: SHOW VOTER AVATARS & REVEAL ICON */}

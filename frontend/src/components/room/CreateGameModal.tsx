@@ -163,7 +163,6 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                 !isPrivate ? 'bg-yellow text-[#111]' : 'bg-transparent text-muted hover:text-white'
               }`}
               onClick={() => setIsPrivate(false)}
-              aria-pressed={!isPrivate}
             >
               <img src={worldSvg} alt="Public" style={{ width: '16px', marginRight: '6px' }} />
               Public Room
@@ -177,7 +176,6 @@ export const CreateGameModal: React.FC<CreateGameModalProps> = ({
                 setIsPrivate(true);
                 generateCode();
               }}
-              aria-pressed={isPrivate}
             >
               <img src={lockSvg} alt="Private" style={{ width: '16px', marginRight: '6px' }} />
               Private Room (Code required)

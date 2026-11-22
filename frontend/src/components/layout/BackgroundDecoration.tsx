@@ -99,7 +99,7 @@ const WordTrainRow: React.FC<WordTrainRowConfig> = ({ words, direction, duration
 };
 
 export const BackgroundDecoration: React.FC<BackgroundDecorationProps> = ({ showWordTrains = false }) => (
-  <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+  <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
     {showWordTrains && (
       <div className="absolute top-1/2 left-[-50vw] w-[200vw] -translate-y-1/2 flex flex-col gap-[14px] opacity-25 max-[768px]:opacity-20 max-[768px]:gap-[10px]">
         {WORD_TRAIN_ROWS.map((row) => <WordTrainRow key={row.id} {...row} />)}

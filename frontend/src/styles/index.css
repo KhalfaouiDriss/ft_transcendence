@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
 @import './tokens.css';
+@import './chatbot-accessibility.css';
 
 @tailwind base;
 @tailwind components;
@@ -30,15 +31,6 @@ body {
   color: var(--text);
   overflow-x: hidden;
   overflow-y: auto;
-}
-
-/* Long names, 200% text resizing, and user text-spacing overrides must reflow. */
-p, h1, h2, h3, h4, label, button, a, td, th { overflow-wrap: anywhere; }
-input, select, textarea { max-width: 100%; }
-
-@media (forced-colors: active) {
-  button, input, select, [role="switch"] { border: 1px solid ButtonText !important; }
-  :focus-visible { outline: 2px solid Highlight !important; }
 }
 
 /* Background Glow Effects */
@@ -82,67 +74,4 @@ input, select, textarea { max-width: 100%; }
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--yellow);
-}
-
-/* ==========================================================================
-   WCAG 2.1 AA ACCESSIBILITY UTILITIES
-   ========================================================================== */
-
-/* Universal high-contrast focus indicator for keyboard users */
-:focus-visible {
-  outline: 2px solid var(--focus-ring) !important;
-  outline-offset: var(--focus-offset) !important;
-}
-
-/* Skip Navigation Link */
-.skip-link {
-  position: fixed;
-  top: -120px;
-  left: 16px;
-  z-index: 99999;
-  padding: 12px 20px;
-  background: var(--yellow);
-  color: #111111;
-  font-weight: 800;
-  font-size: 0.95rem;
-  border-radius: 10px;
-  text-decoration: none;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  transition: top 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.skip-link:focus,
-.skip-link:focus-visible {
-  top: 16px;
-}
-
-/* Assistive Technology screen-reader only utility */
-.sr-only {
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-/* Reduced Motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .background-glow,
-  .glow-one,
-  .glow-two {
-    display: none !important;
-  }
 }

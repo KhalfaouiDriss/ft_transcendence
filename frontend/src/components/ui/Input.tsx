@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { useFieldAccessibility } from './useFieldAccessibility';
 import { FieldFeedback } from './FieldFeedback';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -30,15 +29,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       wrapperClassName = '',
       inputClassName = '',
       labelClassName = '',
-      'aria-describedby': describedBy,
-      'aria-invalid': ariaInvalid,
       ...props
     },
     ref
   ) => {
     const [showPassword, setShowPassword] = useState(false);
-    const { fieldId: inputId, errorId, helperId, describedBy: mergedDescription } =
-      useFieldAccessibility({ id, error, helperText, describedBy });
+    const generatedId = React.useId();
+    const inputId = id ?? `field-${generatedId}`;
     const inputType = isPasswordToggleable ? (showPassword ? 'text' : 'password') : type;
     const fieldClasses = variant === 'compact'
       ? 'w-full p-[13px_14px] rounded-[10px] border border-border bg-black/25 text-text text-[0.78rem] transition-colors duration-200 focus:border-yellow disabled:border-white/10 disabled:bg-black/40 disabled:text-muted/80 disabled:cursor-not-allowed'
@@ -53,7 +50,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative w-full">
           {leftIcon && (
-            <span className="absolute left-[14px] top-1/2 -translate-y-1/2 text-muted flex items-center pointer-events-none" aria-hidden="true">
+            <span className="absolute left-[14px] top-1/2 -translate-y-1/2 text-muted flex items-center pointer-events-none">
               {leftIcon}
             </span>
           )}
@@ -62,8 +59,6 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             type={inputType}
-            aria-invalid={error ? true : ariaInvalid}
-            aria-describedby={mergedDescription}
             className={`${fieldClasses} ${error ? '' : '!border-zinc-500'} outline-none focus-visible:ring-2 focus-visible:ring-yellow focus-visible:outline-none ${
               leftIcon ? '!pl-[42px]' : ''
             } ${isPasswordToggleable ? '!pr-[65px]' : ''} ${error ? '!border-red shadow-[0_0_0_3px_rgba(239,68,68,0.1)]' : ''} ${inputClassName}`}
@@ -74,14 +69,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               disabled={props.disabled}
               className="absolute right-[14px] top-1/2 -translate-y-1/2 text-muted cursor-pointer text-[0.8rem] font-semibold transition-colors duration-200 hover:text-yellow focus-visible:rounded-[4px] focus:outline-none"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              aria-pressed={showPassword}
             >
               {showPassword ? 'Hide' : 'Show'}
             </Button>
           )}
         </div>
-        <FieldFeedback error={error} helperText={helperText} errorId={errorId} helperId={helperId} />
+        <FieldFeedback error={error} helperText={helperText} />
       </div>
     );
   }

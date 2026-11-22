@@ -50,7 +50,6 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         <div className="flex items-center justify-between gap-[15px] flex-wrap max-[650px]:flex-col max-[650px]:items-stretch">
           <div className="flex-1 min-w-0 w-full">
             <Input
-              aria-label="Search rooms"
               placeholder="Search rooms by title, category, or tags..."
               leftIcon={<img src={searchSvg} alt="Search" style={{ width: '18px', opacity: 0.6 }} />}
               value={searchQuery}
@@ -82,7 +81,6 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
                   : 'bg-white/5 border-white/12 text-muted hover:bg-white/12 hover:text-white'
               }`}
               onClick={() => setSelectedCategory(cat)}
-              aria-pressed={selectedCategory === cat}
             >
               {cat}
             </Button>
@@ -90,7 +88,7 @@ export const DiscoverRoomsModal: React.FC<DiscoverRoomsModalProps> = ({
         </div>
 
         {/* ROOM COUNTER */}
-        <div role="status" aria-live="polite" className="flex items-center">
+        <div className="flex items-center">
           <Badge variant="eyebrow">
             {filteredRooms.length} {filteredRooms.length === 1 ? 'Room' : 'Rooms'} Live
           </Badge>

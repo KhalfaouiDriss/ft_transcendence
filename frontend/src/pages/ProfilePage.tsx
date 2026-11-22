@@ -115,7 +115,7 @@ export const ProfilePage: React.FC = () => {
       )}
       {!isLoadingProfileData && (
         <section id="analytics">
-          {profileErrors.stats && <p role="status" className="mb-[20px] text-muted">Unable to refresh profile statistics. Any previously loaded data is still shown.</p>}
+          {profileErrors.stats && <p className="mb-[20px] text-muted">Unable to refresh profile statistics. Any previously loaded data is still shown.</p>}
           {/* ROW 1: PLAYER PROGRESS */}
           <div style={{ width: '100%', marginBottom: '20px' }}>
             {/* PLAYER PROGRESS SVG LINE CHART */}
@@ -215,8 +215,6 @@ export const ProfilePage: React.FC = () => {
                         </div>
                         <ProgressBar
                           progress={perc}
-                          label={`${cat.category} accuracy`}
-                          role="meter"
                           color="gradient"
                           height={8}
                         />

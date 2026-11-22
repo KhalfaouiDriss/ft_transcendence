@@ -71,28 +71,6 @@ export const GamePage: React.FC = () => {
     }
   }, [terminal, roomCode, state.phase, state.players, navigation.navigateAway, setRoom, setPlayers, showToast]);
 
-  useEffect(() => {
-    if (answersDisabled || !state.question) return;
-    const question = state.question;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const target = event.target;
-      // Character-only shortcuts are active only inside the answer component.
-      if (!(target instanceof HTMLElement) || !target.closest('[data-game-answers]')) return;
-      const key = event.key.toUpperCase();
-      const index = /^[1-4]$/.test(key) ? Number(key) - 1 : ['A', 'B', 'C', 'D'].indexOf(key);
-      const option = question.options[index];
-      if (option) { event.preventDefault(); selectOption(option.id); }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [answersDisabled, state.question, selectOption]);
-
-  // Submission feedback is already announced by its inline status, alert, or toast.
-  const submissionAnnouncement = state.announcement === 'Submitting your answer.' ||
-    state.announcement === ANSWER_SUBMITTED_MESSAGE || Boolean(state.error && state.announcement === state.error);
-  const announcement = timerSeconds === 5 && !isRevealed
-    ? 'Warning: 5 seconds remaining in this round!' : submissionAnnouncement ? '' : state.announcement;
   const inlineStatus = state.submission === 'submitting' ? 'Submitting your answer…'
     : state.submission === 'uncertain' ? 'Your answer has not been confirmed. Synchronize before trying again.'
       : state.syncing && state.showSyncStatus ? 'Synchronizing game state…' : '';
@@ -101,9 +79,7 @@ export const GamePage: React.FC = () => {
   return (
     <div className="min-h-screen w-full relative overflow-x-hidden flex flex-col">
       <BackgroundDecoration />
-      <main id="main-content" tabIndex={-1} className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px] outline-none">
-        <h1 className="sr-only">Live quiz game</h1>
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{announcement}</div>
+      <main className="w-full max-w-[1650px] mx-auto p-[30px_50px_50px] flex-1 flex flex-col justify-center max-[800px]:p-[20px_18px_50px] outline-none">
         <div className="flex items-center justify-between gap-[16px] mb-[28px]">
           <Button variant="secondary" size="sm" onClick={navigation.requestLeave} disabled={terminal}>Leave Game</Button>
           {state.question && (
@@ -113,9 +89,9 @@ export const GamePage: React.FC = () => {
           )}
         </div>
 
-        {!state.connected && !terminal && <p role="status" className="text-yellow mb-[16px]">Connecting to the game server… Answers are paused until the connection is restored.</p>}
+        {!state.connected && !terminal && <p className="text-yellow mb-[16px]">Connecting to the game server… Answers are paused until the connection is restored.</p>}
         {state.error && (
-          <div role="alert" className="text-white mb-[20px] flex flex-wrap items-center gap-[12px]">
+          <div className="text-white mb-[20px] flex flex-wrap items-center gap-[12px]">
             <p>{state.error}</p>
             <Button variant="secondary" size="sm" onClick={retry} isLoading={state.syncing}>Retry synchronization</Button>
           </div>
@@ -131,10 +107,10 @@ export const GamePage: React.FC = () => {
             </>}
           </div>
         ) : <>
-          <div role="status" className="text-muted" aria-live="polite" aria-atomic="true">
+          <div className="text-muted">
             {inlineStatus && (
               <span className={`inline-flex items-center gap-[10px] mb-[16px] ${state.submission === 'uncertain' ? 'text-yellow' : ''}`}>
-                {statusLoading && state.submission !== 'uncertain' && <LoadingSpinner size="xs" variant="inline" label="" decorative />}
+                {statusLoading && state.submission !== 'uncertain' && <LoadingSpinner size="xs" variant="inline" label="" />}
                 {inlineStatus}
               </span>
             )}

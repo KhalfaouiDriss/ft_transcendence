@@ -59,16 +59,15 @@ export const Button: React.FC<ButtonProps> = ({
       type={type}
       className={classNames}
       disabled={disabled || isLoading}
-      aria-busy={isLoading ? 'true' : undefined}
       {...props}
     >
       {isLoading ? (
-        <><LoadingSpinner size="xs" variant="inline" tone="current" label="" decorative /><span className="sr-only">{children}</span></>
+        <LoadingSpinner size="xs" variant="inline" tone="current" label="" />
       ) : (
         <>
-          {leftIcon && <span aria-hidden="true">{leftIcon}</span>}
+          {leftIcon && <span>{leftIcon}</span>}
           {isMinimal ? children : <span>{children}</span>}
-          {rightIcon && <span aria-hidden="true">{rightIcon}</span>}
+          {rightIcon && <span>{rightIcon}</span>}
         </>
       )}
     </button>

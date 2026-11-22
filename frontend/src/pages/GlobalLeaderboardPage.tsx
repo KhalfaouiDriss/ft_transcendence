@@ -117,7 +117,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
       <div className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[650px]:px-[16px] max-[650px]:pt-[20px] max-[650px]:pb-[50px]">
         {/* TOPBAR NAVIGATION */}
         <Navbar />
-        <main id="main-content" tabIndex={-1}>
+        <main>
 
         {/* HERO */}
         <section className="text-center mb-[30px]">
@@ -135,12 +135,11 @@ export const GlobalLeaderboardPage: React.FC = () => {
         </section>
 
         {/* FILTERS */}
-        {categoryError && <p role="status" className="text-muted mb-[12px]">{categoryError}</p>}
+        {categoryError && <p className="text-muted mb-[12px]">{categoryError}</p>}
         <section className="flex items-center gap-[12px] mb-[35px] p-[15px] rounded-[16px] border border-border bg-white/5 max-[650px]:flex-col max-[650px]:items-stretch">
           <div className="relative flex-1">
             <Input variant="compact"
               type="text"
-              aria-label="Search players by name or username"
               leftIcon={<img src={searchSvg} alt="" className="w-[18px] opacity-60" />}
               placeholder="Search players by name or username..."
               value={searchQuery}
@@ -149,7 +148,6 @@ export const GlobalLeaderboardPage: React.FC = () => {
           </div>
 
           <Select
-            aria-label="Filter leaderboard by category"
             className="min-w-[160px] max-[650px]:w-full"
             value={categoryFilter}
             onChange={handleCategoryChange}
@@ -161,7 +159,6 @@ export const GlobalLeaderboardPage: React.FC = () => {
           </Select>
 
           <Select
-            aria-label="Sort leaderboard"
             className="min-w-[160px] max-[650px]:w-full"
             value={sortFilter}
             onChange={handleSortChange}
@@ -226,35 +223,34 @@ export const GlobalLeaderboardPage: React.FC = () => {
         )}
 
         {/* LEADERBOARD TABLE */}
-        <p role="status" aria-live="polite" className="text-muted mb-[12px]">
+        <p className="text-muted mb-[12px]">
           {loading ? 'Loading rankings…' : loadError ? '' : `${players.length} players shown. Page ${currentPage} of ${totalPages}.`}
         </p>
-        {loadError && <div role="alert" className="mb-[16px] text-red flex flex-wrap items-center gap-[12px]">
+        {loadError && <div className="mb-[16px] text-red flex flex-wrap items-center gap-[12px]">
           <p>{loadError}</p><Button variant="secondary" size="sm" onClick={() => setAttempt(value => value + 1)}>Retry rankings</Button>
         </div>}
-        <Card as="section" variant="plain" hoverable={false} tabIndex={0} role="region" aria-label="Player rankings. Scroll horizontally to see all columns." className="overflow-x-auto rounded-[22px] bg-white/5">
-          <div role="table" aria-label="Global player rankings" aria-colcount={5} className="min-w-[700px]">
-          <div role="row" className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em]">
-            <div role="columnheader">Rank</div>
-            <div role="columnheader">Player</div>
-            <div role="columnheader">Score</div>
-            <div role="columnheader">Accuracy</div>
-            <div role="columnheader" style={{ textAlign: 'right' }}>Games</div>
+        <Card as="section" variant="plain" hoverable={false} className="overflow-x-auto rounded-[22px] bg-white/5">
+          <div className="min-w-[700px]">
+          <div className="grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] p-[18px_25px] border-b border-border text-muted text-[0.68rem] font-[850] uppercase tracking-[0.07em]">
+            <div>Rank</div>
+            <div>Player</div>
+            <div>Score</div>
+            <div>Accuracy</div>
+            <div style={{ textAlign: 'right' }}>Games</div>
           </div>
 
-          <div role="rowgroup" className="w-full">
+          <div className="w-full">
             {loading ? (
-              <div role="row"><div role="cell" aria-colspan={5}><LoadingSpinner label="Loading players..." /></div></div>
+              <div><div><LoadingSpinner label="Loading players..." /></div></div>
             ) : players.length === 0 ? (
-              <div role="row"><div role="cell" aria-colspan={5} className="text-center p-[32px] text-muted">{loadError ? 'Rankings unavailable.' : 'No players found.'}</div></div>
+              <div><div className="text-center p-[32px] text-muted">{loadError ? 'Rankings unavailable.' : 'No players found.'}</div></div>
             ) : (
               players.map((player) => (
                 <div
-                  role="row"
                   key={player.username ? `${player.username}-${player.rank}` : `player-rank-${player.rank}`}
                   className={`grid grid-cols-[80px_3fr_1fr_1fr_1fr] items-center gap-[15px] min-h-[82px] p-[15px_25px] border-b border-white/5 transition-colors duration-200 hover:bg-white/5 last:border-b-0 ${player.isCurrentUser ? 'border-l-[3px] border-l-yellow bg-yellow/10' : ''}`}
                 >
-                  <div role="cell" className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
+                  <div className="flex items-center gap-[8px] text-muted text-[0.85rem] font-black">
                     <span className="text-text">#{player.rank}</span>
                     {player.movementType === 'up' && (
                       <span className="text-[0.62rem] text-green">↑ {player.movementValue || 1}</span>
@@ -267,7 +263,7 @@ export const GlobalLeaderboardPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div role="cell" className="flex items-center gap-[13px]">
+                  <div className="flex items-center gap-[13px]">
                     <Avatar size={43}
                       borderClassName={`border-[2px] ${player.isCurrentUser ? 'border-yellow' : 'border-white/10'}`}
                       src={player.avatarUrl} 
@@ -279,17 +275,17 @@ export const GlobalLeaderboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div role="cell">
+                  <div>
                     <div className="text-yellow text-[0.9rem] font-[950]">{player.score.toLocaleString()}</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">points</div>
                   </div>
 
-                  <div role="cell">
+                  <div>
                     <div className="text-text text-[0.82rem] font-[850]">{player.accuracy}%</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">accuracy</div>
                   </div>
 
-                  <div role="cell" style={{ textAlign: 'right' }}>
+                  <div style={{ textAlign: 'right' }}>
                     <div className="text-text text-[0.82rem] font-[850]">{player.gamesPlayed}</div>
                     <div className="mt-[3px] text-muted text-[0.62rem]">games</div>
                   </div>
@@ -328,8 +324,6 @@ export const GlobalLeaderboardPage: React.FC = () => {
                   <Button variant="unstyled" size="custom"
                     className={`w-[36px] h-[36px] rounded-[9px] border border-border text-[0.75rem] font-[850] cursor-pointer transition-colors duration-200 hover:border-yellow hover:text-yellow ${currentPage === page ? 'border-yellow bg-yellow text-[#111]' : 'bg-white/5 text-muted'}`}
                     onClick={() => setCurrentPage(page)}
-                    aria-label={`Go to page ${page}`}
-                    aria-current={currentPage === page ? 'page' : undefined}
                   >
                     {page}
                   </Button>

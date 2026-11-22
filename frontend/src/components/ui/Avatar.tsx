@@ -24,7 +24,7 @@ function AvatarImage({ src, name, className }: { src?: string | null; name: stri
   if (failedSources.includes(imageUrl)) {
     const initials = name.trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase() || 'U';
     return (
-      <span role="img" aria-label={name}
+      <span
         className={`${className} bg-[linear-gradient(135deg,var(--yellow),var(--purple))] text-[#111] font-[800] flex items-center justify-center`}>
         {initials}
       </span>

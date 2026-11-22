@@ -1,9 +1,6 @@
 import React from 'react';
 export interface ProgressBarProps {
   progress: number; // 0 to 100
-  label: string;
-  valueText?: string;
-  role?: 'progressbar' | 'meter';
   color?: 'yellow' | 'purple' | 'green' | 'red' | 'gradient';
   height?: number;
   className?: string;
@@ -11,9 +8,6 @@ export interface ProgressBarProps {
 
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   progress,
-  label,
-  valueText,
-  role = 'progressbar',
   color = 'yellow',
   height = 6,
   className = '',
@@ -32,16 +26,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     <div
       className={`w-full rounded-full bg-white/10 overflow-hidden relative ${className}`}
       style={{ height }}
-      role={role}
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={clamped}
-      aria-valuetext={valueText}
     >
       <div
-        aria-hidden="true"
-        className={`h-full rounded-full transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${colorClasses[color]}`}
+        className={`h-full rounded-full transition-[width] duration-300 ease-in-out ${colorClasses[color]}`}
         style={{ width: `${clamped}%` }}
       />
     </div>

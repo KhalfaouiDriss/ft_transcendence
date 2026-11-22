@@ -126,14 +126,14 @@ export const GlobalLeaderboardProgressModal: React.FC<GlobalLeaderboardProgressM
 
         <div className="flex flex-col gap-[8px] text-left">
           {isLoadingLeaderboard ? <LoadingSpinner size="sm" variant="inline" label="Loading leaderboard progress..." /> : leaderboardError ? (
-            <p role="status" className="text-muted text-[0.8rem]">Leaderboard progress is unavailable.</p>
+            <p className="text-muted text-[0.8rem]">Leaderboard progress is unavailable.</p>
           ) : (
             <>
               <div className="flex justify-between text-[0.8rem] text-muted">
                 <span>Progress to Rank #1</span>
                 <span>{Math.round(progressPercent)}%</span>
               </div>
-              <ProgressBar label="Progress to rank one" progress={progressPercent} color="yellow" height={8} />
+              <ProgressBar progress={progressPercent} color="yellow" height={8} />
             </>
           )}
         </div>

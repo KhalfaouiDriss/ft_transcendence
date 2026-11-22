@@ -19,7 +19,7 @@ export const LeaveGameModal: React.FC<LeaveGameModalProps> = ({ isOpen, isLeavin
         Leaving now means this game <strong>will not count for you</strong>. Your score will be forfeited, and other players will see that you have left the match.
       </div>
       <p className="text-muted text-[0.88rem] leading-[1.5]">Leave the match and continue to your destination, or stay and keep playing?</p>
-      {error && <p role="alert" className="text-red text-[0.9rem]">{error} You are still in the game. Retry or choose Stay in Game.</p>}
+      {error && <p className="text-red text-[0.9rem]">{error} You are still in the game. Retry or choose Stay in Game.</p>}
       <div className="flex items-center justify-end gap-[12px] mt-[10px] max-[500px]:flex-col-reverse">
         <Button variant="secondary" size="md" fullWidth onClick={onCancel} disabled={isLeaving}>Stay in Game</Button>
         <Button variant="danger" size="md" fullWidth onClick={onConfirm} isLoading={isLeaving}>Leave Game</Button>

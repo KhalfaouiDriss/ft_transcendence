@@ -177,7 +177,7 @@ export const HomePage: React.FC = () => {
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[650px]:px-[18px] max-[650px]:pt-[20px] max-[650px]:pb-[60px]">
         <Navbar />
 
-        <main id="main-content" tabIndex={-1} className="outline-none">
+        <main className="outline-none">
           {/* WELCOME BANNER & RANK CARD */}
           <div className="flex items-end justify-between gap-[30px] mb-[35px] max-[950px]:flex-col max-[950px]:items-start">
           <div>
@@ -201,9 +201,7 @@ export const HomePage: React.FC = () => {
             <div className="text-muted text-[0.82rem] mb-[12px]">
               Score: {displayedScore.toLocaleString()} PTS
             </div>
-            <ProgressBar 
-              label="Score compared with the leaderboard leader"
-              valueText={topScore > 0 ? `${displayedScore.toLocaleString()} of ${topScore.toLocaleString()} points` : 'Leader score unavailable'}
+            <ProgressBar
               progress={topScore > 0 ? Math.min(100, (displayedScore / topScore) * 100) : 0}
               color="yellow" 
               height={6} 

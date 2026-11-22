@@ -9,7 +9,6 @@ import { Avatar } from '@/components/ui/Avatar';
 import { GlobalLeaderboardProgressModal } from '@/components/leaderboard/GlobalLeaderboardProgressModal';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useMatchResults } from '@/hooks/results/useMatchResults';
-
 // Import podium background images explicitly for Vite
 import winnerBg from '@/assets/winner_bg.png';
 import secondBg from '@/assets/second_bg.png';
@@ -35,11 +34,10 @@ export const ResultsPage: React.FC = () => {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <main id="main-content" tabIndex={-1} className="relative min-h-screen flex flex-col items-center justify-center gap-[20px] p-[24px] text-center outline-none">
-          <h1 className="sr-only">Match results</h1>
+        <main className="relative min-h-screen flex flex-col items-center justify-center gap-[20px] p-[24px] text-center outline-none">
           {results.loading ? <LoadingSpinner size="lg" label="Loading match results..." /> : (
             <>
-              <p role="alert" className="text-muted">{results.error || 'No match results were found.'}</p>
+              <p className="text-muted">{results.error || 'No match results were found.'}</p>
               <Button onClick={retryResults}>Retry results</Button>
               <Button variant="secondary" onClick={() => navigate('/home')}>Back to Home</Button>
             </>
@@ -59,7 +57,7 @@ export const ResultsPage: React.FC = () => {
     <div className="min-h-screen w-full relative overflow-x-hidden">
       <BackgroundDecoration />
 
-      <main id="main-content" tabIndex={-1} className="w-full max-w-[1200px] mx-auto px-[35px] pb-[80px] pt-[40px] max-[700px]:px-[18px] outline-none">
+      <main className="w-full max-w-[1200px] mx-auto px-[35px] pb-[80px] pt-[40px] max-[700px]:px-[18px] outline-none">
         {/* RESULTS HERO HEADER */}
         <div className="text-center mb-[45px]">
           <Badge variant="eyebrow">Match Completed</Badge>
@@ -114,10 +112,10 @@ export const ResultsPage: React.FC = () => {
         <section className="mb-[50px]">
           <h2 className="text-[1.5rem] text-white mb-[20px] text-center">Your Game Breakdown</h2>
 
-          {!currentPlayer ? <p role="status" className="text-center text-muted">Your personal match statistics are unavailable.</p>
+          {!currentPlayer ? <p className="text-center text-muted">Your personal match statistics are unavailable.</p>
             : stats.loading ? <LoadingSpinner label="Loading match statistics..." /> : stats.error || !personalStats ? (
               <div className="flex flex-col items-center gap-[12px]">
-                <p role="alert" className="text-center text-muted">{stats.error || 'Detailed match statistics are unavailable.'}</p>
+                <p className="text-center text-muted">{stats.error || 'Detailed match statistics are unavailable.'}</p>
                 <Button variant="secondary" onClick={retryStats}>Retry statistics</Button>
               </div>
             ) : <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-[18px]">

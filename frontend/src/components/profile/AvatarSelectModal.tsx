@@ -49,7 +49,7 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
       maxWidth="500px"
     >
       <div className="flex flex-col gap-[20px]">
-        {error && <p role="alert" className="text-red">{error}</p>}
+        {error && <p className="text-red">{error}</p>}
         <div className="grid grid-cols-5 max-[500px]:grid-cols-3 gap-[16px] py-[10px] justify-items-center">
           {STATIC_AVATARS.map((url, idx) => {
             const isSelected = selectedAvatar === url;
@@ -63,8 +63,6 @@ export const AvatarSelectModal: React.FC<AvatarSelectModalProps> = ({
                     ? 'border-yellow bg-yellow/20 shadow-[0_0_20px_rgba(250,204,21,0.4)] scale-105'
                     : 'border-white/15 bg-white/5 hover:border-yellow/60 hover:scale-105 hover:bg-white/10'
                 }`}
-                aria-label={`Select avatar ${idx + 1}`}
-                aria-pressed={isSelected}
               >
                 <Avatar size="full" borderClassName=""
                   src={url}

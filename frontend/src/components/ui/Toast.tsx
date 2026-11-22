@@ -14,13 +14,10 @@ const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<Array<ToastMessage & { expiresAt: number }>>([]);
-  // Only new messages are announced, not dismissals or expirations.
-  const [announcement, setAnnouncement] = useState('');
 
   const showToast = useCallback((message: string, type: ToastMessage['type'] = 'info') => {
     const id = `toast-${Date.now()}-${Math.random()}`;
     const expiresAt = Date.now() + 5000;
-    setAnnouncement(`${type}: ${message}`);
     setToasts((prev) => [...prev, { id, type, message, expiresAt }].slice(-3));
   }, []);
 
@@ -32,12 +29,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [toasts]);
 
-  const removeToast = useCallback((id: string, trigger: HTMLButtonElement) => {
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-toast-dismiss]'));
-    const index = buttons.indexOf(trigger);
-    const target = buttons[index + 1] ?? buttons[index - 1] ?? document.getElementById('main-content');
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-    requestAnimationFrame(() => { if (target?.isConnected && !target.closest('[inert]')) target.focus(); });
+  const removeToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
   const typeStyles = {
@@ -50,24 +43,21 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {announcement}
-      </div>
-      <section aria-label="Notifications"
+      <section
         className="fixed bottom-[16px] right-[16px] max-[480px]:left-[16px] flex flex-col gap-[10px] z-[2000] pointer-events-none max-w-[calc(100vw-32px)]">
         <div className="flex flex-col gap-[10px] max-h-[40dvh] overflow-y-auto">
         {toasts.map((toast) => {
           const style = typeStyles[toast.type];
           return (
             <div key={toast.id} className={`pointer-events-auto shrink-0 w-full max-w-[420px] p-[14px_18px] rounded-[14px] border bg-[#141414]/95 backdrop-blur-[20px] text-white flex items-center gap-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.4)] ${style.border}`}>
-              <span aria-hidden="true" className={`font-[900] text-[1rem] ${style.iconText}`}>
+              <span className={`font-[900] text-[1rem] ${style.iconText}`}>
                 {toast.type === 'success' && '✓'}
                 {toast.type === 'error' && '✕'}
                 {toast.type === 'warning' && '⚠'}
                 {toast.type === 'info' && 'ℹ'}
               </span>
               <span className="flex-1 min-w-0 break-words text-[0.88rem] leading-[1.4]">{toast.message}</span>
-              <Button variant="icon" size="custom" data-toast-dismiss aria-label={`Dismiss notification: ${toast.message}`} className="bg-transparent border-none text-muted cursor-pointer text-[0.8rem] p-[8px] hover:text-white transition-colors" onClick={(event) => removeToast(toast.id, event.currentTarget)}>
+              <Button variant="icon" size="custom" className="bg-transparent border-none text-muted cursor-pointer text-[0.8rem] p-[8px] hover:text-white transition-colors" onClick={() => removeToast(toast.id)}>
                 ✕
               </Button>
             </div>

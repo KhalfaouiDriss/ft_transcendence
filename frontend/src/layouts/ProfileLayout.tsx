@@ -104,8 +104,7 @@ export const ProfileLayout: React.FC = () => {
       <BackgroundDecoration />
       <div className="w-full max-w-[1400px] mx-auto pt-[25px] pb-[70px] px-[35px] max-[600px]:px-[16px] max-[600px]:pt-[20px] max-[600px]:pb-[50px]">
         <Navbar />
-        <main id="main-content" tabIndex={-1}>
-        <h1 className="sr-only">Player profile</h1>
+        <main>
         {/* PROFILE HEADER BANNER */}
         <Card as="section" variant="plain" hoverable={false} className="flex items-center justify-between gap-[30px] p-[30px] mb-[25px] rounded-[24px] bg-[linear-gradient(135deg,rgba(250,204,21,0.09),rgba(139,92,246,0.08))] backdrop-blur-[20px] max-[900px]:flex-col max-[900px]:items-start">
           <div className="flex items-center gap-[22px] max-[600px]:flex-col max-[600px]:items-start">
@@ -125,7 +124,6 @@ export const ProfileLayout: React.FC = () => {
                   setIsAvatarModalOpen(true);
                 }}
                 title={is42User ? 'Profile picture is managed by 42 Intra' : 'Click to change profile picture'}
-                aria-label={is42User ? 'Profile picture (managed by 42 Intra)' : 'Change profile picture'}
                 disabled={is42User}
               >
                 <Avatar size="full" borderClassName=""
@@ -145,7 +143,6 @@ export const ProfileLayout: React.FC = () => {
                 <div
                   className="absolute bottom-0 right-0 w-[28px] h-[28px] rounded-full bg-[#18181b] border-[2px] border-yellow text-yellow flex items-center justify-center text-[0.72rem] shadow-lg pointer-events-none select-none"
                   title="Profile picture locked by 42 Intra"
-                  aria-hidden="true"
                 >
                   🔒
                 </div>
@@ -157,7 +154,7 @@ export const ProfileLayout: React.FC = () => {
                 <div className="text-[1.8rem] font-[950] tracking-[-0.05em] text-white">{displayUser.name}</div>
                 {is42User && (
                   <Badge variant="yellow" size="xs" shape="pill" uppercase={false} className="!gap-[5px] shadow-[0_0_10px_rgba(250,204,21,0.15)]">
-                    <span aria-hidden="true" className="leading-none">🔒</span>
+                    <span className="leading-none">🔒</span>
                     42 Intra
                   </Badge>
                 )}
@@ -187,7 +184,7 @@ export const ProfileLayout: React.FC = () => {
           </div>
         </Card>
 
-        <nav aria-label="Profile navigation" className="flex gap-[10px] mb-[25px]">
+        <nav className="flex gap-[10px] mb-[25px]">
           <NavLink to={`/profile/${user?.nickname || username || 'me'}`} end className={tabClassName}>Analytics</NavLink>
           <NavLink to="/settings" end className={tabClassName}>Settings</NavLink>
         </nav>

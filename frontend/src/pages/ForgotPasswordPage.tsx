@@ -153,7 +153,7 @@ export const ForgotPasswordPage: React.FC = () => {
       </div>
 
       {/* STEP PROGRESS INDICATOR */}
-      <div className="flex items-center justify-between gap-[8px] mb-[24px] px-[4px]" aria-label="Password Reset Steps">
+      <div className="flex items-center justify-between gap-[8px] mb-[24px] px-[4px]">
         <div className="flex items-center gap-[6px]">
           <span
             className={`w-[22px] h-[22px] rounded-full text-[0.72rem] font-black flex items-center justify-center transition-colors ${

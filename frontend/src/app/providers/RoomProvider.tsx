@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useId, useState, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { QuizRoom, Player } from '@/types';
 import { RoomService, mapRoomParticipantToPlayer, normalizeRoomCode } from '@/services/room.service';
@@ -28,8 +28,6 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isStarting, setIsStarting] = useState(false);
   const [showRulesOverlay, setShowRulesOverlay] = useState(false);
   const startTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const rulesTitleId = useId();
-  const rulesDescriptionId = useId();
 
   const { user, isAuthenticated, addNotification } = useAuth();
   const navigate = useNavigate();
@@ -226,12 +224,10 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
         maxWidth="600px"
         className="text-center sm:!p-[50px]"
         overlayClassName="!bg-[#0a0a0c]/95 !backdrop-blur-[15px]"
-        aria-labelledby={rulesTitleId}
-        aria-describedby={rulesDescriptionId}
       >
-        <h2 id={rulesTitleId} className="text-yellow text-[2rem] font-bold mb-[10px]">Get Ready!</h2>
+        <h2 className="text-yellow text-[2rem] font-bold mb-[10px]">Get Ready!</h2>
         <h3 className="text-white text-[1.5rem] font-medium mb-[30px]">Rules of the Game</h3>
-        <ul id={rulesDescriptionId} className="text-left list-none p-0 mb-[40px]">
+        <ul className="text-left list-none p-0 mb-[40px]">
           <li className="text-muted text-[1.2rem] mb-[15px] pl-[30px] relative before:content-['✦'] before:absolute before:left-0 before:text-yellow">
             1 - You <strong className="text-white">can't undo</strong> your answer once submitted.
           </li>
@@ -239,7 +235,7 @@ export const RoomProvider: React.FC<{ children: React.ReactNode }> = ({ children
             2 - <strong className="text-white">Think</strong>, <strong className="text-white">Master</strong>, <strong className="text-white">Enjoy!</strong>
           </li>
         </ul>
-        <LoadingSpinner size="lg" variant="inline" label="" decorative spinnerClassName="!w-[50px] !h-[50px]" />
+        <LoadingSpinner size="lg" variant="inline" label="" spinnerClassName="!w-[50px] !h-[50px]" />
       </Modal>
     </RoomContext.Provider>
   );

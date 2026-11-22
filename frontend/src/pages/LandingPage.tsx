@@ -12,8 +12,6 @@ export const LandingPage: React.FC = () => {
   const scrollToAbout = () => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
-      aboutSection.tabIndex = -1;
-      aboutSection.focus({ preventScroll: true });
       aboutSection.scrollIntoView({ behavior: 'instant' });
     }
   };
@@ -23,7 +21,7 @@ export const LandingPage: React.FC = () => {
       <BackgroundDecoration showWordTrains />
 
       {/* HERO */}
-      <main id="main-content" tabIndex={-1}>
+      <main>
       <section className="min-h-screen flex flex-col items-center justify-center text-center pt-[60px] px-[20px] pb-[40px] relative">
         <div className="max-w-[900px] relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-[10px] text-[1.4rem] font-extrabold tracking-[-0.04em] mb-[35px]">

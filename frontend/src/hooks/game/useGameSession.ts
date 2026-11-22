@@ -67,14 +67,8 @@ export function useGameSession(roomCode: string) {
         }
         const samePendingQuestion = pending?.questionId === snapshot.game.currentQuestion?.id;
         const preservePending = Boolean(samePendingQuestion && !pending?.reconcile && !snapshot.game.hasUserAnsweredCurrentQuestion);
-        const wasSubmitting = Boolean(pending);
         commit({ type: 'snapshot', snapshot, now: Date.now(), preservePending });
-        if (!preservePending) {
-          clearPending();
-          if (wasSubmitting && snapshot.game.hasUserAnsweredCurrentQuestion) {
-            commit({ type: 'announce', message: 'Answer submitted. Waiting for the round to finish.' });
-          }
-        }
+        if (!preservePending) clearPending();
         scheduleRecovery();
       } catch (error: unknown) {
         if (disposed || id !== requestId || terminal()) return;

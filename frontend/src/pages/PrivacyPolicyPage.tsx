@@ -56,8 +56,6 @@ export const PrivacyPolicyPage: React.FC = () => {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.tabIndex = -1;
-      el.focus({ preventScroll: true });
       el.scrollIntoView({ behavior: 'instant', block: 'start' });
       setActiveSection(id);
     }
@@ -74,7 +72,6 @@ export const PrivacyPolicyPage: React.FC = () => {
             <Button variant="icon" size="custom"
               onClick={() => navigate(-1)} 
               className="text-muted hover:text-white transition-colors flex p-[8px] bg-white/5 hover:bg-white/10 rounded-full focus:outline-none focus:ring-2 focus:ring-yellow"
-              aria-label="Go back to previous page"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m15 18-6-6 6-6"/>
@@ -96,7 +93,7 @@ export const PrivacyPolicyPage: React.FC = () => {
         <div className="mb-[35px]">
           <div className="flex items-center gap-[10px] flex-wrap mb-[12px]">
             <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[4px] text-[0.75rem] !font-bold !border-yellow/20">
-              <span aria-hidden="true" className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
+              <span className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
               Moroccan Law No. 09-08 Compliant
             </Badge>
             <Badge variant="green" appearance="subtle" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[4px] text-[0.75rem] !font-bold">
@@ -131,7 +128,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                 </svg>
                 Table of Contents
               </h2>
-              <nav aria-label="Privacy Policy Sections">
+              <nav>
                 <ul className="flex flex-col gap-[4px] list-none">
                   {SECTIONS.map((sec) => (
                     <li key={sec.id}>
@@ -162,7 +159,7 @@ export const PrivacyPolicyPage: React.FC = () => {
           </aside>
 
           {/* Legal Content Document */}
-          <main id="main-content" tabIndex={-1} className="flex flex-col gap-[25px] min-w-0">
+          <main className="flex flex-col gap-[25px] min-w-0">
             <Card variant="default" className="p-[40px] max-[768px]:p-[24px] bg-dark-card/90 leading-[1.75] text-[0.95rem] text-muted">
 
               {/* SECTION 1 */}

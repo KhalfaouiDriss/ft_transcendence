@@ -18,13 +18,12 @@ export interface GameSessionState {
   syncing: boolean;
   showSyncStatus: boolean;
   error: string | null;
-  announcement: string;
 }
 
 export const initialGameState: GameSessionState = {
   phase: 'loading', question: null, players: [], timing: null,
   selectedOptionId: null, submission: 'idle', connected: false,
-  syncing: true, showSyncStatus: true, error: null, announcement: '',
+  syncing: true, showSyncStatus: true, error: null,
 };
 
 export type GameAction =
@@ -38,8 +37,7 @@ export type GameAction =
   | { type: 'uncertain'; message: string }
   | { type: 'error'; message: string }
   | { type: 'left'; playerId: string }
-  | { type: 'finished' | 'terminated' }
-  | { type: 'announce'; message: string };
+  | { type: 'finished' | 'terminated' };
 
 export function formatQuestion(event: QuestionBroadcastEvent): Question {
   if (!Number.isInteger(event.questionIndex) || event.questionIndex < 0 ||
@@ -116,7 +114,6 @@ export function gameReducer(state: GameSessionState, action: GameAction): GameSe
         selectedOptionId: accepted ? (game.userSelectedAnswerId ?? (sameQuestion ? state.selectedOptionId : null)) : action.preservePending && sameQuestion ? state.selectedOptionId : null,
         submission: accepted ? 'accepted' : action.preservePending && sameQuestion ? state.submission : 'idle', syncing: false, showSyncStatus: false,
         error: sameQuestion && !accepted && state.submission === 'uncertain' ? state.error : null,
-        announcement: sameQuestion ? state.announcement : `Question ${question.number} of ${question.totalQuestions}: ${question.text}.`,
       };
     }
     case 'question': {
@@ -125,24 +122,20 @@ export function gameReducer(state: GameSessionState, action: GameAction): GameSe
       return {
         ...state, phase: 'playing', question, timing: questionTiming(action.event, action.now),
         selectedOptionId: null, submission: 'idle', error: null,
-        announcement: `Question ${question.number} of ${question.totalQuestions}: ${question.text}. Category: ${question.category}.`,
       };
     }
     case 'scores': {
       if (!state.question || action.event.questionIndex + 1 !== state.question.number) return state;
-      const correct = state.question.options.find((option) => option.id === action.event.correctAnswerId);
       return {
         ...state, phase: 'revealed', question: { ...state.question, correctOptionId: action.event.correctAnswerId ?? '' },
         players: mergePlayers(action.event.playerScores, state.players),
-        announcement: `Round finished. The correct answer was: ${correct?.text || 'revealed'}.`,
       };
     }
-    case 'select': return { ...state, selectedOptionId: action.optionId, submission: 'submitting', error: null, announcement: 'Submitting your answer.' };
-    case 'uncertain': return { ...state, submission: 'uncertain', error: action.message, announcement: action.message };
+    case 'select': return { ...state, selectedOptionId: action.optionId, submission: 'submitting', error: null };
+    case 'uncertain': return { ...state, submission: 'uncertain', error: action.message };
     case 'error': return { ...state, phase: state.question ? state.phase : 'error', syncing: false, showSyncStatus: false, error: action.message };
     case 'left': return { ...state, players: state.players.map((player) => player.id.toLowerCase() === action.playerId.toLowerCase() ? { ...player, hasLeft: true } : player) };
     case 'finished': return { ...state, phase: 'finished', syncing: false, showSyncStatus: false };
     case 'terminated': return { ...state, phase: 'terminated', syncing: false, showSyncStatus: false };
-    case 'announce': return { ...state, announcement: action.message };
   }
 }

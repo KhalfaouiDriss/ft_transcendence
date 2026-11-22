@@ -142,7 +142,7 @@ export const LobbyPage: React.FC = () => {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <main id="main-content" tabIndex={-1} data-route-loading className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center min-h-screen">
+        <main className="w-full max-w-[1400px] mx-auto px-[35px] flex justify-center items-center min-h-screen">
           <LoadingSpinner size="lg" label={isJoining ? 'Joining lobby...' : 'Loading lobby...'} />
         </main>
       </div>
@@ -153,7 +153,7 @@ export const LobbyPage: React.FC = () => {
     return (
       <div className="min-h-screen w-full relative overflow-x-hidden">
         <BackgroundDecoration />
-        <main id="main-content" tabIndex={-1} className="w-full max-w-[700px] mx-auto px-[35px] flex flex-col justify-center items-center text-center gap-[20px] min-h-screen">
+        <main className="w-full max-w-[700px] mx-auto px-[35px] flex flex-col justify-center items-center text-center gap-[20px] min-h-screen">
           <h2 className="text-white text-[1.5rem]">Unable to open this room</h2>
           <p className="text-muted">{loadError || 'This room could not be found.'}</p>
           <Button variant="primary" size="lg" onClick={() => navigate('/home', { replace: true })}>
@@ -173,7 +173,7 @@ export const LobbyPage: React.FC = () => {
       <div className="w-full max-w-[1400px] mx-auto px-[35px] pt-[25px] pb-[80px] max-[700px]:px-[18px]">
         <Navbar />
 
-        <main id="main-content" tabIndex={-1}>
+        <main>
 
         {/* LOBBY HEADER CARD */}
         <Card variant="plain" hoverable={false} className="flex items-center justify-between p-[30px] rounded-[24px] bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.025))] backdrop-blur-[20px] mb-[35px] max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-[20px]">

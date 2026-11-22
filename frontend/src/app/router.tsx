@@ -1,6 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
-import { RouteAccessibility } from '@/components/layout/RouteAccessibility';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ProtectedRoute, GuestRoute } from '@/layouts/RouteGuards';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 
@@ -25,7 +24,7 @@ const GlobalLeaderboardPage = lazy(() => import('@/pages/GlobalLeaderboardPage')
 const SuspenseWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <Suspense
     fallback={
-      <main id="main-content" tabIndex={-1} data-route-loading className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c]">
+      <main className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0c]">
         <LoadingSpinner size="lg" label="Loading page..." />
       </main>
     }
@@ -34,7 +33,7 @@ const SuspenseWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) 
   </Suspense>
 );
 
-export const router = createBrowserRouter([{ element: <><RouteAccessibility /><Outlet /></>, children: [
+export const router = createBrowserRouter([
   // Public Routes
   {
     path: '/',
@@ -161,4 +160,4 @@ export const router = createBrowserRouter([{ element: <><RouteAccessibility /><O
     path: '*',
     element: <Navigate to="/" replace />,
   },
-]}]);
+]);

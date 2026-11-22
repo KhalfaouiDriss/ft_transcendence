@@ -165,7 +165,7 @@ export const SettingsPage: React.FC = () => {
               <h2 className="text-[1rem] text-white font-[850]">Account Information</h2>
               {is42User && (
                 <Badge variant="yellow" appearance="subtle" shape="pill" size="custom" uppercase={false} className="px-[10px] py-[3px] text-[0.68rem] shadow-[0_0_12px_rgba(250,204,21,0.12)]">
-                  <span aria-hidden="true" className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
+                  <span className="w-[6px] h-[6px] rounded-full bg-yellow animate-pulse" />
                   42 Intra Linked
                 </Badge>
               )}
@@ -186,7 +186,7 @@ export const SettingsPage: React.FC = () => {
             )}
 
             <form onSubmit={handleSaveAccount}>
-              {accountError && <p role="alert" className="text-red mb-[16px]">{accountError}</p>}
+              {accountError && <p className="text-red mb-[16px]">{accountError}</p>}
               <div className="mb-[17px]">
                 <div className="flex items-center justify-between mb-[7px]">
                   <label htmlFor="profile-nickname" className="text-muted text-[0.72rem] font-[750]">Nickname</label>
@@ -317,7 +317,7 @@ export const SettingsPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleUpdatePassword}>
-                {passwordErrors.form && <p role="alert" className="text-red mb-[16px]">{passwordErrors.form}</p>}
+                {passwordErrors.form && <p className="text-red mb-[16px]">{passwordErrors.form}</p>}
                 <div className="mb-[17px]">
                   <label htmlFor="profile-current-password" className="block mb-[7px] text-muted text-[0.72rem] font-[750]">Current Password</label>
                   <Input variant="compact" id="profile-current-password" autoComplete="current-password"
@@ -376,9 +376,6 @@ export const SettingsPage: React.FC = () => {
                 type="button"
                 className={`relative shrink-0 w-[44px] h-[24px] rounded-[20px] border-none cursor-pointer transition-colors duration-300 ${isTwoFactorActive ? 'bg-yellow' : 'bg-white/15'}`}
                 onClick={handleToggle2FA}
-                role="switch"
-                aria-label="Two-factor authentication"
-                aria-checked={isTwoFactorActive}
               >
                 <span className={`absolute top-[4px] w-[16px] h-[16px] rounded-full transition-all duration-300 ${isTwoFactorActive ? 'left-[24px] bg-[#111]' : 'left-[4px] bg-white'}`} />
               </Button>

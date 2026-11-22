@@ -90,7 +90,7 @@ export const EnableTwoFactorModal: React.FC<EnableTwoFactorModalProps> = ({
                 onError={() => { setIsQrLoading(false); setQrError(true); }}
               />
             )}
-            {qrError && <p role="status" className="text-[#666] text-[0.85rem]">QR code unavailable. Use the manual key below.</p>}
+            {qrError && <p className="text-[#666] text-[0.85rem]">QR code unavailable. Use the manual key below.</p>}
           </div>
         </div>
 
