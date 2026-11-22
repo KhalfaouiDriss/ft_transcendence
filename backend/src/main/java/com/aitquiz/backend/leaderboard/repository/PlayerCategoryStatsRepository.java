@@ -15,6 +15,6 @@ public interface PlayerCategoryStatsRepository extends JpaRepository<PlayerCateg
     @EntityGraph(attributePaths = {"category"})
     List<PlayerCategoryStats> findByIdUserId(UUID userId);
 
-    @EntityGraph(attributePaths = {"user", "category"})
+    @EntityGraph(attributePaths = "user")
     List<PlayerCategoryStats> findByIdCategoryId(Long categoryId);
 }

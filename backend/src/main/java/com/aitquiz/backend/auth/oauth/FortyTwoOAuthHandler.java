@@ -23,7 +23,6 @@ import java.util.Optional;
 @Slf4j
 public class FortyTwoOAuthHandler implements AuthenticationSuccessHandler {
 
-
 	private final UserRepository userRepository;
 	private final AppProperties appProperties;
 	private final SessionAuthenticationService sessionAuthenticationService;

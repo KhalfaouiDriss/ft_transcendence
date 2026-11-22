@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CategoryService {
@@ -23,7 +22,7 @@ public class CategoryService {
         List<Category> rootCategories = categoryRepository.findByParentIsNull();
         return rootCategories.stream()
                 .map(this::toDto)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private CategoryResponse toDto(Category category) {
@@ -33,7 +32,7 @@ public class CategoryService {
                 .slug(category.getSlug())
                 .subcategories(category.getSubcategories().stream()
                         .map(this::toDto)
-                        .collect(Collectors.toList()))
+                        .toList())
                 .build();
     }
 }

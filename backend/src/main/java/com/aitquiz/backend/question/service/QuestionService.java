@@ -26,8 +26,7 @@ public class QuestionService {
                                                         List<String> history) {
         List<GeneratedQuestionDto> generatedDtos;
         try {
-            List<String> subcategories = subcategory != null ? List.of(subcategory) : List.of();
-            generatedDtos = aiQuestionPort.generateQuestions(categoryName, subcategories, count, history);
+            generatedDtos = aiQuestionPort.generateQuestions(categoryName, subcategory, count, history);
         } catch (RuntimeException e) {
             log.error("AI question generation failed: {}", e.getMessage(), e);
             throw new IllegalStateException("Unable to generate quiz questions", e);

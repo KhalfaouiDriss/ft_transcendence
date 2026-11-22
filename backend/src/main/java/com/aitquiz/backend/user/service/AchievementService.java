@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AchievementService {
 
-
 	private final UserAchievementRepository userAchievementRepository;
 	private final PlayerStatsRepository playerStatsRepository;
 	private final GlobalRankingService globalRankingService;
@@ -65,7 +64,7 @@ public class AchievementService {
 					.bgImage(def.getBgImage())
 					.unlockedAt(unlockedAtStr)
 					.build();
-		}).collect(Collectors.toList());
+		}).toList();
 	}
 
 	private void checkAndUnlock(UUID userId, String achievementId, boolean condition,

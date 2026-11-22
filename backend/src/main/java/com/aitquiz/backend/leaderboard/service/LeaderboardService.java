@@ -48,12 +48,6 @@ public class LeaderboardService {
 	}
 
 	@Transactional(readOnly = true)
-	public Page<LeaderboardEntryDto> getLeaderboard(Pageable pageable) {
-		validatePageRequest(pageable.getPageNumber(), pageable.getPageSize());
-		return buildLeaderboard(null, null, SortOption.SCORE, pageable);
-	}
-
-	@Transactional(readOnly = true)
 	public Page<LeaderboardEntryDto> getLeaderboard(String search, String category, String sortBy,
 			int page, int size) {
 		validatePageRequest(page, size);

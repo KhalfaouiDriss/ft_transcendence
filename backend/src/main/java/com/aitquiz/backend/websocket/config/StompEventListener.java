@@ -59,9 +59,8 @@ public class StompEventListener {
 			try {
 				UUID userId = UUID.fromString(user.getName());
 				String sessionId = accessor.getSessionId();
-				if (sessionId != null) {
+				if (sessionId != null)
 					activeSessionsByUser.computeIfAbsent(userId, ignored -> ConcurrentHashMap.newKeySet()).add(sessionId);
-				}
 				ScheduledFuture<?> pending = pendingDisconnects.remove(userId);
 				if (pending != null && !pending.isDone()) {
 					pending.cancel(false);
@@ -84,9 +83,8 @@ public class StompEventListener {
 				Set<String> activeSessions = activeSessionsByUser.get(userId);
 				if (activeSessions != null && sessionId != null) {
 					activeSessions.remove(sessionId);
-					if (activeSessions.isEmpty()) {
+					if (activeSessions.isEmpty())
 						activeSessionsByUser.remove(userId, activeSessions);
-					}
 				}
 				log.info("STOMP session disconnected for user: {}", userId);
 
@@ -107,9 +105,8 @@ public class StompEventListener {
 						ScheduledFuture<?> task = gameScheduler.schedule(() -> {
 							pendingDisconnects.remove(userId);
 							try {
-								if (activeSessionsByUser.containsKey(userId)) {
+								if (activeSessionsByUser.containsKey(userId))
 									return;
-								}
 								log.info("Grace period expired — removing disconnected user {} from WAITING room {}", userId, roomCode);
 								roomService.leaveRoom(roomCode, userId);
 

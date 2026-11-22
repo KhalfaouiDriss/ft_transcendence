@@ -26,7 +26,6 @@ import java.util.UUID;
 @Slf4j
 public class UserService {
 
-
 	private final UserRepository userRepository;
 	private final PlayerStatsRepository playerStatsRepository;
 	private final PasswordHashingService passwordHashingService;

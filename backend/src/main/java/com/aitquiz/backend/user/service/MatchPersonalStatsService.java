@@ -6,6 +6,7 @@ import com.aitquiz.backend.game.entity.GameAnswer;
 import com.aitquiz.backend.game.entity.GameStatus;
 import com.aitquiz.backend.game.repository.GameAnswerRepository;
 import com.aitquiz.backend.game.repository.GameRepository;
+import com.aitquiz.backend.leaderboard.entity.PlayerStats;
 import com.aitquiz.backend.leaderboard.repository.PlayerStatsRepository;
 import com.aitquiz.backend.leaderboard.service.GlobalRankingService;
 import com.aitquiz.backend.room.entity.RoomParticipant;
@@ -110,7 +111,7 @@ public class MatchPersonalStatsService {
 				.filter(item -> item.getUser() != null && item.getUser().getId().equals(userId))
 				.findFirst()
 				.orElse(null);
-		var playerStats = playerStatsRepository.findById(userId).orElse(null);
+		PlayerStats playerStats = playerStatsRepository.findById(userId).orElse(null);
 		long answerScoreTotal = gameAnswerRepository.findByUserIdOrderByAnsweredAtAsc(userId).stream()
 				.mapToLong(answer -> answer.getPointsEarned() != null ? answer.getPointsEarned() : 0L)
 				.sum();

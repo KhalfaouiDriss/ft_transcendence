@@ -4,16 +4,12 @@ import com.aitquiz.backend.game.entity.Game;
 import com.aitquiz.backend.game.entity.GameAnswer;
 import com.aitquiz.backend.game.repository.GameAnswerRepository;
 import com.aitquiz.backend.game.repository.GameRepository;
-import com.aitquiz.backend.leaderboard.repository.PlayerStatsRepository;
-import com.aitquiz.backend.leaderboard.service.GlobalRankingService;
 import com.aitquiz.backend.room.entity.RoomParticipant;
 import com.aitquiz.backend.user.dto.MatchHistoryDto;
 import com.aitquiz.backend.user.dto.MatchOpponentDto;
 import com.aitquiz.backend.user.dto.MatchPersonalStatsDto;
 import com.aitquiz.backend.user.entity.User;
-import com.aitquiz.backend.user.repository.UserRepository;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,23 +33,12 @@ public class MatchHistoryService {
 	private final GameAnswerRepository gameAnswerRepository;
 	private final MatchPersonalStatsService personalStatsService;
 
-	@Autowired
 	public MatchHistoryService(GameRepository gameRepository,
 			GameAnswerRepository gameAnswerRepository,
 			MatchPersonalStatsService personalStatsService) {
 		this.gameRepository = gameRepository;
 		this.gameAnswerRepository = gameAnswerRepository;
 		this.personalStatsService = personalStatsService;
-	}
-
-	public MatchHistoryService(GameRepository gameRepository,
-			GameAnswerRepository gameAnswerRepository,
-			UserRepository userRepository,
-			PlayerStatsRepository playerStatsRepository) {
-		this(gameRepository, gameAnswerRepository,
-				new MatchPersonalStatsService(gameRepository, gameAnswerRepository,
-						userRepository, playerStatsRepository,
-						new GlobalRankingService(userRepository, playerStatsRepository)));
 	}
 
 	@Transactional(readOnly = true)

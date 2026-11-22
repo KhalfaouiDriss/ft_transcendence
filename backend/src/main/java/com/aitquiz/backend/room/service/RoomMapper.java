@@ -6,9 +6,8 @@ import com.aitquiz.backend.room.entity.Room;
 import com.aitquiz.backend.room.entity.RoomParticipant;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Component
 public class RoomMapper {
@@ -36,7 +35,7 @@ public class RoomMapper {
 				.hostNickname(room.getHost() != null ? room.getHost().getNickname() : null)
 				.players(room.getParticipants() != null ? room.getParticipants().stream()
 						.map(participant -> toParticipantDto(participant, hostId))
-						.collect(Collectors.toList()) : new ArrayList<>())
+						.toList() : List.of())
 				.status(room.getStatus() != null ? room.getStatus().getValue() : null)
 				.code(room.getCode())
 				.createdAt(room.getCreatedAt())
@@ -50,7 +49,7 @@ public class RoomMapper {
 				.id(participant.getUser() != null ? participant.getUser().getId() : null)
 				.nickname(participant.getUser() != null ? participant.getUser().getNickname() : null)
 				.avatarUrl(participant.getUser() != null ? participant.getUser().getAvatarUrl() : null)
-				.isReady(participant.getIsReady() != null ? participant.getIsReady() : false)
+				.isReady(participant.getIsReady() != null && participant.getIsReady())
 				.joinedAt(participant.getJoinedAt())
 				.score(0)
 				.isHost(isHost)

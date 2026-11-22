@@ -23,10 +23,4 @@ public class LeaderboardEntryDto {
 	private Integer gamesPlayed;
 	private Double accuracy;
 	private LocalDateTime createdAt;
-
-	@Builder.Default
-	private String movementType = "same";
-
-	@Builder.Default
-	private Integer movementValue = 0;
 }
