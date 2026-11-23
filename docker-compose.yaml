@@ -28,8 +28,18 @@ services:
     env_file:
       - path: .env
         required: true
-    environment:
-      - PORT=8001
+    networks:
+      - quiz-network
+
+  chatbot:
+    build: ./chatbot
+    container_name: quiz-chatbot
+    restart: always
+    expose:
+      - "8000"
+    env_file:
+      - path: .env
+        required: true
     networks:
       - quiz-network
 
