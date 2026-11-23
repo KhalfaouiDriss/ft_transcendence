@@ -1,7 +1,8 @@
-import React, { lazy, Suspense } from 'react';
-import { createBrowserRouter, Navigate } from 'react-router-dom';
+import React, { Children, lazy, Suspense } from 'react';
+import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import { ProtectedRoute, GuestRoute } from '@/layouts/RouteGuards';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { ChatbotWidget } from '@/chatbot';
 
 // Eagerly load primary entry pages
 import { LandingPage } from '@/pages/LandingPage';
@@ -33,131 +34,145 @@ const SuspenseWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) 
   </Suspense>
 );
 
+function RootLayout() {
+  return (
+    <>
+      <Outlet />
+      <ChatbotWidget />
+    </>
+  );
+}
+
 export const router = createBrowserRouter([
   // Public Routes
-  {
-    path: '/',
-    element: <LandingPage />,
-  },
-  {
-    path: '/privacy',
-    element: (
-      <SuspenseWrapper>
-        <PrivacyPolicyPage />
-      </SuspenseWrapper>
-    ),
-  },
-  {
-    path: '/terms',
-    element: (
-      <SuspenseWrapper>
-        <TermsOfServicePage />
-      </SuspenseWrapper>
-    ),
-  },
+{
+  element: <RootLayout />,
+  children: [
+    {
+      path: '/',
+      element: <LandingPage />,
+    },
+    {
+      path: '/privacy',
+      element: (
+        <SuspenseWrapper>
+          <PrivacyPolicyPage />
+        </SuspenseWrapper>
+      ),
+    },
+    {
+      path: '/terms',
+      element: (
+        <SuspenseWrapper>
+          <TermsOfServicePage />
+        </SuspenseWrapper>
+      ),
+    },
 
-  // Guest Only Routes (Redirect to /home if authenticated)
-  {
-    element: <GuestRoute />,
-    children: [
-      {
-        path: '/login',
-        element: <LoginPage />,
-      },
-      {
-        path: '/signup',
-        element: (
-          <SuspenseWrapper>
-            <SignupPage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        path: '/forgot-password',
-        element: (
-          <SuspenseWrapper>
-            <ForgotPasswordPage />
-          </SuspenseWrapper>
-        ),
-      },
-    ],
-  },
+    // Guest Only Routes (Redirect to /home if authenticated)
+    {
+      element: <GuestRoute />,
+      children: [
+        {
+          path: '/login',
+          element: <LoginPage />,
+        },
+        {
+          path: '/signup',
+          element: (
+            <SuspenseWrapper>
+              <SignupPage />
+            </SuspenseWrapper>
+          ),
+        },
+        {
+          path: '/forgot-password',
+          element: (
+            <SuspenseWrapper>
+              <ForgotPasswordPage />
+            </SuspenseWrapper>
+          ),
+        },
+      ],
+    },
 
-  // Protected App Routes (Redirect to /login if not authenticated)
-  {
-    element: <ProtectedRoute />,
-    children: [
-      {
-        path: '/home',
-        element: (
-          <SuspenseWrapper>
-            <HomePage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        path: '/lobby/:roomId',
-        element: (
-          <SuspenseWrapper>
-            <LobbyPage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        path: '/game/:gameId',
-        element: (
-          <SuspenseWrapper>
-            <GamePage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        path: '/game/:gameId/results',
-        element: (
-          <SuspenseWrapper>
-            <ResultsPage />
-          </SuspenseWrapper>
-        ),
-      },
-      {
-        element: (
-          <SuspenseWrapper>
-            <ProfileLayout />
-          </SuspenseWrapper>
-        ),
-        children: [
-          {
-            path: '/profile/:username',
-            element: (
-              <SuspenseWrapper>
-                <ProfilePage />
-              </SuspenseWrapper>
-            ),
-          },
-          {
-            path: '/settings',
-            element: (
-              <SuspenseWrapper>
-                <SettingsPage />
-              </SuspenseWrapper>
-            ),
-          },
-        ],
-      },
-      {
-        path: '/leaderboard',
-        element: (
-          <SuspenseWrapper>
-            <GlobalLeaderboardPage />
-          </SuspenseWrapper>
-        ),
-      },
-    ],
-  },
+    // Protected App Routes (Redirect to /login if not authenticated)
+    {
+      element: <ProtectedRoute />,
+      children: [
+        {
+          path: '/home',
+          element: (
+            <SuspenseWrapper>
+              <HomePage />
+            </SuspenseWrapper>
+          ),
+        },
+        {
+          path: '/lobby/:roomId',
+          element: (
+            <SuspenseWrapper>
+              <LobbyPage />
+            </SuspenseWrapper>
+          ),
+        },
+        {
+          path: '/game/:gameId',
+          element: (
+            <SuspenseWrapper>
+              <GamePage />
+            </SuspenseWrapper>
+          ),
+        },
+        {
+          path: '/game/:gameId/results',
+          element: (
+            <SuspenseWrapper>
+              <ResultsPage />
+            </SuspenseWrapper>
+          ),
+        },
+        {
+          element: (
+            <SuspenseWrapper>
+              <ProfileLayout />
+            </SuspenseWrapper>
+          ),
+          children: [
+            {
+              path: '/profile/:username',
+              element: (
+                <SuspenseWrapper>
+                  <ProfilePage />
+                </SuspenseWrapper>
+              ),
+            },
+            {
+              path: '/settings',
+              element: (
+                <SuspenseWrapper>
+                  <SettingsPage />
+                </SuspenseWrapper>
+              ),
+            },
+          ],
+        },
+        {
+          path: '/leaderboard',
+          element: (
+            <SuspenseWrapper>
+              <GlobalLeaderboardPage />
+            </SuspenseWrapper>
+          ),
+        },
+      ],
+    },
 
-  // Catch-all redirect to home
-  {
-    path: '*',
-    element: <Navigate to="/" replace />,
-  },
+    // Catch-all redirect to home
+    {
+      path: '*',
+      element: <Navigate to="/" replace />,
+    },
+  ],
+}
 ]);
