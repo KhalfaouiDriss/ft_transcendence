@@ -4,7 +4,7 @@ from .embeddings import embed_texts
 from .vector_store import add_chunks, count, reset
 
 
-DOCS_DIR = Path("chatbot/data/docs")
+DOCS_DIR = Path("./data/docs")
 
 
 def build_index(docs_dir: Path = DOCS_DIR) -> int:
