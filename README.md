@@ -20,10 +20,6 @@ The goal of this project is to create a complete, responsive, and secure web app
 
 ### Prerequisites
 
-For development without containers, see [Local development](LOCAL_DEVELOPMENT.md).
-It runs the real services locally, with frontend hot updates and Python reload;
-the Docker setup below remains available for deployment-style testing.
-
 To run this project, you must have the following software installed on your machine:
 - **Docker** and **Docker Compose**
 - **Git**
@@ -78,25 +74,13 @@ To run this project, you must have the following software installed on your mach
    Once the containers are healthy, open your browser and navigate to:
    - Frontend: `https://localhost:3000` or `https://<Local IP Address>:3000`
 
-   The default `make` command uses the production profile, where Swagger is
-   disabled. To enable private, development-only API documentation, restart
-   the stack with:
-   ```bash
-   SPRING_PROFILES_ACTIVE=dev make
-   ```
-   Then open Swagger on the Docker host only:
-   `https://localhost:8443/swagger-ui.html`
-
-   Nginx serves both endpoints over HTTPS and verifies the backend's TLS
-   certificate. Port 8080 is not published. Swagger and `/v3/api-docs` return
-   404 on the public frontend listener. In the `dev` profile, port 8443 is
-   bound only to `127.0.0.1`; the `prod` profile disables the documentation
-   endpoints entirely.
+   Docker runs the backend with the production profile, listening on
+   `0.0.0.0:8080` inside its container so Nginx can reach it. Nginx serves the
+   frontend over HTTPS and verifies the backend's TLS certificate. Port 8080
+   is not published. Swagger is disabled, and its public routes return 404.
    Certificates are generated automatically. The browser-facing certificate is
    self-signed: trust it in your development browser to avoid certificate warnings
-   (use a trusted certificate for a public deployment). In Swagger, call
-   `GET /api/v1/auth/session` first to initialize the CSRF cookie before using
-   endpoints that change data. Swagger sends that cookie's value as a CSRF header.
+   (use a trusted certificate for a public deployment).
 
 ---
 

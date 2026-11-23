@@ -59,12 +59,13 @@ services:
       - DB_USERNAME=${DB_USERNAME:-quiz_user}
       - DB_PASSWORD=${DB_PASSWORD:-quiz_password}
       - AI_SERVICE_URL=http://ai-service:8001
-      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-prod}
+      - SPRING_PROFILES_ACTIVE=prod
+      - SERVER_ADDRESS=0.0.0.0
       - SERVER_SSL_ENABLED=true
       - SERVER_SSL_CERTIFICATE=/etc/aitquiz/tls/backend.crt
       - SERVER_SSL_CERTIFICATE_PRIVATE_KEY=/etc/aitquiz/tls/backend.key
       - COOKIE_SECURE=true
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://localhost:3000},https://localhost:8443,https://127.0.0.1:8443
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://localhost:3000}
     volumes:
       - backend-tls:/etc/aitquiz/tls
       - backend-trust:/etc/aitquiz/backend-trust
@@ -88,7 +89,6 @@ services:
     restart: always
     ports:
       - "3000:3000"
-      - "127.0.0.1:8443:8443"
     volumes:
       - backend-trust:/etc/nginx/backend-trust:ro
     depends_on:

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
 import { getApiErrorCode, getApiErrorMessage } from '@/services/api';
+import { shieldIcon } from '@/assets/shield.svg'
 
 const ShieldIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -219,7 +220,7 @@ export const LoginPage: React.FC = () => {
         ) : step === '2fa' ? (
           <div className="flex flex-col">
             <div className="w-[48px] h-[48px] bg-indigo-500/10 rounded-full flex items-center justify-center mx-auto mb-[16px] text-indigo-400 text-[1.5rem]">
-              <ShieldIcon />
+              <img src={shieldIcon} alt="" />
             </div>
             <h2 className="text-[1.35rem] font-bold mb-[8px] text-white text-center">Two-Factor Authentication</h2>
             <p className="text-muted text-[0.95rem] mb-[24px] text-center">Enter the 6-digit code from your authenticator app.</p>
