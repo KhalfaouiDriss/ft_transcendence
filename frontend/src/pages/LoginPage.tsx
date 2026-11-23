@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useToast } from '@/components/ui/Toast';
 import { getApiErrorCode, getApiErrorMessage } from '@/services/api';
-import { shieldIcon } from '@/assets/shield.svg'
+import shieldIcon  from '@/assets/shield.svg'
 
 const ShieldIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
