@@ -3,7 +3,8 @@ import { ChatInput } from './ChatInput';
 import { MessageList } from './MessageList';
 import close from '@/assets/x.svg';
 
-interface ChatWindowProps {
+interface ChatWindowProps
+{
   isOpen: boolean;
   onClose: () => void;
 }
@@ -15,7 +16,8 @@ const suggestions = [
 ];
 
 /** Chat panel containing the conversation, status, and message input. */
-export function ChatWindow({ isOpen, onClose }: ChatWindowProps) {
+export function ChatWindow({ isOpen, onClose }: ChatWindowProps)
+{
   const { messages, isLoading, error, sendMessage, clearError } = useChat();
 
   return (

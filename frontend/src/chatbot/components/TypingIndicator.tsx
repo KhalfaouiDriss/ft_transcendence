@@ -14,17 +14,3 @@ export function TypingIndicator()
     </div>
   );
 }
-
-/**
- * export function TypingIndicator() {
-  return (
-    <div
-      role="status"
-      aria-label="Assistant is typing"
-      className="rounded-2xl bg-dark-soft px-4 py-2 text-purple"
-    >
-      <span className="animate-pulse">...</span>
-    </div>
-  );
-}
- */

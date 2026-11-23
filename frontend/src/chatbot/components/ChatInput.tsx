@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
-interface ChatInputProps {
+interface ChatInputProps
+{
   isLoading: boolean;
   onSend: (message: string) => void | Promise<void>;
   shouldFocus?: boolean;
 }
 
 /** Message field and send button for the chat panel. */
-export function ChatInput({ isLoading, onSend, shouldFocus = false }: ChatInputProps) {
+export function ChatInput({ isLoading, onSend, shouldFocus = false }: ChatInputProps)
+{
   const [text, setText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const canSend = text.trim().length > 0 && !isLoading;

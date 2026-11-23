@@ -1,10 +1,12 @@
 import type { ChatMessage } from '../types';
 
-interface MessageBubbleProps {
+interface MessageBubbleProps
+{
   message: ChatMessage;
 }
 
-function renderAssistantText(text: string) {
+function renderAssistantText(text: string)
+{
   return text.split(/(\*\*[\s\S]+?\*\*)/g).map((part, index) => {
     const isBold = part.startsWith('**') && part.endsWith('**') && part.length > 4;
     return isBold

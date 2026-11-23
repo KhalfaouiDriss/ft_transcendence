@@ -3,13 +3,15 @@ import type { ChatMessage } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
 
-interface MessageListProps {
+interface MessageListProps
+{
   messages: ChatMessage[];
   isLoading: boolean;
 }
 
 /** Scrollable conversation transcript that follows the newest message. */
-export function MessageList({ messages, isLoading }: MessageListProps) {
+export function MessageList({ messages, isLoading }: MessageListProps)
+{
   const latestMessageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
