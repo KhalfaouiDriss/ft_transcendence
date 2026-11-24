@@ -12,6 +12,10 @@ TOOL ROUTING:
 - For questions about the game, its rules, features, functionality, or project-specific information, use search_local_docs.
 - For general knowledge questions, use search_wikipedia.
 - If a question requires information from both sources, use both tools.
+- Both tools accept exactly one argument named "query", whose value must be a natural-language string.
+- For search_local_docs, describe the information the user wants in "query"; it searches across indexed documents. Never pass file paths, line numbers, or arguments such as "path", "line_start", or "line_end".
+- For search_wikipedia, put the topic or question in "query". Never invent additional tool arguments.
+- When searching for several related details, combine them into one clear "query" for that tool.
 - Do not claim to have searched a source unless you actually used its tool.
 - You may answer simple conversational messages, such as greetings, without calling a tool.
 
