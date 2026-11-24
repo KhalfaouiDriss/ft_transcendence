@@ -1,4 +1,4 @@
-from groq import Groq, AuthenticationError, RateLimitError, APITimeoutError, APIConnectionError, InternalServerError
+from groq import Groq, AuthenticationError, RateLimitError, APITimeoutError, APIConnectionError, InternalServerError, BadRequestError
 from config import get_settings
 from services.errors import LLMConfigurationError, LLMAuthenticationError, LLMResponseError, LLMRateLimitError, LLMTimeoutError, LLMConnectionError, LLMProviderError
 from services.tools.definitions import tools
@@ -30,9 +30,27 @@ def request_completion(client: Groq, messages: list, allow_tools: bool = True):
         if allow_tools:
             request_options["tools"] = tools
 
-        completion = client.chat.completions.create(
-            **request_options
-        )
+        try:
+            completion = client.chat.completions.create(**request_options)
+        except BadRequestError as e:
+            # Groq can reject a generated tool call before returning a completion
+            # when its arguments do not match the declared schema. Retry once with
+            # a direct reminder about the tool argument contract.
+            if not allow_tools or not _is_tool_validation_error(e):
+                raise
+
+            retry_messages = list(messages)
+            retry_messages.insert(1, {
+                "role": "system",
+                "content": (
+                    "Tool argument reminder: search_local_docs and search_wikipedia "
+                    "each accept exactly one string argument named query. For local "
+                    "documentation, give a natural-language search query; never pass "
+                    "file paths, line numbers, or other fields."
+                ),
+            })
+            request_options["messages"] = retry_messages
+            completion = client.chat.completions.create(**request_options)
 
     except AuthenticationError as e:
         raise LLMAuthenticationError("Invalid Groq API key") from e
@@ -49,6 +67,9 @@ def request_completion(client: Groq, messages: list, allow_tools: bool = True):
     except InternalServerError as e:
         raise LLMProviderError("Groq server error") from e
 
+    except BadRequestError as e:
+        raise LLMResponseError("Groq rejected invalid tool arguments") from e
+
     if not completion or not completion.choices:
         raise LLMResponseError("No completion returned from the LLM provider")
 
@@ -58,3 +79,14 @@ def request_completion(client: Groq, messages: list, allow_tools: bool = True):
         raise LLMResponseError("LLM returned neither content nor tool calls")
 
     return message
+
+
+def _is_tool_validation_error(error: BadRequestError) -> bool:
+    """Return whether Groq rejected a generated tool call for its schema."""
+    body = getattr(error, "body", None)
+    if isinstance(body, dict):
+        details = body.get("error", body)
+        if isinstance(details, dict) and details.get("code") == "tool_use_failed":
+            return True
+
+    return "tool_use_failed" in str(error)
