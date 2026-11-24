@@ -18,15 +18,20 @@ def create_client() -> Groq:
     return client
 
 
-def request_completion(client: Groq, messages: list):
+def request_completion(client: Groq, messages: list, allow_tools: bool = True):
     settings = get_settings()
 
     try:
+        request_options = {
+            "model": settings.llm_model,
+            "messages": messages,
+            "temperature": settings.llm_temperature,
+        }
+        if allow_tools:
+            request_options["tools"] = tools
+
         completion = client.chat.completions.create(
-            model=settings.llm_model,
-            messages=messages,
-            temperature=settings.llm_temperature,
-            tools=tools
+            **request_options
         )
 
     except AuthenticationError as e:
