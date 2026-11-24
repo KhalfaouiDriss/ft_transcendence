@@ -37,6 +37,12 @@ def send_chat_message(request: ChatRequest) -> ChatResponse:
 
 @app.exception_handler(ChatbotError)
 def chatbot_error_handler(_request: Request, exc: ChatbotError):
+    logger.warning(
+        "Chatbot request failed (%s, code=%s): %s",
+        type(exc).__name__,
+        exc.code,
+        str(exc),
+    )
     return JSONResponse(
         status_code=exc.http_status,
         content={"error": {"code": exc.code, "message": exc.user_message}},
