@@ -21,10 +21,6 @@ export function MessageList({ messages, isLoading }: MessageListProps)
   return (
     <div
       className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4"
-      role="log"
-      aria-label="Chat messages"
-      aria-live="polite"
-      aria-relevant="additions text"
     >
       {messages.map((message) => (
         <MessageBubble key={message.id} message={message} />
@@ -32,7 +28,7 @@ export function MessageList({ messages, isLoading }: MessageListProps)
 
       {isLoading && <TypingIndicator />}
 
-      <div ref={latestMessageRef} aria-hidden="true" />
+      <div ref={latestMessageRef} />
     </div>
   );
 }

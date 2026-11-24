@@ -38,7 +38,7 @@ export function MessageBubble({ message }: MessageBubbleProps)
         </div>
 
         {!isUser && message.sources && message.sources.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-2" aria-label="Answer sources">
+          <ul className="mt-2 flex flex-wrap gap-2">
             {message.sources.map((source, index) => (
               <li key={`${source.type}-${source.title}-${index}`}>
                 {source.type === 'wikipedia' && source.url ? (

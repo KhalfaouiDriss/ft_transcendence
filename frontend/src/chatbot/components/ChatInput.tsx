@@ -49,7 +49,6 @@ export function ChatInput({ isLoading, onSend, shouldFocus = false }: ChatInputP
         className="rounded-xl bg-yellow px-4 py-3 text-sm font-semibold text-dark transition-colors hover:bg-yellow-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple disabled:cursor-not-allowed disabled:opacity-50"
         type="submit"
         disabled={!canSend}
-        aria-label="Send message"
       >
         Send
       </button>

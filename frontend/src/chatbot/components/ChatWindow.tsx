@@ -22,14 +22,11 @@ export function ChatWindow({ isOpen, onClose }: ChatWindowProps)
 
   return (
     <section
-      id="chatbot-panel"
       className={`${isOpen ? 'flex' : 'hidden'} fixed bottom-24 right-4 z-[100] h-[min(70vh,560px)] w-[calc(100vw-2rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl bg-dark shadow-2xl sm:right-6`}
-      aria-labelledby="chatbot-title"
-      aria-hidden={!isOpen}
     >
       <header className="flex items-center justify-between border-b border-border bg-dark-card px-4 py-3">
         <div>
-          <h2 id="chatbot-title" className="text-base font-semibold text-text">
+          <h2 className="text-base font-semibold text-text">
             Aitquiz assistant
           </h2>
           <p className="mt-0.5 text-xs text-muted">Ask a question about Aitquiz or general knowledge</p>
@@ -38,7 +35,6 @@ export function ChatWindow({ isOpen, onClose }: ChatWindowProps)
           className="rounded-lg p-2 text-muted transition-colors hover:bg-white/5 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple"
           type="button"
           onClick={onClose}
-          aria-label="Close chat"
         >
           <img src={close} alt="" className='h-4 w-4 invert'/>
         </button>
@@ -66,13 +62,12 @@ export function ChatWindow({ isOpen, onClose }: ChatWindowProps)
       <MessageList messages={messages} isLoading={isLoading} />
 
       {error && (
-        <div className="flex items-start justify-between gap-3 border-t border-danger/30 bg-dark-soft px-4 py-2 text-sm text-danger" role="alert">
+        <div className="flex items-start justify-between gap-3 border-t border-danger/30 bg-dark-soft px-4 py-2 text-sm text-danger">
           <p>{error}</p>
           <button
             className="shrink-0 font-semibold hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple"
             type="button"
             onClick={clearError}
-            aria-label="Dismiss error"
           >
             ×
           </button>
