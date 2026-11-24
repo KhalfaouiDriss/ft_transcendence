@@ -26,12 +26,30 @@ def chat(user_message: str) -> dict:
     tools_used = []
     sources = []
 
-    for i in range(settings.max_tool_rounds):
+    # A tool round needs a following model call to turn the tool results into
+    # a user-facing answer, so allow one extra completion for that final reply.
+    for tool_round in range(settings.max_tool_rounds + 1):
         response = request_completion(client, messages)
 
         if not response.tool_calls:
             return {
                 "answer": response.content,
+                "sources": sources,
+                "tools": tools_used,
+            }
+
+        if tool_round == settings.max_tool_rounds:
+            messages.append({
+                "role": "user",
+                "content": (
+                    "You have reached the search limit. Answer the original question now "
+                    "using only the information already retrieved. Do not ask for more tools. "
+                    "If the retrieved information is insufficient, say so clearly."
+                ),
+            })
+            final_response = request_completion(client, messages, allow_tools=False)
+            return {
+                "answer": final_response.content,
                 "sources": sources,
                 "tools": tools_used,
             }
