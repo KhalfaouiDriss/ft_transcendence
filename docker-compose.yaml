@@ -59,23 +59,16 @@ services:
       - DB_USERNAME=${DB_USERNAME:-quiz_user}
       - DB_PASSWORD=${DB_PASSWORD:-quiz_password}
       - AI_SERVICE_URL=http://ai-service:8001
-      - SPRING_PROFILES_ACTIVE=prod
       - SERVER_ADDRESS=0.0.0.0
-      - SERVER_SSL_ENABLED=true
-      - SERVER_SSL_CERTIFICATE=/etc/aitquiz/tls/backend.crt
-      - SERVER_SSL_CERTIFICATE_PRIVATE_KEY=/etc/aitquiz/tls/backend.key
       - COOKIE_SECURE=true
-      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://localhost:3000}
-    volumes:
-      - backend-tls:/etc/aitquiz/tls
-      - backend-trust:/etc/aitquiz/backend-trust
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-https://localhost:3000},https://localhost:8443
     depends_on:
       postgres:
         condition: service_healthy
       ai-service:
         condition: service_started
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--cacert", "/etc/aitquiz/tls/backend.crt", "https://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
       interval: 5s
       timeout: 3s
       retries: 24
@@ -89,8 +82,7 @@ services:
     restart: always
     ports:
       - "3000:3000"
-    volumes:
-      - backend-trust:/etc/nginx/backend-trust:ro
+      - "127.0.0.1:8443:8443"
     depends_on:
       backend:
         condition: service_healthy
@@ -99,8 +91,6 @@ services:
 
 volumes:
   postgres-data:
-  backend-tls:
-  backend-trust:
 
 networks:
   quiz-network:

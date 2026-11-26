@@ -46,9 +46,6 @@ spring:
             client-id: ${FORTY_TWO_CLIENT_ID}
             client-secret: ${FORTY_TWO_CLIENT_SECRET}
             authorization-grant-type: authorization_code
-            # 42 validates this value against the callback registered on the OAuth app.
-            # Resolve it from the browser-facing request so localhost, LAN, and deployed
-            # hosts use the same origin as the page that started the OAuth flow.
             redirect-uri: ${FORTY_TWO_REDIRECT_URI:{baseUrl}/api/v1/auth/oauth/forty-two/callback}
             scope: public
         provider:
@@ -128,7 +125,9 @@ logging:
 
 springdoc:
   api-docs:
-    enabled: false
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /v3/api-docs
   swagger-ui:
-    enabled: false
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /swagger-ui.html
   show-actuator: false
