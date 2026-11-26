@@ -39,62 +39,46 @@ To run this project, you must have the following software installed on your mach
    ```
 
 2. **Environment Configuration**
-   Copy `.env.example` to `.env` in the root directory, then configure the variables below. The list includes the quiz generator and RAG chatbot settings; secret values are left blank.
+   Copy `.env.example` to `.env` in the root directory, then configure the variables below. Replace credential placeholders in your local `.env` file.
    ```bash
    cp .env.example .env
    ```
-   Add any missing variables from this list, since `.env.example` does not yet contain all chatbot settings. Blank numeric chatbot settings prevent startup; example values are provided below.
+   Add any missing variables from this list, since `.env.example` may not contain all chatbot settings.
    ```dotenv
       # Database
-      DB_HOST=
-      DB_PORT=
-      DB_NAME=
-      DB_USERNAME=
-      DB_PASSWORD=
-
-      # Backend server
-      SPRING_PROFILES_ACTIVE=
-      SERVER_ADDRESS=
-      SERVER_PORT=
-      SERVER_SSL_ENABLED=
-      AI_SERVICE_URL=
+      DB_NAME=quiz_db
+      DB_USERNAME=quiz_user
+      DB_PASSWORD=quiz_password
 
       # Authentication
-      AUTH_CODE_HMAC_SECRET=
-      COOKIE_SECURE=
-      CORS_ALLOWED_ORIGINS=
+      AUTH_CODE_HMAC_SECRET=replace_with_your_generated_secret
 
       # 42 OAuth
-      FORTY_TWO_CLIENT_ID=
-      FORTY_TWO_CLIENT_SECRET=
-      FORTY_TWO_REDIRECT_URI=
-      OAUTH_FRONTEND_REDIRECT=
+      FORTY_TWO_CLIENT_ID=your_42_client_id
+      FORTY_TWO_CLIENT_SECRET=your_42_client_secret
 
       # Email
-      MAIL_HOST=
-      MAIL_USERNAME=
-      MAIL_PASSWORD=
+      MAIL_USERNAME=your_email_address
+      MAIL_PASSWORD=your_email_app_password
 
-      # AI quiz generator
-      GROQ_API_KEY_FOR_QUIZ=
-      GROQ_MODEL=
+      # Quiz generation: configure at least one complete provider key/model pair.
+      GROQ_API_KEY_FOR_QUIZ=your_groq_quiz_api_key
+      GROQ_MODEL=openai/gpt-oss-120b
+      OPENROUTER_API_KEY=your_openrouter_api_key
+      OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
 
-      # Quiz generator fallback
-      OPENROUTER_API_KEY=
-      OPENROUTER_MODEL=
-
-      # RAG chatbot
-      GROQ_API_KEY=
-      LLM_MODEL=
+      # Chatbot: use a tool-capable model available to your account.
+      GROQ_API_KEY=your_groq_chatbot_api_key
+      LLM_MODEL=openai/gpt-oss-120b
       LLM_TEMPERATURE=0.3
       LLM_MAX_OUTPUT_TOKENS=1024
-      LLM_TIMEOUT_SECONDS=30
-      MAX_TOOL_ROUNDS=5
+      LLM_TIMEOUT_SECONDS=20
+      MAX_TOOL_ROUNDS=2
       TOP_K=3
       WIKIPEDIA_API_URL=https://en.wikipedia.org/w/api.php
    ```
 
-   Set the model names to models available to your provider accounts. `GROQ_API_KEY_FOR_QUIZ` is used by the quiz generator; `GROQ_API_KEY` is used by the chatbot. `LLM_MAX_OUTPUT_TOKENS` is currently read by the chatbot configuration but is not passed to Groq.
+   Generate `AUTH_CODE_HMAC_SECRET` with `openssl rand -hex 32`. Set the model names to models available to your provider accounts. `GROQ_API_KEY_FOR_QUIZ` is used by the quiz generator; `GROQ_API_KEY` is used by the chatbot. `LLM_MAX_OUTPUT_TOKENS` is currently read by the chatbot configuration but is not passed to Groq.
 
 3. **Build and Run the Application**
    Use Makefile to build the images and spin up the network, database, backend, AI service, and frontend.
