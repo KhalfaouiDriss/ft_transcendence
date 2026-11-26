@@ -11,7 +11,9 @@ async def generate_quiz(request: QuizRequest) -> QuizResponse:
         try:
             data = await generate_json(prompt, system_prompt, p)
             quiz = QuizResponse.model_validate(data)
-            if len(quiz.questions) == request.number_of_questions:
-                return quiz
+            if len(quiz.questions) != request.number_of_questions:
+                raise ValueError(f"{p} returned an incorrect number of questions")
+            return quiz
         except Exception:
-            continue
+            if p == "openrouter":
+                raise
