@@ -21,6 +21,6 @@ RUN apk add --no-cache openssl && \
     -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
 COPY --from=builder /app/dist /srv
-COPY Caddyfile /etc/caddy/Caddyfile
+COPY Caddy /etc/caddy/Caddy
 
 EXPOSE 3000 8443
