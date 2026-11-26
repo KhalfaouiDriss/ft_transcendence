@@ -1,5 +1,7 @@
-import json
+"""Prompt construction for the quiz-generation model."""
+
 from textwrap import dedent
+
 
 def build_quiz_system_prompt() -> str:
     """Build the persistent instructions for the quiz-generation model."""
@@ -38,7 +40,7 @@ def build_quiz_system_prompt() -> str:
     ).strip()
 
 
-def build_quiz_prompt(category: str,subcategory: str,number_of_questions: int,history: list[str] | None = None,) -> str:
+def build_quiz_prompt(category: str,subcategory: str,number_of_questions: int,history: list[str]) -> str:
     """Build the specific quiz request sent as the user message."""
     prompt = dedent(
         f"""
@@ -49,7 +51,7 @@ def build_quiz_prompt(category: str,subcategory: str,number_of_questions: int,hi
         Verify that the response contains exactly {number_of_questions} questions.
         """
     ).strip()
-    if len(history) > 0:
+    if len(history):
         prompt += (
             "\n\nPrevious questions for this category and subcategory:\n"
             + "\n".join(history)
