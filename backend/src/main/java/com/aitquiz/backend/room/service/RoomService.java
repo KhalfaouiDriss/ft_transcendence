@@ -9,13 +9,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-/**
- * Public application facade for room use cases.
- *
- * <p>The individual use cases own their transaction boundaries and domain
- * rules. Keeping this class as the stable entry point means controllers and
- * WebSocket handlers do not need to know how room responsibilities are split.</p>
- */
 @Service
 public class RoomService {
 
