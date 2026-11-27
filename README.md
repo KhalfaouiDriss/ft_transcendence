@@ -121,7 +121,7 @@ To run this project, you must have the following software installed on your mach
 | **aagharbi** | UI & Responsive Layout Developer | Builds the user interface, reusable React components, and responsive layouts for mobile, tablet, and desktop screens. |
 | **sel-bech** | Project Manager (PM) | Facilitates agile processes, removes blockers, tracks progress, coordinates team communication, manages sprint deadlines, and develops the FastAPI quiz-generation service. |
 | **dkhalfao** | Frontend Integration Developer | Connects React components to backend services through a shared Axios client, REST requests, and STOMP multiplayer events, keeping the UI synchronized with backend state. |
-| **lalfidi** | Full-Stack Chatbot Developer & DevOps Engineer | Builds the chatbot frontend, backend API, and RAG system, including document chunking, embeddings, ChromaDB retrieval, and Wikipedia search. Sets up Docker Compose and Caddy. |
+| **lalfidi** | Full-Stack Chatbot Developer & DevOps Engineer | Builds the chatbot frontend, backend API, and RAG system, including document chunking, embeddings, ChromaDB retrieval, and Wikipedia search. Sets up Caddy. |
 | **maddame** | Tech Lead & Backend Developer | Defines the API contract, enforces coding standards, oversees code reviews, and coordinates backend and frontend integration. Architected and developed the entire Spring Boot backend infrastructure, security implementations, and business logic. |
 
 ---
@@ -444,14 +444,14 @@ Features can have several contributors. The table separates backend logic, front
 | Profiles, statistics, and match history | **maddame:** backend data and business logic. **dkhalfao:** frontend service integration and state updates. **aagharbi:** profile and statistics UI layouts. |
 | Leaderboard, search, and achievements | **maddame:** ranking, filtering, statistics, and achievement logic. **dkhalfao:** frontend integration. **aagharbi:** UI components and responsive presentation. |
 | Database and persistence | **maddame:** PostgreSQL schema, Flyway migration, JPA entities, repositories, and database constraints. |
-| Containerization and deployment | **lalfidi:** Docker Compose setup and Caddy configuration. |
+| Deployment configuration | **lalfidi:** Caddy configuration. |
 
 ### **sel-bech** (AI Quiz Generator) 
 - **Implemented:** Built `ai_service`, a FastAPI microservice that generates four-choice quizzes through `/quiz/generate` using Groq, with OpenRouter as a fallback. It validates the JSON format and question count, and includes previous questions in the prompt to help avoid repeated questions and facts.
 - **Challenges:** Reducing inaccurate answers, repeated questions, and invalid response formats. Addressed these with clear prompt rules, question history, and response validation.
 
 ### **lalfidi** (Chatbot Frontend, Backend, RAG & DevOps)
-- **Implemented:** Built the complete chatbot, from the frontend chat interface and backend API to the RAG system. The chatbot answers questions about gameplay, platform features, troubleshooting, privacy, and terms by splitting Markdown documentation into chunks, creating embeddings, and retrieving relevant sections from ChromaDB as context for the LLM. Added Wikipedia search for general-knowledge questions. Also set up Docker Compose and Caddy.
+- **Implemented:** Built the complete chatbot, from the frontend chat interface and backend API to the RAG system. The chatbot answers questions about gameplay, platform features, troubleshooting, privacy, and terms by splitting Markdown documentation into chunks, creating embeddings, and retrieving relevant sections from ChromaDB as context for the LLM. Added Wikipedia search for general-knowledge questions. Also set up Caddy.
 - **Challenges:** Finding relevant information and keeping answers grounded in the documentation. Addressed these through embedding-based retrieval and prompt rules that guide the LLM to use the retrieved context.
 
 ### **maddame** (Backend Infrastructure, Security, & Multiplayer Engine)
