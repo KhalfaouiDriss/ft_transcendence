@@ -42,6 +42,7 @@ def chatbot_error_handler(_request: Request, exc: ChatbotError):
         type(exc).__name__,
         exc.code,
         str(exc),
+        exc_info=(type(exc), exc, exc.__traceback__),
     )
     return JSONResponse(
         status_code=exc.http_status,
@@ -50,7 +51,19 @@ def chatbot_error_handler(_request: Request, exc: ChatbotError):
 
 
 @app.exception_handler(RequestValidationError)
-def validation_error_handler(_request: Request, _exc: RequestValidationError):
+def validation_error_handler(_request: Request, exc: RequestValidationError):
+    # Log field paths and validation reasons without logging submitted values,
+    # which may contain private user messages.
+    details = [
+        {
+            "location": error.get("loc"),
+            "message": error.get("msg"),
+            "type": error.get("type"),
+        }
+        for error in exc.errors()
+    ]
+    logger.warning("Request validation failed: %s", details)
+
     return JSONResponse(
         status_code=422,
         content={"error": {"code": "INVALID_REQUEST", "message": "The request is invalid."}},
