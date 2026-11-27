@@ -1,5 +1,3 @@
-"""Prompt construction for the quiz-generation model."""
-
 from textwrap import dedent
 
 
