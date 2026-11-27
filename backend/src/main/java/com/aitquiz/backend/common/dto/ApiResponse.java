@@ -7,12 +7,6 @@ import lombok.Getter;
 
 import java.time.Instant;
 
-/**
- * Universal API envelope. Every controller returns ResponseEntity<ApiResponse<T>>.
- *
- * Success:  { "success": true,  "data": { ... }, "timestamp": "..." }
- * Error:    { "success": false, "error": { "code": "...", "message": "..." }, "timestamp": "..." }
- */
 @Getter
 @Builder
 @AllArgsConstructor
