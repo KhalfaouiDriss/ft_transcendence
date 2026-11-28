@@ -13,17 +13,12 @@ import java.util.UUID;
 public interface GameAnswerRepository extends JpaRepository<GameAnswer, UUID> {
 	Optional<GameAnswer> findByGameQuestionIdAndUserId(UUID gameQuestionId, UUID userId);
 
-	@EntityGraph(attributePaths = {"user", "gameQuestion"})
+	@EntityGraph(attributePaths = "user")
 	List<GameAnswer> findAllByGameQuestion_Game_Id(UUID gameId);
 
 	List<GameAnswer> findAllByGameQuestion_Game_IdAndUser_Id(UUID gameId, UUID userId);
 
-	@EntityGraph(attributePaths = {
-			"gameQuestion",
-			"gameQuestion.game",
-			"gameQuestion.question",
-			"gameQuestion.question.category"
-	})
+	@EntityGraph(attributePaths = "gameQuestion.game")
 	List<GameAnswer> findAllByUser_IdOrderByAnsweredAtAsc(UUID userId);
 
 	List<GameAnswer> findAllByUser_IdAndGameQuestion_Question_Category_Id(UUID userId, Long categoryId);

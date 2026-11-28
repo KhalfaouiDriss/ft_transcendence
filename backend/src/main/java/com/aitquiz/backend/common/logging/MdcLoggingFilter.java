@@ -39,7 +39,7 @@ public class MdcLoggingFilter extends OncePerRequestFilter {
             MDC.put(MDC_REQUEST_ID_KEY, requestId);
             MDC.put(MDC_PATH_KEY, request.getRequestURI());
             MDC.put(MDC_METHOD_KEY, request.getMethod());
-            MDC.put(MDC_CLIENT_IP_KEY, extractClientIp(request));
+            MDC.put(MDC_CLIENT_IP_KEY, request.getRemoteAddr());
 
             response.setHeader(REQUEST_ID_HEADER, requestId);
 
@@ -59,10 +59,4 @@ public class MdcLoggingFilter extends OncePerRequestFilter {
         }
     }
 
-    private String extractClientIp(HttpServletRequest request) {
-        String xForwardedFor = request.getHeader("X-Forwarded-For");
-        if (xForwardedFor != null && !xForwardedFor.isBlank())
-            return xForwardedFor.split(",")[0].trim();
-        return request.getRemoteAddr();
-    }
 }

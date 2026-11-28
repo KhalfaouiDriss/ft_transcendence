@@ -56,7 +56,7 @@ public class EmailService {
 			helper.setSubject(subject);
 			helper.setText(body, false);
 			mailSender.send(message);
-			log.info("Verification email sent {}", code);
+			log.info("Verification email sent");
 		} catch (Exception e) {
 			log.error("Failed to send verification email: {}", e.getMessage());
 		}

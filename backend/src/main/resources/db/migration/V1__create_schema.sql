@@ -1,5 +1,3 @@
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
-
 CREATE TABLE users (
     id                UUID         PRIMARY KEY DEFAULT gen_random_uuid(),
     first_name        VARCHAR(50)  NOT NULL,
@@ -48,7 +46,7 @@ CREATE TABLE rooms (
     status        VARCHAR(20) NOT NULL DEFAULT 'WAITING',
     is_public     BOOLEAN     NOT NULL DEFAULT TRUE,
     is_private    BOOLEAN     NOT NULL DEFAULT FALSE,
-    min_players   INT         NOT NULL DEFAULT 1,
+    min_players   INT         NOT NULL DEFAULT 2,
     max_players   INT                  DEFAULT 10,
     question_count INT                 DEFAULT 5,
     category_id   BIGINT      NOT NULL REFERENCES categories(id),
@@ -58,7 +56,7 @@ CREATE TABLE rooms (
     CONSTRAINT fk_rooms_subcategory_parent
         FOREIGN KEY (subcategory_id, category_id) REFERENCES categories(id, parent_id),
     CONSTRAINT chk_room_status CHECK (status IN ('WAITING', 'IN_PROGRESS', 'FINISHED', 'DISBANDED')),
-    CONSTRAINT chk_min_players CHECK (min_players >= 1)
+    CONSTRAINT chk_min_players CHECK (min_players >= 2)
 );
 
 CREATE TABLE room_participants (

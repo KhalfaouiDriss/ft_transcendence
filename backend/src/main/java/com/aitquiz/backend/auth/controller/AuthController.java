@@ -116,15 +116,13 @@ public class AuthController {
 	public ResponseEntity<ApiResponse<Boolean>> forgotPassword(
 			@Valid @RequestBody ForgotPasswordRequest request,
 			HttpServletRequest httpRequest) {
-			authRateLimiter.checkPasswordResetIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
-					httpRequest.getRemoteAddr());
-		boolean resetRequestIssued = true;
+		authRateLimiter.checkPasswordResetIssue(IdentityNormalizer.normalizeEmail(request.getEmail()),
+				httpRequest.getRemoteAddr());
 		try {
 			authService.forgotPassword(request.getEmail());
 		} catch (ResourceNotFoundException ignored) {
-			resetRequestIssued = false;
 		}
-		return ResponseEntity.ok(ApiResponse.success(resetRequestIssued));
+		return ResponseEntity.ok(ApiResponse.success(true));
 	}
 
 	@PostMapping("/reset-password")

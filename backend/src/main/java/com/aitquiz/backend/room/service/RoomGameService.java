@@ -43,8 +43,9 @@ public class RoomGameService {
             return roomMapper.toDto(room);
         if (room.getStatus() != RoomStatus.WAITING)
             throw new IllegalStateException("Room is not in WAITING status");
-        if (room.getParticipants().size() < room.getMinPlayers())
-            throw new IllegalStateException("Not enough players to start. Required minimum is " + room.getMinPlayers());
+        int requiredPlayers = Math.max(2, room.getMinPlayers() != null ? room.getMinPlayers() : 2);
+        if (room.getParticipants().size() < requiredPlayers)
+            throw new IllegalStateException("Not enough players to start. Required minimum is " + requiredPlayers);
         if (!room.getParticipants().stream().allMatch(RoomParticipant::getIsReady))
             throw new IllegalStateException("All players must be ready before starting the game");
 

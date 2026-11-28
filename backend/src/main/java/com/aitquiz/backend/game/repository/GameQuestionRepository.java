@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Repository
 public interface GameQuestionRepository extends JpaRepository<GameQuestion, UUID> {
-	@EntityGraph(attributePaths = {"question", "question.answers"})
+	@EntityGraph(attributePaths = "question.answers")
 	List<GameQuestion> findByGameIdOrderByOrderIndexAsc(UUID gameId);
 
 	default List<String> findQuestionContentsByGameId(UUID gameId) {

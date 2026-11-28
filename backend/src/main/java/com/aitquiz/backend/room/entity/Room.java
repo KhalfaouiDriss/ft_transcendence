@@ -52,7 +52,7 @@ public class Room {
 
 	@Column(name = "min_players", nullable = false)
 	@Builder.Default
-	private Integer minPlayers = 1;
+	private Integer minPlayers = 2;
 
 	@Column(name = "max_players")
 	@Builder.Default
