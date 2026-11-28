@@ -22,6 +22,7 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
 	default void invalidateActiveTokens(UUID userId) {
 		List<PasswordResetToken> tokens = findAllByUser_IdAndUsedFalse(userId);
 		tokens.forEach(token -> token.setUsed(true));
-		saveAll(tokens);
+		if (!tokens.isEmpty())
+			saveAllAndFlush(tokens);
 	}
 }

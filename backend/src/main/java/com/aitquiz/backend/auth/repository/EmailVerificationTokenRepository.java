@@ -22,6 +22,7 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
 	default void invalidateActiveTokens(UUID userId) {
 		List<EmailVerificationToken> tokens = findAllByUser_IdAndUsedFalse(userId);
 		tokens.forEach(token -> token.setUsed(true));
-		saveAll(tokens);
+		if (!tokens.isEmpty())
+			saveAllAndFlush(tokens);
 	}
 }
