@@ -229,7 +229,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       try {
-        await ApiClient.post("/auth/login/verify", { code: parseInt(code) });
+        await ApiClient.post("/auth/login/verify", { code: code });
       } catch (error: any) {
         ApiClient.setAuthenticationActive(false);
         throw toApiError(error, "Invalid 2FA code.");
@@ -267,7 +267,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const enable2FA = async (code: string) => {
     try {
-      await ApiClient.post("/auth/2fa/verify", { code: parseInt(code) });
+      await ApiClient.post("/auth/2fa/verify", { code: code });
       setUser(prev => prev ? { ...prev, is2faEnabled: true } : null);
     } catch (error: any) {
       throw toApiError(error, "Failed to enable 2FA.");
@@ -276,7 +276,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const disable2FA = async (code: string) => {
     try {
-      await ApiClient.post("/auth/2fa/disable", { code: parseInt(code) });
+      await ApiClient.post("/auth/2fa/disable", { code: code });
       setUser(prev => prev ? { ...prev, is2faEnabled: false } : null);
     } catch (error: any) {
       throw toApiError(error, "Failed to disable 2FA.");
