@@ -21,10 +21,6 @@ The goal of this project is to create a complete, responsive, and secure web app
 
 ### Prerequisites
 
-For development without containers, see [Local development](LOCAL_DEVELOPMENT.md).
-It runs the real services locally, with frontend hot updates and Python reload;
-the Docker setup below remains available for deployment-style testing.
-
 To run this project, you must have the following software installed on your machine:
 - **Docker** and **Docker Compose**
 - **Git**
@@ -86,20 +82,11 @@ To run this project, you must have the following software installed on your mach
    make
    ```
 
-   The Docker configuration currently leaves the chatbot service commented out, and Caddy does not route `/api/chat` to it. To use the RAG chatbot, follow [Local development](LOCAL_DEVELOPMENT.md) and run `make dev-chatbot` alongside the other local services.
-
 4. **Access the Application**
    Once the containers are healthy, open your browser and navigate to:
    - Frontend: `https://localhost:3000` or `https://<Local IP Address>:3000`
 
-   The default `make` command uses the production profile, where Swagger is
-   disabled. To enable private, development-only API documentation, restart
-   the stack with:
-   ```bash
-   SPRING_PROFILES_ACTIVE=dev make
-   ```
-   Then open Swagger on the Docker host only:
-   `https://localhost:8443/swagger-ui.html`
+   
 
    Caddy serves both endpoints over HTTPS and verifies the backend's TLS
    certificate. Port 8080 is not published. Swagger and `/v3/api-docs` return
