@@ -1,0 +1,365 @@
+<mxfile host="app.diagrams.net" agent="Codex" compressed="false" pages="2">
+  <diagram id="session-management" name="Authentication &amp; Session Lifecycle">
+    <mxGraphModel dx="2447" dy="1045" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2000" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="session-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#1f2937;" value="Authentication &amp;amp; Session Lifecycle" vertex="1">
+          <mxGeometry height="40" width="365" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="anonymous" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1f3b25;fontSize=13;fontStyle=1;" value="&lt;b&gt;ANONYMOUS&lt;/b&gt;&lt;br&gt;No authenticated SecurityContext" vertex="1">
+          <mxGeometry height="70" width="210" x="40" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="login-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="POST /auth/login&lt;br&gt;email + password" vertex="1">
+          <mxGeometry height="70" width="230" x="290" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="credentials-ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="Credentials valid&lt;br&gt;and email verified?" vertex="1">
+          <mxGeometry height="120" width="240" x="590" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="login-rejected" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5c1f1b;fontSize=13;" value="401 / login error&lt;br&gt;Stay anonymous" vertex="1">
+          <mxGeometry height="70" width="190" x="310" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="twofa-enabled" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="2FA enabled?&lt;br&gt;user.is2faEnabled" vertex="1">
+          <mxGeometry height="110" width="220" x="600" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="authenticated" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1f3b25;fontSize=13;fontStyle=1;" value="&lt;b&gt;AUTHENTICATED&lt;/b&gt;&lt;br&gt;SecurityContext saved in HttpSession&lt;br&gt;JSESSIONID + registered principal&lt;br&gt;CSRF token rotated" vertex="1">
+          <mxGeometry height="110" width="310" x="950" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="protected-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="Protected API request&lt;br&gt;JSESSIONID loads SecurityContext&lt;br&gt;→ anyRequest().authenticated()" vertex="1">
+          <mxGeometry height="90" width="300" x="1350" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="logout" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5c1f1b;fontSize=13;" value="POST /auth/logout&lt;br&gt;Spring Security logout" vertex="1">
+          <mxGeometry height="70" width="250" x="1350" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="cleared" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;fontSize=13;" value="Clear authentication&lt;br&gt;delete JSESSIONID&lt;br&gt;issue fresh CSRF token" vertex="1">
+          <mxGeometry height="80" width="310" x="950" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="begin-twofa" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;" value="&lt;b&gt;beginTwoFactor(userId)&lt;/b&gt;&lt;br&gt;Clear SecurityContext&lt;br&gt;Save PENDING_2FA&lt;br&gt;Rotate CSRF" vertex="1">
+          <mxGeometry height="90" width="270" x="575" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="pending" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="&lt;b&gt;PENDING_2FA&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-weight: normal;&quot;&gt;Empty SecurityContext&lt;br&gt;userId + expiresAt (now + 300s)&lt;br&gt;failedAttempts&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="240" x="970" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="pending-valid" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="Pending state exists&lt;br&gt;and is not expired?" vertex="1">
+          <mxGeometry height="120" width="240" x="1320" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="pending-invalid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5c1f1b;fontSize=13;" value="Invalid / expired&lt;br&gt;clear PENDING_2FA&lt;br&gt;return 401" vertex="1">
+          <mxGeometry height="80" width="240" x="1320" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="totp-valid" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="TOTP code valid?&lt;br&gt;GoogleAuthenticator.authorize" vertex="1">
+          <mxGeometry height="120" width="250" x="1770" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="failed-code" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;" value="Bad code&lt;br&gt;recordPendingTwoFactorFailure()&lt;br&gt;failedAttempts += 1" vertex="1">
+          <mxGeometry height="90" width="250" x="1770" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="attempts-limit" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="failedAttempts &gt; 10?" vertex="1">
+          <mxGeometry height="100" width="250" x="1770" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="retry-pending" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="Keep pending session&lt;br&gt;retry /auth/login/verify" vertex="1">
+          <mxGeometry height="80" width="240" x="1320" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="POST /auth/login/verify&lt;br&gt;same JSESSIONID + TOTP code" vertex="1">
+          <mxGeometry height="80" width="230" x="975" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="oauth-success" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#3f2850;fontSize=13;" value="42 OAuth success&lt;br&gt;FortyTwoOAuthHandler" vertex="1">
+          <mxGeometry height="70" width="190" x="60" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="oauth-twofa" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="User has 2FA enabled?" vertex="1">
+          <mxGeometry height="110" width="230" x="350" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="oauth-replace" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#3f2850;fontSize=13;" value="replaceOAuthAuthentication()&lt;br&gt;Save auth + register session&lt;br&gt;Clear pending + rotate CSRF" vertex="1">
+          <mxGeometry height="90" width="230" x="640" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="e-anon-login" edge="1" parent="1" source="anonymous" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="login-request" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-login-creds" edge="1" parent="1" source="login-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="credentials-ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-creds-no" edge="1" parent="1" source="credentials-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="login-rejected" value="No">
+          <mxGeometry relative="1" x="-0.069" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="710" y="270" />
+              <mxPoint x="620" y="270" />
+              <mxPoint x="620" y="325" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-rejected-anon" edge="1" parent="1" source="login-rejected" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#b85450;fontColor=#5c1f1b;" target="anonymous" value="retry">
+          <mxGeometry relative="1" x="-0.12" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-creds-yes" edge="1" parent="1" source="credentials-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="twofa-enabled" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-twofa-no" edge="1" parent="1" source="twofa-enabled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82b366;fontColor=#1f3b25;" target="authenticated" value="No">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="385" />
+              <mxPoint x="840" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-twofa-yes" edge="1" parent="1" source="twofa-enabled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#d6b656;fontColor=#5d4b00;" target="begin-twofa" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-begin-pending" edge="1" parent="1" source="begin-twofa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="pending" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pending-verify" edge="1" parent="1" source="pending" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="verify-request" value="submit code">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-verify-check" edge="1" parent="1" source="verify-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=light-dark(#000000,#003366);dashed=1;dashPattern=8 8;" target="pending-valid" value="requirePendingTwoFactorUser()">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1270" y="740" />
+              <mxPoint x="1270" y="560" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-pending-no" edge="1" parent="1" source="pending-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;" target="pending-invalid" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pending-invalid-anon" edge="1" parent="1" source="pending-invalid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#b85450;" target="anonymous" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1440" y="810" />
+              <mxPoint x="1200" y="810" />
+              <mxPoint x="1200" y="950" />
+              <mxPoint x="50" y="950" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-pending-yes" edge="1" parent="1" source="pending-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;dashed=1;dashPattern=8 8;strokeColor=light-dark(#000000,#003366);" target="totp-valid" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-totp-no" edge="1" parent="1" source="totp-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;" target="failed-code" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-totp-yes" edge="1" parent="1" source="totp-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82b366;fontColor=#1f3b25;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="authenticated" value="Yes → authenticate(userId)">
+          <mxGeometry relative="1" x="-0.326" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1895" y="380" />
+              <mxPoint x="1170" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-failed-limit" edge="1" parent="1" source="failed-code" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="attempts-limit" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-limit-yes" edge="1" parent="1" source="attempts-limit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;" target="anonymous" value="Yes: remove pending">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1895" y="990" />
+              <mxPoint x="30" y="990" />
+              <mxPoint x="30" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-limit-no" edge="1" parent="1" source="attempts-limit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="retry-pending" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-retry-pending" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="pending" value="">
+          <mxGeometry relative="1" x="-0.0088" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="885" />
+              <mxPoint x="950" y="585" />
+            </Array>
+            <mxPoint x="1310" y="885.0288235294117" as="sourcePoint" />
+            <mxPoint x="930" y="600" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-auth-protected" edge="1" parent="1" source="authenticated" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="protected-request" value="GET /api/v1/...">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-auth-logout" edge="1" parent="1" source="authenticated" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="logout" value="user logs out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-logout-cleared" edge="1" parent="1" source="logout" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="cleared" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1470" y="450" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-cleared-anon" edge="1" parent="1" source="cleared" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="anonymous" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="430" />
+              <mxPoint x="890" y="1020" />
+              <mxPoint x="20" y="1020" />
+              <mxPoint x="20" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-oauth-decision" edge="1" parent="1" source="oauth-success" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="oauth-twofa" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-oauth-no" edge="1" parent="1" source="oauth-twofa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#9673a6;fontColor=#3f2850;" target="oauth-replace" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-oauth-replace-auth" edge="1" parent="1" source="oauth-replace" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#9673a6;" target="authenticated" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="640" />
+              <mxPoint x="860" y="640" />
+              <mxPoint x="860" y="350" />
+              <mxPoint x="1105" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-oauth-yes" edge="1" parent="1" source="oauth-twofa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#9673a6;fontColor=#3f2850;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="begin-twofa" value="Yes → beginTwoFactor">
+          <mxGeometry relative="1" x="-0.3469" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="465" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="oauth-42-sequence" name="42 OAuth Flow">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1800" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="oauth-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#1f2937;" value="42 OAuth login" vertex="1">
+          <mxGeometry height="50" width="140" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-authz" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontStyle=1;fontColor=#6b7280;" value="1 · Authorization" vertex="1">
+          <mxGeometry height="30" width="125" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1f3b25;fontSize=13;" value="User chooses&lt;br&gt;&lt;b&gt;Continue with 42&lt;/b&gt;" vertex="1">
+          <mxGeometry height="80" width="180" x="40" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="start-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="Browser&lt;br&gt;&lt;b&gt;GET /api/v1/auth/oauth/forty-two&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="280" x="280" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="save-request" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;" value="Spring Security creates the authorization request&lt;br&gt;&lt;b&gt;state + request saved in HttpSession&lt;/b&gt;" vertex="1">
+          <mxGeometry height="100" width="310" x="630" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="provider-auth" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#3f2850;fontSize=13;" value="302 to 42 Intra&lt;br&gt;User authenticates and consents" vertex="1">
+          <mxGeometry height="90" width="280" x="1010" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="callback" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#3f2850;fontSize=13;" value="42 redirects the browser back&lt;br&gt;&lt;b&gt;callback?code + state&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="280" x="1360" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-callback" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontStyle=1;fontColor=#6b7280;" value="2 · Callback and account resolution" vertex="1">
+          <mxGeometry height="30" width="250" x="40" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="spring-callback" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;" value="Spring validates state, exchanges the code, and fetches &lt;b&gt;/v1/me&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;Server-to-server calls to 42 Intra&lt;/span&gt;" vertex="1">
+          <mxGeometry height="105" width="360" x="1200" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="resolve-user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="FortyTwoOAuthHandler&lt;br&gt;normalizes the profile and finds or creates the user" vertex="1">
+          <mxGeometry height="95" width="330" x="790" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="account-ok" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="Account resolved?" vertex="1">
+          <mxGeometry height="115" width="210" x="500" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="oauth-error" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5c1f1b;fontSize=13;" value="Clear authentication&lt;br&gt;Redirect to &lt;b&gt;/login?oauth_error=…&lt;/b&gt;" vertex="1">
+          <mxGeometry height="95" width="300" x="80" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-session" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontStyle=1;fontColor=#6b7280;" value="3 · Application session" vertex="1">
+          <mxGeometry height="30" width="170" x="40" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="twofa-enabled" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="2FA enabled?" vertex="1">
+          <mxGeometry height="115" width="210" x="500" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="pending-twofa" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;" value="beginTwoFactor(userId)&lt;br&gt;Empty SecurityContext&lt;br&gt;&lt;b&gt;PENDING_2FA for 5 minutes&lt;/b&gt;&lt;br&gt;Redirect /login?requires2fa=true" vertex="1">
+          <mxGeometry height="100" width="220" x="220" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="submit-totp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="Browser submits TOTP&lt;br&gt;&lt;b&gt;POST /auth/login/verify&lt;/b&gt;&lt;br&gt;same JSESSIONID" vertex="1">
+          <mxGeometry height="80" width="210" x="570" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="totp-valid" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#5d4b00;fontSize=13;fontStyle=1;" value="Pending state and&lt;br&gt;TOTP valid?" vertex="1">
+          <mxGeometry height="120" width="220" x="910" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="totp-retry" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#5c1f1b;fontSize=13;" value="401: retry&lt;br&gt;Expired or too many attempts → clear pending state" vertex="1">
+          <mxGeometry height="90" width="280" x="880" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="establish-session" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1f3b25;fontSize=13;" value="&lt;b&gt;Establish authenticated session&lt;/b&gt;&lt;br&gt;No 2FA: replaceOAuthAuthentication()&lt;div&gt;&lt;br&gt;After TOTP: authenticate()&lt;br&gt;Save SecurityContext, register session, rotate CSRF&lt;/div&gt;" vertex="1">
+          <mxGeometry height="125" width="380" x="830" y="515" as="geometry" />
+        </mxCell>
+        <mxCell id="phase-navigation" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontStyle=1;fontColor=#6b7280;" value="4 · Frontend navigation" vertex="1">
+          <mxGeometry height="30" width="170" x="1310" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="go-home" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="Go to &lt;b&gt;/home&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;OAuth redirect, or navigate after TOTP&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="300" x="1320" y="527.5" as="geometry" />
+        </mxCell>
+        <mxCell id="load-user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#1f3b63;fontSize=13;" value="AuthProvider checks &lt;b&gt;/auth/session&lt;/b&gt;&lt;br&gt;then loads &lt;b&gt;/users/me&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="300" x="1320" y="700" as="geometry" />
+        </mxCell>
+        <mxCell id="home" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#1f3b25;fontSize=13;" value="&lt;b&gt;Home renders&lt;/b&gt;&lt;br&gt;Authenticated user available" vertex="1">
+          <mxGeometry height="90" width="220" x="1360" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="e01" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="start-request" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e02" edge="1" parent="1" source="start-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="save-request" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e03" edge="1" parent="1" source="save-request" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="provider-auth" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e04" edge="1" parent="1" source="provider-auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="callback" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e05" edge="1" parent="1" source="callback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="spring-callback" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e06" edge="1" parent="1" source="spring-callback" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="resolve-user" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e07" edge="1" parent="1" source="resolve-user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="account-ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e08" edge="1" parent="1" source="account-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;" target="oauth-error" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e09" edge="1" parent="1" source="account-ok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82b366;fontColor=#1f3b25;" target="twofa-enabled" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="twofa-enabled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82b366;fontColor=#1f3b25;" target="establish-session" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="twofa-enabled" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#d6b656;fontColor=#5d4b00;" target="pending-twofa" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="pending-twofa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="submit-totp" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="submit-totp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="totp-valid" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="totp-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#82b366;fontColor=#1f3b25;" target="establish-session" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="totp-valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#b85450;fontColor=#5c1f1b;" target="totp-retry" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="establish-session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="go-home" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="go-home" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="load-user" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="load-user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;" target="home" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="totp-retry" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeColor=#b85450;fontColor=#5c1f1b;" target="submit-totp" value="retry while pending">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="915" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
