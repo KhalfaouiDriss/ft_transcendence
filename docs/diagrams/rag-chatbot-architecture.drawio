@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="rag-chatbot" name="RAG chatbot architecture">
+    <mxGraphModel dx="1876" dy="872" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" value="RAG Chatbot Architecture" vertex="1">
+          <mxGeometry height="40" width="400" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="User / Visitor&lt;br&gt;&lt;i&gt;(no login needed)&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="20" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#666666;verticalAlign=top;fontStyle=1;" value="frontend container" vertex="1">
+          <mxGeometry height="300" width="240" x="170" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="widget" parent="frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Chat Widget&lt;br&gt;&lt;i&gt;React + TypeScript + Tailwind&lt;br&gt;mounted on every page, except /game&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="200" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="proxy" parent="frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Caddy&lt;br&gt;&lt;i&gt;reverse proxy for /api/chat&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="200" x="20" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="chatbot" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#666666;verticalAlign=top;fontStyle=1;" value="chatbot_service container (FastAPI)" vertex="1">
+          <mxGeometry height="680" width="760" x="470" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="startup" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=2;" value="At startup: build the index" vertex="1">
+          <mxGeometry height="130" width="470" x="30" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="md" parent="startup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="data/docs/*.md&lt;br&gt;&lt;i&gt;game, privacy, terms, FAQ...&lt;/i&gt;" vertex="1">
+          <mxGeometry height="65" width="130" x="15" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="split" parent="startup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="Splitters&lt;br&gt;&lt;i&gt;by headings&lt;/i&gt;" vertex="1">
+          <mxGeometry height="65" width="130" x="170" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="embed" parent="startup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" value="Embeddings&lt;br&gt;&lt;i&gt;local HuggingFace model&lt;/i&gt;" vertex="1">
+          <mxGeometry height="65" width="130" x="325" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="chroma" parent="chatbot" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="ChromaDB&lt;br&gt;&lt;i&gt;in memory, rebuilt at startup&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="170" x="540" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="api/main.py&amp;nbsp;&lt;br&gt;&lt;i&gt;POST /api/chat&lt;br&gt;validation + error handlers&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="190" x="30" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="tools" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="tools/&lt;br&gt;&lt;i&gt;search_local_docs.py&lt;br&gt;search_wikipedia.py&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="190" x="270" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="service" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="chat_service.py&lt;br&gt;&lt;i&gt;tool-calling loop&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="190" x="30" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="llm" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="llm_client.py&lt;br&gt;&lt;i&gt;ChatGroq + error translation&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="190" x="270" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="prompt" parent="chatbot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" value="chat_prompt.py&lt;br&gt;&lt;i&gt;system prompt&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="190" x="30" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="wiki" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Wikipedia&lt;br&gt;&lt;i&gt;public API&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="150" x="1290" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="groq" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Groq API&lt;br&gt;&lt;i&gt;openai/gpt-oss-120b&lt;/i&gt;" vertex="1">
+          <mxGeometry height="90" width="150" x="1290" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="untouched" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontColor=#666666;" value="Existing, not used or changed:&lt;br&gt;backend/, ai_service/" vertex="1">
+          <mxGeometry height="60" width="230" x="20" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="widget" value="types a question">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="widget" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="proxy" value="POST /api/chat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="api" value="Docker network">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;endArrow=block;" target="service" value="question / answer + sources">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="llm" value="messages + tools">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;endArrow=block;" target="tools" value="run the tool the model asked for">
+          <mxGeometry relative="1" x="0.3191" y="5" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="835" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="tools" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="chroma" value="search_local_docs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="tools" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="wiki" value="search_wikipedia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="llm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;endArrow=block;" target="groq" value="API call">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="prompt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;" target="service">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="md" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="split">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="split" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="embed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="embed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="chroma" value="store chunks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
